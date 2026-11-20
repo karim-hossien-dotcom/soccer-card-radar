@@ -618,3 +618,151 @@ test("policy: a new estimate comp is refused with estimate_withdrawn; market com
   const market = base();
   assert.deepEqual(compGuardPolicy(market), compGuard(market));
 });
+
+// ---- R3 (Karim, Nov 19-20 2026): outliers, autograph grade, cardladder_value, no_market, title wording. Made-up cards. ----
+const priced = (prices: number[], extra: Partial<GuardSale>[] = []): CompGuardInput => {
+  const inp = base();
+  inp.sales = prices.map((p, i) => sale(p, 5 + i * 10, "2019 Fictional Chrome Test Player #7", extra[i] ?? {}));
+  const s = [...prices].sort((a, b) => a - b);
+  const k = s.length >> 1;
+  inp.proposed = { ...inp.proposed, price: s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2, sampleSize: prices.length, low: s[0], high: s[s.length - 1] };
+  inp.ledger = [];
+  return inp;
+};
+
+test("R3 outlier: $5 among [236.5, 250, 305] is an outlier; $240 is not; 3 sales only are not checked", () => {
+  onlyCode(priced([5, 236.5, 250, 305]), "outlier", 0);
+  assert.deepEqual(codes(priced([240, 236.5, 250, 305])), []);
+  assert.deepEqual(codes(priced([5, 250, 305])), []); // 2 others: no outlier check
+  onlyCode(priced([100, 100, 100, 400]), "outlier", 3); // > 3x the others' median
+  assert.deepEqual(codes(priced([100, 100, 100, 300])), []); // exactly 3x passes
+});
+
+test("R3 outlier: outlierChecked with a note is a warning; without a note it stays an error", () => {
+  const checked = priced([5, 236.5, 250, 305], [{ outlierChecked: true, outlierNote: "photo shows the exact card, damaged corner" }]);
+  const r = compGuard(checked);
+  assert.equal(r.ok, true, JSON.stringify(r.errors));
+  assert.ok(r.warnings.some((w) => w.code === "outlier" && w.sale === 0));
+  onlyCode(priced([5, 236.5, 250, 305], [{ outlierChecked: true, outlierNote: " " }]), "outlier", 0);
+});
+
+/** A dual-graded on-card auto: PSA 10 / auto 10. */
+const dual = (titles: string[], autoGrade: number | null = 10): CompGuardInput => {
+  const inp = base();
+  inp.card = { item: "2019 Fictional Chrome Test Player Auto #7", year: "2019", set: "Fictional Chrome", number: "7", parallel: null, printRun: null, isAuto: true, grader: "PSA", grade: "10", status: "graded", autoGrade };
+  inp.sales = titles.map((t, i) => sale(200 + i * 10, 5 + i * 10, t));
+  inp.proposed = { grade: "PSA 10", price: 210, low: 200, high: 220, sampleSize: titles.length, source: "ebay_sold", method: "median", confidence: 3 };
+  if (titles.length !== 3) inp.proposed = { ...inp.proposed, price: 200 + (titles.length - 1) * 5, high: 200 + (titles.length - 1) * 10 };
+  return inp;
+};
+const A = "2019 Fictional Chrome Test Player Auto #7";
+
+test("R3 auto grade: a dual-10 card keeps only sales that show auto 10", () => {
+  assert.deepEqual(codes(dual([`${A} PSA 10 Auto 10`, `${A} PSA 10/10`, `${A} PSA 10 / 10 Dual 10`])), []);
+  assert.deepEqual(codes(dual([`${A} PSA 10 AUTO 10`, `${A} PSA 10 Autograph 10`, `${A} PSA GEM MT 10 Auto Grade 10`])), []);
+  onlyCode(dual([`${A} PSA 10`, `${A} PSA 10 Auto 10`, `${A} PSA 10 Auto 10`]), "auto_grade_mismatch", 0);
+  onlyCode(dual([`${A} PSA 10 Auto 9`, `${A} PSA 10 Auto 10`, `${A} PSA 10 Auto 10`]), "auto_grade_mismatch", 0);
+  onlyCode(dual([`${A} PSA 10/9`, `${A} PSA 10 Auto 10`, `${A} PSA 10 Auto 10`]), "auto_grade_mismatch", 0);
+});
+
+test("R3 auto grade: an auto slab with no auto grade rejects sales that show one; serials are not auto grades", () => {
+  assert.deepEqual(codes(dual([`${A} PSA 10`, `${A} PSA 10`, `${A} PSA 10 Gem Mint`], null)), []);
+  onlyCode(dual([`${A} PSA 10 Auto 10`, `${A} PSA 10`, `${A} PSA 10`], null), "auto_grade_mismatch", 0);
+  onlyCode(dual([`${A} PSA 10/10`, `${A} PSA 10`, `${A} PSA 10`], null), "auto_grade_mismatch", 0);
+  // "Auto 10/25" is serial 10/25 (another parallel), not auto grade 10.
+  const serial = compGuard(dual([`${A} PSA 10 Auto 10/25`, `${A} PSA 10`, `${A} PSA 10`], null));
+  assert.deepEqual([...new Set(serial.errors.map((e) => e.code))], ["parallel_word"], JSON.stringify(serial.errors));
+});
+
+const clValue = (proposed: Partial<CompGuardInput["proposed"]> = {}, card: Partial<CompGuardInput["card"]> = {}): CompGuardInput => {
+  const inp = graded();
+  inp.card = { ...inp.card, ...card };
+  inp.sales = [];
+  inp.proposed = {
+    grade: "PSA 10", price: 120, low: null, high: null, sampleSize: 0, source: "cardladder_value", method: "cl_value", confidence: null,
+    evidence: { url: "https://app.cardladder.com/card/example-0001", date: day(1) }, ...proposed,
+  };
+  return inp;
+};
+
+test("R3 cardladder_value passes comp-guard with method cl_value and CL page + read date as evidence", async () => {
+  const { compGuardPolicy } = await import("./comp-guard.ts");
+  assert.deepEqual(codes(clValue()), []);
+  assert.equal(compGuardPolicy(clValue()).ok, true);
+  // Evidence written into method instead of the evidence field.
+  assert.deepEqual(codes(clValue({ evidence: null, method: `cl_value https://www.cardladder.com/ladder/example ${day(2)}` })), []);
+});
+
+test("R3 cardladder_value: evidence, method, grade label, auto grade and value_jump are checked", () => {
+  onlyCode(clValue({ evidence: { date: day(1) } }), "no_evidence");
+  onlyCode(clValue({ evidence: { url: "https://example.invalid/cl", date: day(1) } }), "no_evidence");
+  onlyCode(clValue({ evidence: { url: "https://app.cardladder.com/card/x" } }), "no_evidence");
+  onlyCode(clValue({ evidence: { url: "https://app.cardladder.com/card/x", date: "2099-01-01" } }), "no_evidence");
+  onlyCode(clValue({ method: "median" }), "method_forbidden");
+  onlyCode(clValue({ grade: "PSA10" }), "grade_label");
+  onlyCode(clValue({}, { isAuto: true, autoGrade: 10 }), "auto_grade_mismatch");
+  const jump = clValue({ price: 300 });
+  jump.previous = { grade: "PSA 10", price: 120, date: day(30) };
+  onlyCode(jump, "value_jump");
+  jump.reason = "CL value moved after two new graded sales";
+  assert.deepEqual(codes(jump), []);
+});
+
+test("R3 no_market: price null with the reason in method passes; a price or an empty reason does not", () => {
+  const nm = (proposed: Partial<CompGuardInput["proposed"]>) => {
+    const inp = base();
+    inp.sales = [];
+    inp.proposed = { grade: "raw", price: null, low: null, high: null, sampleSize: 0, source: "no_market", method: "no 90-day sale and no CL value", confidence: null, ...proposed };
+    return inp;
+  };
+  assert.deepEqual(codes(nm({})), []);
+  onlyCode(nm({ price: 20 }), "input");
+  onlyCode(nm({ method: "" }), "input");
+  const nullPrice = base();
+  nullPrice.proposed.price = null;
+  assert.ok(codes(nullPrice).includes("input"));
+});
+
+test("R3 title words reprint / rp / custom / digital / read description reject the sale as another card", () => {
+  for (const w of ["Reprint", "RP", "Custom", "Digital", "READ DESCRIPTION"]) onlyCode(titled(`${T} ${w}`), "card", 0);
+  assert.deepEqual(codes(titled(`${T} RPA`, { isAuto: true, item: "2019 Fictional Chrome Test Player RPA #7" })), []);
+});
+
+test("R3 title-wording exception: photoChecked + note turns number / parallel / grade wording errors into warnings", () => {
+  const checked = (title: string, card: Partial<CompGuardInput["card"]> = {}, grade = "raw", note = "photo shows the base card #7") => {
+    const inp = titled(title, card, grade);
+    inp.sales[0] = { ...inp.sales[0], photoChecked: true, photoNote: note };
+    return inp;
+  };
+  for (const [title, code] of [[`${T} Purple`, "parallel_word"], ["2019 Fictional Chrome Test Player", "card"], [`${T} PSA 10`, "grade_mismatch"]] as const) {
+    const r = compGuard(checked(title));
+    assert.equal(r.ok, true, `${title}: ${JSON.stringify(r.errors)}`);
+    assert.ok(r.warnings.some((w) => w.code === code && /photo checked/.test(w.message)), title);
+    onlyCode(checked(title, {}, "raw", ""), code, 0); // no note: still an error
+  }
+  // Not wording: a serial, a lot or another card number stay errors even with a photo check.
+  onlyCode(checked(`${T} 12/99`), "parallel_word", 0);
+  assert.ok(codes(checked(`${T} Purple lot`)).includes("lot"));
+  assert.ok(codes(checked(`${T} Purple lot`)).includes("parallel_word")); // mixed: nothing is downgraded
+  onlyCode(checked(`${T} #12`), "card", 0);
+});
+
+test("R3 parse fixes: '#154Cristiano' shows card #154; '#59-1' is card 59-1, not #59", () => {
+  assert.deepEqual(codes(titled("2019 Fictional Chrome #154Test Player", { number: "154" })), []);
+  onlyCode(titled("2019 Fictional Chrome #155Test Player", { number: "154" }), "card", 0);
+  assert.deepEqual(codes(titled("2019 Fictional Chrome Test Player #59-1", { number: "59-1" })), []);
+  onlyCode(titled("2019 Fictional Chrome Test Player #59-1", { number: "59" }), "card", 0);
+});
+
+test("R3 CLI --proposal prints {guardOk, guardErrors} in the ProposedComp shape, same exit codes", () => {
+  const ok = run(["--proposal", writeJson(base())]);
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.deepEqual(JSON.parse(ok.stdout), { guardOk: true, guardErrors: [] });
+  const bad = run(["--proposal", writeJson(priced([5, 236.5, 250, 305]))]);
+  assert.equal(bad.status, 1, bad.stderr);
+  const out = JSON.parse(bad.stdout);
+  assert.deepEqual(Object.keys(out), ["guardOk", "guardErrors"]);
+  assert.equal(out.guardOk, false);
+  assert.equal(out.guardErrors[0].code, "outlier");
+  assert.equal(run(["--proposal"]).status, 2);
+});

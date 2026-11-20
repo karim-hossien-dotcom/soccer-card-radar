@@ -27,7 +27,7 @@ export default function CompsPanel({ cards, inView, onClose }: { cards: Collecti
   const byId = useMemo(() => new Map(cards.map((c) => [c.id, c])), [cards]);
   const lastComp = (id: string, grade: string) => {
     const c = byId.get(id)?.comps.find((p) => p.grade === grade);
-    return c ? { price: c.price, asOf: c.asOf } : null;
+    return c && c.price !== null ? { price: c.price, asOf: c.asOf } : null;
   };
   const parsed = useMemo(() => (text.trim() ? parseCompPaste(text, cards, today) : null), [text, cards, today]);
 

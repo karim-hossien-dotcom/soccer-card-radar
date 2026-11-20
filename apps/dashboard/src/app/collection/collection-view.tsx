@@ -177,9 +177,9 @@ export default function CollectionView({ cards, weeks, trends, openId }: Collect
                 {c.imagePath ? <img src={c.imagePath} alt="" loading="lazy" /> : <div className={s.ph}><span>{c.player}</span></div>}
               </div>
               <div className={s.meta}>
-                <div className={s.pl}>{c.player}{c.stale && <span className={s.staleTag}>stale</span>}</div>
+                <div className={s.pl}>{c.player}{c.rare.rare && <span className={s.rareTag} title={c.rare.why.join(", ")}>Rare</span>}{c.stale && <span className={s.staleTag}>stale</span>}</div>
                 <div className={s.nums}>
-                  <span className={s.val}>{usd(v)}{scen === "now" && c.valueEst ? <small>{estTileTag(c.valueEst)}</small> : null}</span>
+                  <span className={s.val}>{scen === "now" && c.valueTag === "No market" ? <small className={s.tag}>No market</small> : usd(v)}{scen === "now" && c.valueEst ? <small>{estTileTag(c.valueEst)}</small> : null}{scen === "now" && c.valueTag === "Your value" ? <small className={s.tag}> Your value</small> : null}</span>
                   <span className={tone(g)}>{signed(g)}</span>
                 </div>
                 {trends[c.id]?.wow ? <div className={`${s.sub} ${tone(trends[c.id].wow)}`}>{signed(trends[c.id].wow)} this week</div> : null}
@@ -291,7 +291,8 @@ function Drawer({ card: c, series, onClose }: { card: CollectionCard; series: { 
           <tr><td>Status</td><td>{STATUS_LABEL[c.status]}</td></tr>
           <tr><td>Date added</td><td>{c.dateAdded ?? "—"}</td></tr>
           <tr><td>Cost basis</td><td>{usd(c.cost, 2)}</td></tr>
-          <tr><td>Value now</td><td>{estDrawerText(c.valueNow, c.valueEst)}</td></tr>
+          <tr><td>Value now</td><td>{c.valueTag === "No market" ? <span className={s.tag}>No market</span> : estDrawerText(c.valueNow, c.valueEst)}{c.valueTag === "Your value" && <> <span className={s.tag}>Your value</span>{c.market !== null && <span className={s.muted}> · market {usd(c.market, 2)}</span>}</>}</td></tr>
+          {c.rare.rare && <tr><td>Rare</td><td><span className={s.rareTag}>Rare</span> <span className={s.muted}>{c.rare.why.join(", ")}</span></td></tr>}
           <tr><td>Priced</td><td className={c.stale ? s.warn : undefined}>{c.compAsOf ? `${c.compGrade} comp, ${c.compAsOf}${c.stale ? " (stale)" : ""}` : "no comp yet"}</td></tr>
           {c.pop && <tr><td>PSA pop</td><td>{c.pop.gem10 ?? "—"} PSA 10 of {c.pop.total ?? "—"} graded{c.pop.gemRate !== null ? ` (${Math.round(c.pop.gemRate * 100)}% gem)` : ""}</td></tr>}
           <tr><td>Gain or loss now</td><td className={tone(c.valueNow !== null && c.cost !== null ? c.valueNow - c.cost : null)}>{c.valueNow !== null && c.cost !== null ? signed(c.valueNow - c.cost) : "—"}</td></tr>
@@ -321,6 +322,7 @@ function Drawer({ card: c, series, onClose }: { card: CollectionCard; series: { 
             </Fragment>
           ))}
         </tbody></table>
+        <SetValue card={c} />
         {c.ledger.length > 0 && (<>
           <h3>Ledger</h3>
           <table className={s.tbl}><tbody>
@@ -330,6 +332,47 @@ function Drawer({ card: c, series, onClose }: { card: CollectionCard; series: { 
         {c.notes && <p className={s.note}>{c.notes}</p>}
       </div>
     </div>
+  );
+}
+
+/**
+ * R3 "Set value": Karim's own value for the card at its grade (CardComp owner_set). It stands until a newer sale median
+ * replaces it; Card Ladder values and estimates never do.
+ */
+function SetValue({ card: c }: { card: CollectionCard }) {
+  const [open, setOpen] = useState(false);
+  const [price, setPrice] = useState("");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const grade = c.compGrade;
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const n = Number(price.replace(/[$,\s]/g, ""));
+    if (!(n > 0)) { setErr("Enter a value above 0."); return; }
+    setBusy(true); setErr(null);
+    try {
+      const r = await fetch("/api/comps/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ cardId: c.id, grade, price: n, note }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error ?? `HTTP ${r.status}`);
+      window.location.assign(`/collection?card=${encodeURIComponent(c.id)}`); // reload with this drawer open
+    } catch (x) {
+      setErr((x as Error).message);
+      setBusy(false);
+    }
+  };
+  if (!open) return <p className={s.note}><button type="button" className={s.btn} onClick={() => setOpen(true)}>Set value</button></p>;
+  return (
+    <form className={s.setValue} onSubmit={save} aria-label="Set value">
+      <label>Your value ({grade}) <input inputMode="decimal" autoFocus required value={price} onChange={(e) => setPrice(e.target.value)} placeholder="$" aria-label="Your value" /></label>
+      <label>Note <input value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} placeholder="why (optional)" aria-label="Note" /></label>
+      <div>
+        <button type="submit" className={s.btn} disabled={busy}>{busy ? "Saving…" : "Save"}</button>{" "}
+        <button type="button" className={s.btn} onClick={() => { setOpen(false); setErr(null); }} disabled={busy}>Cancel</button>
+      </div>
+      <p className={s.muted}>Saved as your value for {grade} today. A newer 90-day sale median replaces it; Card Ladder values do not.</p>
+      {err && <p className={s.warn} role="alert">{err}</p>}
+    </form>
   );
 }
 

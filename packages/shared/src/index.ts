@@ -14,3 +14,4 @@ export * from "./psa";
 export * from "./snipe-score";
 export * from "./thin-blend";
 export * from "./comp-guard";
+export * from "./rare";

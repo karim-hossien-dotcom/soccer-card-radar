@@ -76,3 +76,30 @@ Gates: checker review -> Karim "ship". No costs, values or screenshots with valu
 ## Done when
 - `pnpm -r test` and dashboard build pass; checker (fresh context) re-runs the comp-guard tests above and reviews the
   migrations; Karim says "ship".
+
+## Status: built on feat/R3-R4, waiting for checker review and Karim's "ship" (Nov 20 2026)
+- 1 autoGrade: packages/db/migrations/20261120b_card_auto_grade.sql (column, 1-10 check, backfill from notes "auto N" on
+  isAuto cards, RAISE NOTICE per row set). NOT applied. The Vault reads Card with select("*"), so it runs before and after.
+- 2 comp-guard: GuardCard.autoGrade; codes auto_grade_mismatch and outlier (OUTLIER_LOW/HIGH/FLOOR/FLOOR_MEDIAN exported;
+  outlierChecked + outlierNote -> warning); auto grades read from "Auto 10", "AUTO 10", "Autograph 10", "Dual 10",
+  "PSA 10/10", "PSA 10 / 10" (only on auto cards; "Auto 10/25" stays a serial); reprint/rp/custom/digital/"read
+  description" -> card; title-wording exception (photoChecked + photoNote turns missing-number, parallel-word and
+  grade-word errors into warnings; serials, other numbers, seasons, autos, lots, own sales, age, outliers never);
+  "#154Cristiano" and "#59-1" now read as card numbers. Tests for every case in the ticket.
+- 3 cardladder_value: no-sales source with method cl_value, CL URL (cardladder.com) + read date in `evidence` or in
+  method, grade label, auto grade -> auto_grade_mismatch, value_jump unchanged. compGuardPolicy passes it.
+- 4 packages/shared/src/rare.ts + tests. The Vault passes pop at the card's grade from CardPop (PSA 10 -> gem10, PSA 9 -> pop9).
+- 5 no_market: comp-guard accepts it (price null, method = reason); vault-comp: newest no_market -> no value, "No market";
+  packages/db/migrations/20261120c_comp_no_market.sql (CardComp and ProposedComp price nullable for no_market only;
+  CompSale reason check adds outlier and auto_grade_mismatch). NOT applied.
+  Deferred: "vault_kpis" does not exist in the repo (no view, query or component by that name).
+- 6 App: Rare chip (tile + drawer row with reasons), "Your value" / "No market" labels, market median beside Karim's
+  value; vaultComp: owner_set wins same-date ties and is never replaced by a newer cardladder_value, estimate or
+  no_market (a newer sale median does). "Set value" form in the card drawer -> POST /api/comps/owner (requireAdmin),
+  comp-guard, CardComp owner_set, sampleSize 0, method "Karim set <date>: <note>", same card+grade+day overwrites.
+- 7 types: PriceTask, ProposedComp, CardComp.price nullable, CompSale reasons, Card.isAuto/autoGrade. comp-guard
+  `--proposal <input.json>` prints {guardOk, guardErrors}.
+- 8 card-comps skill (value rules, check 8 and 9, wording exception, autograph/rare/fake-sale sections, queue) and
+  docs/decisions.md.
+- Tests: shared 132/132, dashboard 121/121; tsc clean (shared, dashboard); `pnpm build` green.
+- UAT (synthetic fixture test/uat/make-r3-fixture.js, script test/uat/r3.uat.js, 1280 + 390): docs/backlog/uat/R3/.

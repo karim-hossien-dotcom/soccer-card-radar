@@ -65,7 +65,7 @@ test("a kept flag with a reason is not trusted as kept (rejected never inflates 
 });
 
 test("every sale-check code has a label", () => {
-  assert.deepEqual(Object.keys(REASON_LABEL).sort(), ["auto_mismatch", "card", "grade_mismatch", "lot", "own_sale", "parallel_word", "sale_age", "unclear"]);
+  assert.deepEqual(Object.keys(REASON_LABEL).sort(), ["auto_grade_mismatch", "auto_mismatch", "card", "grade_mismatch", "lot", "outlier", "own_sale", "parallel_word", "sale_age", "unclear"]);
   assert.equal(rejectedLine([]), null);
 });
 
@@ -82,4 +82,13 @@ test("date range and links", () => {
   assert.equal(safeUrl("https://example.com/x"), "https://example.com/x");
   assert.equal(safeUrl("javascript:alert(1)"), null);
   assert.equal(safeUrl(null), null);
+});
+
+test("R3: no_market / owner_set / cardladder_value comps say what they are; outlier and auto grade reasons have labels", () => {
+  assert.match((compEvidence({ id: 1, source: "no_market" }, []) as { text: string }).text, /^no market/);
+  assert.match((compEvidence({ id: 1, source: "owner_set" }, []) as { text: string }).text, /^your value/);
+  assert.match((compEvidence({ id: 1, source: "cardladder_value" }, []) as { text: string }).text, /^Card Ladder value/);
+  assert.equal((compEvidence({ id: 1, source: "ebay_sold" }, []) as { text: string }).text, NO_EVIDENCE);
+  assert.equal(REASON_LABEL.outlier, "outlier price");
+  assert.equal(REASON_LABEL.auto_grade_mismatch, "other auto grade");
 });

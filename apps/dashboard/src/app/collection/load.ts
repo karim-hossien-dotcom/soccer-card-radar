@@ -1,7 +1,7 @@
 import { supabase } from "@soccer-card-radar/db";
-import { valueCard, configFromAssumptions, snipeMaxBid, snipeConfigFromAssumptions, type CardStatus, type Decision } from "@soccer-card-radar/shared";
+import { valueCard, configFromAssumptions, snipeMaxBid, snipeConfigFromAssumptions, isRare, compGuardPolicy, type CardStatus, type Decision } from "@soccer-card-radar/shared";
 import { weekOf, toSnapshotRows, changedRows, weeklyTotals, cardTrends, type SnapshotRow, type WeekTotal, type CardTrend } from "./snapshot";
-import { byRecency, vaultComp, maxBidInputs, isSaleComp, type VaultComp } from "@/lib/vault-comp";
+import { byRecency, vaultComp, marketComp, valueTag, maxBidInputs, isSaleComp, OWNER_SET, type VaultComp } from "@/lib/vault-comp";
 import { valueEst, toCompRow, isMissingColumn, COMP_COLS, COMP_COLS_LEGACY, type ValueEst } from "@/lib/value-est";
 import { toSport, type Sport } from "@/lib/vault-filter";
 import { isMissingTable, type CompSaleRow } from "@/lib/comp-evidence";
@@ -39,6 +39,9 @@ export type CollectionCard = {
   compAsOf: string | null; // date of the comp behind valueNow
   stale: boolean; // compAsOf older than STALE_DAYS (or no comp)
   pop: PopRow | null; // latest PSA population for this card's spec
+  rare: { rare: boolean; why: string[] }; // R3: print run <= 10, dual 10, or pop at grade <= 3
+  valueTag: "Your value" | "No market" | null; // R3: the comp behind valueNow is owner_set / no_market
+  market: number | null; // R3: newest sale median beside Karim's own value (valueTag "Your value"), else null
   ledger: { kind: string; amount: number; occurredOn: string | null; source: string | null }[];
 };
 
@@ -50,6 +53,8 @@ type CardRow = {
   cert: string | null; qty: number; submissionId: string | null; dateAdded: string | null; imagePath: string | null; notes: string | null;
   sport?: string | null; // V2; fixtures may omit it (reads as soccer)
   photoSourceFront?: string | null; // full photo of this copy for grading (seller's listing photo); imagePath is the card-only crop
+  printRun?: number | null;
+  autoGrade?: number | string | null; // R3: absent until 20261120b_card_auto_grade.sql is applied (select("*") tolerates that)
 };
 export type RawRows = {
   cards: CardRow[];
@@ -148,6 +153,9 @@ export function buildCollection(rows: RawRows, now: Date = new Date()): Collecti
     const sales = { psa10: at("PSA 10"), psa9: at("PSA 9"), psa8: at("PSA 8"), raw: at("raw") };
     const v = valueCard({ status: card.status, item: card.item, cost, valueUsed: valueNow, comps: sales }, cfg);
     const pop = popBy.get(card.id) ?? null;
+    // R3: pop at the card's own grade, when the job has it (PSA 10 -> gem10, PSA 9 -> pop9).
+    const popAt = card.grader === "PSA" ? (card.grade === "10" ? pop?.gem10 : card.grade === "9" ? pop?.pop9 : null) : null;
+    const num = (x: unknown) => (x === null || x === undefined || x === "" ? null : Number(x));
     // C5: same max bid as the Snipe board. Inputs follow the Vault value per grade (vaultComp rule; no band/multiple
     // estimates: no guesses). Pop rates when known, otherwise assumed rates.
     const maxBid = snipeMaxBid({
@@ -179,6 +187,9 @@ export function buildCollection(rows: RawRows, now: Date = new Date()): Collecti
       compAsOf,
       stale: !compAsOf || compAsOf < staleBefore,
       pop,
+      rare: isRare({ printRun: num(card.printRun), autoGrade: num(card.autoGrade), grade: card.grade, pop: popAt ?? null }),
+      valueTag: valueTag(nowComp),
+      market: nowComp?.source === OWNER_SET ? marketComp(comps, curGrade)?.price ?? null : null,
       ledger,
     };
   });
@@ -227,4 +238,32 @@ export async function saveComps(rows: NewComp[]): Promise<number> {
   const { error } = await supabase.from("CardComp").upsert(recs, { onConflict: "cardId,grade,source,asOf" });
   if (error) throw new Error(error.message);
   return recs.length;
+}
+
+export type OwnerValue = { cardId: string; grade: string; price: number; note: string; asOf: string };
+
+/**
+ * R3 "Set value": Karim's own value for the card's grade. CardComp source owner_set, sampleSize 0,
+ * method "Karim set <date>: <note>". Passes comp-guard first. Same card+grade+day overwrites (unique key).
+ */
+export async function saveOwnerValue(v: OwnerValue): Promise<{ ok: true } | { ok: false; errors: string[] }> {
+  const method = `Karim set ${v.asOf}${v.note ? `: ${v.note}` : ""}`;
+  const rec = { cardId: v.cardId, grade: v.grade, price: v.price, sampleSize: 0, method, source: OWNER_SET, asOf: v.asOf };
+  const guard = compGuardPolicy({ now: new Date(), card: {}, proposed: { ...rec, low: null, high: null, confidence: null }, sales: [] });
+  if (!guard.ok) return { ok: false, errors: guard.errors.map((e) => e.message) };
+  if (fixtureMode()) {
+    const { readFile, writeFile } = await import("node:fs/promises");
+    const f = process.env.COLLECTION_FIXTURE!;
+    const data = JSON.parse(await readFile(f, "utf8")) as RawRows;
+    if (!data.cards.some((c) => c.id === v.cardId)) return { ok: false, errors: ["unknown card"] };
+    const same = (c: { cardId: string; grade: string; source: string; asOf: string }) =>
+      c.cardId === rec.cardId && c.grade === rec.grade && c.source === rec.source && c.asOf === rec.asOf;
+    const id = Math.max(0, ...data.comps.map((c) => Number(c.id) || 0)) + 1;
+    data.comps = [...data.comps.filter((c) => !same(c)), { id, ...rec }];
+    await writeFile(f, JSON.stringify(data));
+    return { ok: true };
+  }
+  const { error } = await supabase.from("CardComp").upsert(rec, { onConflict: "cardId,grade,source,asOf" });
+  if (error) return { ok: false, errors: [error.message] };
+  return { ok: true };
 }

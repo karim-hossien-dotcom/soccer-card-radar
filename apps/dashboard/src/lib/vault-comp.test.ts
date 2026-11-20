@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { vaultComp, maxBidInputs, compLabel, type VaultComp } from "./vault-comp.ts";
+import { vaultComp, maxBidInputs, compLabel, marketComp, valueTag, type VaultComp } from "./vault-comp.ts";
 import { snipeMaxBid, DEFAULT_CONFIG } from "../../../../packages/shared/src/snipe-score.ts";
 
-const c = (grade: string, price: number, method: string, source: string, asOf: string): VaultComp => ({ grade, price, method, source, asOf });
+const c = (grade: string, price: number | null, method: string, source: string, asOf: string): VaultComp => ({ grade, price, method, source, asOf });
 
 // Fixture: Mainoo Inception 19/49 (at PSA).
 const mainoo = [
@@ -69,4 +69,53 @@ test("price-record labels: owner value / workbook value / sale method", () => {
 test("max-bid inputs: comps only, no grade comp -> null (no band/multiple estimate)", () => {
   assert.deepEqual(maxBidInputs([c("raw", 50, "median", "cardladder_manual", "2026-10-20")]), { raw: 50, psa9: null, psa10: null });
   assert.deepEqual(maxBidInputs([]), { raw: null, psa9: null, psa10: null });
+});
+
+// ---- R3 (Karim, Nov 19-20 2026): owner_set and the no_market marker. Synthetic values. ----
+test("R3 owner_set is never replaced by a newer cardladder_value, estimate or no_market; a newer sale median replaces it", () => {
+  const owner = c("PSA 10", 300, "Karim set 2026-11-01: dual 10", "owner_set", "2026-11-01");
+  for (const newer of [
+    c("PSA 10", 180, "cl_value", "cardladder_value", "2026-11-15"),
+    c("PSA 10", 150, "proxy", "estimate", "2026-11-15"),
+    c("PSA 10", null, "no 90-day sale and no CL value", "no_market", "2026-11-15"),
+  ]) {
+    for (const rows of [[owner, newer], [newer, owner]]) {
+      assert.equal(vaultComp(rows, "PSA 10"), owner, newer.source);
+      assert.equal(valueTag(vaultComp(rows, "PSA 10")), "Your value");
+    }
+  }
+  const sale = c("PSA 10", 260, "median", "ebay_sold", "2026-11-15");
+  assert.equal(vaultComp([owner, sale], "PSA 10"), sale);
+  assert.equal(valueTag(sale), null);
+  // Same date: owner_set wins over a sale median.
+  assert.equal(vaultComp([c("PSA 10", 260, "median", "ebay_sold", "2026-11-01"), owner], "PSA 10"), owner);
+});
+
+test("R3 market beside Karim's value: newest sale median of the grade (not CL value, estimate or owner)", () => {
+  const rows = [
+    c("PSA 10", 300, "Karim set 2026-11-10", "owner_set", "2026-11-10"),
+    c("PSA 10", 240, "median", "ebay_sold", "2026-10-20"),
+    c("PSA 10", 220, "median", "ebay_sold", "2026-09-20"),
+    c("PSA 10", 180, "cl_value", "cardladder_value", "2026-11-12"),
+    c("PSA 9", 90, "median", "ebay_sold", "2026-11-12"),
+  ];
+  assert.equal(marketComp(rows, "PSA 10")?.price, 240);
+  assert.equal(marketComp([rows[0]], "PSA 10"), undefined);
+});
+
+test("R3 no_market newest -> no value and label No market; older comps stay as history", () => {
+  const rows = [
+    c("raw", 40, "median", "ebay_sold", "2026-08-01"),
+    c("raw", null, "no 90-day sale and no CL value", "no_market", "2026-11-15"),
+    c("PSA 10", 300, "median", "ebay_sold", "2026-11-01"),
+  ];
+  const now = vaultComp(rows, "raw");
+  assert.equal(now?.source, "no_market");
+  assert.equal(now?.price, null);
+  assert.equal(valueTag(now), "No market");
+  assert.deepEqual(maxBidInputs(rows), { raw: null, psa9: null, psa10: 300 });
+  assert.equal(compLabel(now!), "no market");
+  assert.equal(compLabel(c("raw", 50, "cl_value", "cardladder_value", "2026-11-15")), "CL value");
+  // A newer sale median replaces the marker.
+  assert.equal(vaultComp([...rows, c("raw", 45, "median", "ebay_sold", "2026-11-18")], "raw")?.price, 45);
 });

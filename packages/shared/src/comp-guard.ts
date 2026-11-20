@@ -14,17 +14,22 @@ export interface GuardCard {
   grader?: string | null;
   grade?: string | null;
   status?: string | null;
+  /** R3: autograph grade of a dual-graded auto slab (PSA 10 / auto 10 -> 10). Part of the card's identity. */
+  autoGrade?: number | null;
 }
 
 export interface GuardProposed {
   grade: string;
-  price: number;
+  /** null only for source no_market (R3). */
+  price: number | null;
   low?: number | null;
   high?: number | null;
   sampleSize: number;
   source: string;
   method: string;
   confidence?: number | null;
+  /** R3: source cardladder_value only: the Card Ladder page and the date it was read (or both in method). */
+  evidence?: { url?: string | null; date?: string | null } | null;
 }
 
 export interface GuardSale {
@@ -36,6 +41,12 @@ export interface GuardSale {
   seller?: string | null;
   kept: boolean;
   rejectReason?: string | null;
+  /** R3: a kept sale flagged outlier was checked against its photo: warning instead of error (needs outlierNote). */
+  outlierChecked?: boolean | null;
+  outlierNote?: string | null;
+  /** R3 (Karim, Nov 20): a kept sale flagged only on title wording was checked against its photo (needs photoNote). */
+  photoChecked?: boolean | null;
+  photoNote?: string | null;
 }
 
 export interface GuardLedger {
@@ -95,7 +106,9 @@ export type GuardCode =
   | "method_forbidden"
   | "reject_reason_missing"
   | "reject_reason_on_kept"
-  | "estimate_withdrawn";
+  | "estimate_withdrawn"
+  | "auto_grade_mismatch"
+  | "outlier";
 
 export interface GuardIssue {
   code: GuardCode | string;
@@ -113,7 +126,22 @@ export interface CompGuardResult {
 /** Same pattern as the CardComp_grade_check constraint (migration 20261112c_comp_grade_check.sql). */
 export const GRADE_LABEL_RE = /^(raw|(PSA|BGS|SGC|CGC) [0-9]{1,2}(\.[0-9])?)$/;
 /** Sources that are not a median of market sales: they may have zero kept sales. */
-export const NO_SALES_SOURCES = ["estimate", "owner_set", "ratio_to_base"];
+export const NO_SALES_SOURCES = ["estimate", "owner_set", "ratio_to_base", "cardladder_value", "no_market"];
+/** R3: the Card Ladder value of the exact card and grade (rule 2 of the Nov 19 2026 rules). */
+export const CL_VALUE_SOURCE = "cardladder_value";
+export const CL_VALUE_METHOD = "cl_value";
+/** R3: no 90-day sale and no CL value. price is null; method is the reason. */
+export const NO_MARKET_SOURCE = "no_market";
+/** R3 outlier rule: a kept sale below a third or above three times the median of the other kept sales. */
+export const OUTLIER_LOW = 1 / 3;
+export const OUTLIER_HIGH = 3;
+/** ...or under $10 when the others' median is $50 or more. */
+export const OUTLIER_FLOOR = 10;
+export const OUTLIER_FLOOR_MEDIAN = 50;
+/** The outlier check needs at least this many other kept sales. */
+export const OUTLIER_MIN_OTHERS = 3;
+/** R3: title words that make any sale another card (reason card). */
+export const NOT_A_CARD_WORDS = ["reprint", "rp", "custom", "digital", "read description"];
 export const FORBIDDEN_SOURCES = ["workbook_import"];
 export const MARKET_DAYS = 90;
 export const ESTIMATE_MAX_DAYS = 730; // 24 months
@@ -256,6 +284,29 @@ const AUTHENTIC_RE = /(^|[^a-z])(authentic|auth|altered)([^a-z]|$)/i;
 /** review(PC1): PSA qualifier grades ("PSA 9 OC", "PSA 8 (ST)") are not the straight grade. Upper case only. */
 const QUALIFIER_RE = /(^|[^A-Za-z0-9])(PSA|SGC|BGS|CGC)\s*\d{1,2}(?:\.\d)?\s*\(?(OC|ST|PD|OF|MK|MC)\)?(?![A-Za-z])/;
 
+/** R3: "Auto 10", "AUTO 9", "Autograph 10", "Auto Grade 10", "Dual 10" (not "Auto 10/25": that is a serial). */
+const AUTO_GRADE_WORD_RE = /((?:^|[^a-z0-9])(?:auto(?:graph)?|au|dual)\s*(?:grade\s*)?:?\s*)(\d{1,2}(?:\.\d)?)(?![\d.]|\s*\/)/gi;
+/** R3: "PSA 10/10", "PSA 9 / 10", "BGS 9.5/10": slab grade / auto grade. */
+const AUTO_GRADE_SLASH_RE = /((?:PSA|BGS|SGC|CGC)\s*(?:(?:gem\s*(?:mint|mt)|mint|mt)\s*)?\d{1,2}(?:\.\d)?)\s*\/\s*(\d{1,2}(?:\.\d)?)(?![\d.])/gi;
+
+/**
+ * R3: autograph grades a title shows, and the title with those numbers blanked so "PSA 10/10" is not read as serial /10
+ * and "Auto 10" not as card #10. Only used for auto cards.
+ */
+export function autoGradesIn(title: string): { grades: number[]; text: string } {
+  const grades: number[] = [];
+  const text = title
+    .replace(AUTO_GRADE_SLASH_RE, (_all, slab: string, g: string) => {
+      grades.push(Number(g));
+      return `${slab} `;
+    })
+    .replace(AUTO_GRADE_WORD_RE, (_all, pre: string, g: string) => {
+      grades.push(Number(g));
+      return `${pre} `;
+    });
+  return { grades: grades.filter((g) => g >= 1 && g <= 10), text };
+}
+
 /** Letter / digit groups of a card number: "R-1" -> ["r", "1"], "#4" -> ["4"], "TC-KM" -> ["tc", "km"]. */
 function numberParts(n: unknown): string[] {
   return String(n ?? "").toLowerCase().match(/[a-z]+|\d+/g) ?? [];
@@ -282,7 +333,8 @@ function numberText(title: string): string {
 /** "#nnn" / "#R-1" card numbers written in a title (with a digit; not "#24/25" serials, "#/99" or "#'d"). */
 function hashNumbers(title: string): string[] {
   const out: string[] = [];
-  const re = /#\s*([a-z]{0,4}[-\s]?\d{1,4}[a-z]?)(?![a-z0-9])(?!\s*\/)/gi;
+  // R3: "#59-1" is one number (was read as #59); "#154Cristiano" (number glued to the name) is #154.
+  const re = /#\s*([a-z]{0,4}[-\s]?\d{1,4}(?:-\d{1,3}(?![\d/]))?(?:[a-z](?![a-z0-9]))?)(?![0-9])(?!\s*\/)/gi;
   let m: RegExpExecArray | null;
   while ((m = re.exec(title))) out.push(m[1]);
   return out;
@@ -327,12 +379,15 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
   if (!proposed || typeof proposed !== "object") errors.push({ code: "input", message: "proposed missing" });
   if (!Array.isArray(input.sales)) errors.push({ code: "input", message: "sales must be an array" });
   if (errors.length) return done();
-  if (!isNum(proposed.price) || proposed.price <= 0) errors.push({ code: "input", message: "proposed.price must be a positive number" });
+  const source = String(proposed.source ?? "");
+  const noMarket = source === NO_MARKET_SOURCE;
+  if (noMarket) {
+    if (proposed.price !== null && proposed.price !== undefined) errors.push({ code: "input", message: "no_market has no price (null)" });
+  } else if (!isNum(proposed.price) || proposed.price <= 0) errors.push({ code: "input", message: "proposed.price must be a positive number" });
 
   const sales = input.sales;
   const ledger = Array.isArray(input.ledger) ? input.ledger : [];
   const ownIds = (Array.isArray(input.ownSellerIds) ? input.ownSellerIds : []).map((s) => norm(s)).filter(Boolean);
-  const source = String(proposed.source ?? "");
   const isEstimate = source === "estimate";
   const noSalesOk = NO_SALES_SOURCES.includes(source);
   const grade = typeof proposed.grade === "string" ? proposed.grade : "";
@@ -350,6 +405,29 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
     errors.push({ code: "method_forbidden", message: `method ${method} is not allowed (value = median)` });
   } else if (!noSalesOk && !MARKET_METHODS.includes(method)) {
     errors.push({ code: "method_forbidden", message: `method ${method || "(none)"} for source ${source || "(none)"}: market comps are median or single` });
+  }
+  // R3: a no_market row names its reason in method.
+  if (noMarket && !method.trim()) errors.push({ code: "input", message: "no_market needs its reason in method" });
+  // R3: the Card Ladder value of the exact card and grade: method cl_value, CL page + read date as evidence.
+  if (source === CL_VALUE_SOURCE) {
+    if (method.split(/\s/)[0] !== CL_VALUE_METHOD) {
+      errors.push({ code: "method_forbidden", message: `method ${method || "(none)"} for source cardladder_value: use ${CL_VALUE_METHOD}` });
+    }
+    const ev = proposed.evidence && typeof proposed.evidence === "object" ? proposed.evidence : null;
+    const url = (typeof ev?.url === "string" && ev.url.trim()) || (method.match(/https?:\/\/\S+/) ?? [])[0] || "";
+    const date = (typeof ev?.date === "string" && ev.date.trim()) || (method.match(/\b\d{4}-\d{2}-\d{2}\b/) ?? [])[0] || "";
+    if (!/^https:\/\/([a-z0-9-]+\.)*cardladder\.com\//i.test(url)) {
+      errors.push({ code: "no_evidence", message: "cardladder_value needs the Card Ladder page URL (evidence.url or in method)" });
+    }
+    const dt = toTime(date);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(dt)) {
+      errors.push({ code: "no_evidence", message: "cardladder_value needs the date the CL value was read (evidence.date or in method, YYYY-MM-DD)" });
+    } else if (Number.isFinite(now) && dt - now > DAY_MS) {
+      errors.push({ code: "no_evidence", message: `CL value read date ${date} is in the future` });
+    }
+    if (isNum(card.autoGrade)) {
+      errors.push({ code: "auto_grade_mismatch", message: `card has auto grade ${card.autoGrade}: the CL cert value ignores the auto grade` });
+    }
   }
   // PC1b value_jump: more than 50% from the previous comp of the same grade needs a reason.
   const prev = input.previous;
@@ -420,8 +498,10 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
   // PC1b card identity: number parts and the card's years / seasons.
   const numParts = numberParts(card.number);
   const numCore = numberCore(card.number);
+  const numPat = numParts.map((p) => (/^\d+$/.test(p) ? `0*${Number(p)}` : esc(p))).join("[-\\s.]?");
+  // R3: a "#" number glued to the player's name ("#154Cristiano") counts; a bare one still needs a boundary.
   const numRe = numParts.length
-    ? new RegExp(`(^|[^a-z0-9])#?\\s*${numParts.map((p) => (/^\d+$/.test(p) ? `0*${Number(p)}` : esc(p))).join("[-\\s.]?")}(?![a-z0-9])`)
+    ? new RegExp(`(^|[^a-z0-9])#?\\s*${numPat}(?![a-z0-9])|#\\s*${numPat}(?=[a-z]{2})`)
     : null;
   const yearStr = String(card.year ?? "");
   const cardYears = (yearStr.match(/(19|20)\d{2}/g) ?? []).map(Number);
@@ -489,8 +569,17 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
     NOT_PARALLEL_PHRASES.reduce((x, p) => x.replace(new RegExp(`(^|[^a-z0-9])${esc(p)}(?=[^a-z0-9]|$)`, "g"), "$1 "), canon(norm(title)));
 
   // Per kept sale (exact-card sales).
+  // R3: errors that come only from title wording (missing number, parallel word, grade word): a photo check can clear them.
+  const wording = new Set<GuardIssue>();
+  const push = (issue: GuardIssue, isWording = false) => {
+    errors.push(issue);
+    if (isWording) wording.add(issue);
+  };
   for (const { i, s } of kept) {
-    const title = typeof s.title === "string" ? s.title : "";
+    const rawTitle = typeof s.title === "string" ? s.title : "";
+    // R3: auto grades ("Auto 10", "PSA 10/10") are read first and blanked, so they are not serials or card numbers.
+    const ag = card.isAuto ? autoGradesIn(rawTitle) : { grades: [], text: rawTitle };
+    const title = ag.text;
     // Team names and grader labels that carry a colour word are not parallels.
     const t = cleanTitle(title);
     if (!isNum(s.price) || s.price <= 0) errors.push({ code: "input", sale: i, message: "kept sale price must be a positive number" });
@@ -505,7 +594,7 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
     if (title) {
       const numShown = !!numRe && numRe.test(numberText(title));
       if (numRe && !numShown) {
-        errors.push({ code: "card", sale: i, message: `title does not show card number ${card.number}` });
+        push({ code: "card", sale: i, message: `title does not show card number ${card.number}` }, true);
       }
       const otherNums = numCore ? hashNumbers(title).filter((h) => numberCore(h) !== numCore) : [];
       if (otherNums.length) {
@@ -527,11 +616,11 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
     const titlePhrases = parallelPhrases(t);
     const words = [...titlePhrases].filter((p) => !cardPhrases.has(p));
     if (words.length) {
-      errors.push({
+      push({
         code: "parallel_word",
         sale: i,
         message: `title has ${words.join(", ")} (card parallel: ${isBase ? "base" : card.parallel})`,
-      });
+      }, true);
     }
     const hits = serialHits(title).filter((h) => h.den !== printRun);
     // "24/25" as the card's own season is the season, not a serial (a "#24/25" stays a serial).
@@ -554,7 +643,7 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
     const shown = gradesIn(title);
     const authentic = AUTHENTIC_RE.test(title) && shown.length > 0;
     if (grade === "raw") {
-      if (shown.length) errors.push({ code: "grade_mismatch", sale: i, message: `raw card; title shows ${shown.map((g) => g.grader + (g.grade ?? "")).join(", ")}` });
+      if (shown.length) push({ code: "grade_mismatch", sale: i, message: `raw card; title shows ${shown.map((g) => g.grader + (g.grade ?? "")).join(", ")}` }, true);
     } else if (gradeMatch) {
       const [, wantGrader, wantGradeStr] = gradeMatch;
       const wantGrade = Number(wantGradeStr);
@@ -565,14 +654,61 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
         const what = other.map((g) => `${g.grader} ${g.grade ?? ""}`.trim());
         if (authentic) what.push("Authentic/Altered");
         if (qualifier) what.push(`qualifier ${qualifier[3]}`);
-        errors.push({ code: "grade_mismatch", sale: i, message: `proposed ${grade}; title shows ${what.join(", ")}` });
+        push({ code: "grade_mismatch", sale: i, message: `proposed ${grade}; title shows ${what.join(", ")}` }, true);
       } else if (!exact) {
-        errors.push({ code: "grade_mismatch", sale: i, message: `proposed ${grade}; title shows no grade` });
+        push({ code: "grade_mismatch", sale: i, message: `proposed ${grade}; title shows no grade` }, true);
       }
     }
 
+    // R3 autograph grade: part of the card. A dual-graded auto's sale must show the same auto grade; a sale showing an
+    // auto grade is another card when this auto slab has none.
+    if (card.isAuto) {
+      const want = isNum(card.autoGrade) ? card.autoGrade : null;
+      if (want !== null && (!ag.grades.length || ag.grades.some((g) => g !== want))) {
+        errors.push({
+          code: "auto_grade_mismatch",
+          sale: i,
+          message: `card is auto ${want}; title shows ${ag.grades.length ? `auto ${ag.grades.join(", ")}` : "no auto grade"}`,
+        });
+      } else if (want === null && gradeMatch && ag.grades.length) {
+        errors.push({ code: "auto_grade_mismatch", sale: i, message: `card has no auto grade; title shows auto ${ag.grades.join(", ")} (another card)` });
+      }
+    }
+
+    // R3: reprints, customs, digital cards and "read description" listings are never the card.
+    const titleWords = canon(norm(title));
+    const notCard = NOT_A_CARD_WORDS.filter((w) => hasWord(titleWords, w) && !hasWord(cardText, w));
+    if (notCard.length) errors.push({ code: "card", sale: i, message: `title has ${notCard.join(", ")}` });
+
     lotCheck(t, { sale: i });
     ownSaleCheck(s, ts, { sale: i });
+  }
+
+  // R3 title-wording exception (Karim, Nov 20 2026): a sale flagged only on title wording is kept when its photo was
+  // checked (photoChecked + photoNote): those errors become warnings.
+  for (const { i, s } of kept) {
+    const note = typeof s.photoNote === "string" ? s.photoNote.trim() : "";
+    if (s.photoChecked !== true || !note) continue;
+    const mine = errors.filter((e) => e.sale === i && e.signal === undefined);
+    if (!mine.length || !mine.every((e) => wording.has(e))) continue;
+    for (const e of mine) {
+      errors.splice(errors.indexOf(e), 1);
+      warnings.push({ ...e, message: `${e.message} (photo checked: ${note})` });
+    }
+  }
+
+  // R3 outlier, after all other checks: a kept sale far from the median of the other kept sales (fake or freak sale).
+  const priced = kept.filter((k) => isNum(k.s.price) && k.s.price > 0);
+  if (priced.length >= OUTLIER_MIN_OTHERS + 1) {
+    for (const k of priced) {
+      const m = median(priced.filter((o) => o !== k).map((o) => o.s.price));
+      const p = k.s.price;
+      if (!(p < m * OUTLIER_LOW || p > m * OUTLIER_HIGH || (p < OUTLIER_FLOOR && m >= OUTLIER_FLOOR_MEDIAN))) continue;
+      const note = typeof k.s.outlierNote === "string" ? k.s.outlierNote.trim() : "";
+      const issue = { code: "outlier", sale: k.i, message: `sale ${p} vs median ${m} of the other kept sales` };
+      if (k.s.outlierChecked === true && note) warnings.push({ ...issue, message: `${issue.message} (checked: ${note})` });
+      else errors.push(issue);
+    }
   }
 
   // PC1b signals: ratio / proxy inputs of an estimate. Checked for auto status, grade label, lots, own sales and

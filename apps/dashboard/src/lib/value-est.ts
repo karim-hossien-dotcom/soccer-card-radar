@@ -17,7 +17,7 @@ type RawComp = { id?: unknown; grade: string; price: unknown; method: string; so
 
 /** DB or fixture row -> CompRow. Missing range/confidence fields read as null. */
 export const toCompRow = (c: RawComp): VaultComp => ({
-  id: numOrNull(c.id), grade: c.grade, price: Number(c.price), method: c.method, source: c.source, asOf: c.asOf,
+  id: numOrNull(c.id), grade: c.grade, price: numOrNull(c.price), method: c.method, source: c.source, asOf: c.asOf,
   low: numOrNull(c.low), high: numOrNull(c.high), confidence: numOrNull(c.confidence),
 });
 

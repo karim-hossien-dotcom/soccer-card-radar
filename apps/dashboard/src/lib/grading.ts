@@ -67,8 +67,9 @@ export function snipeHref(p: SnipePrefill): string {
   for (const k of ["raw", "psa9", "psa10", "asOf", "cert"] as const) if (p[k] !== undefined && p[k] !== null && p[k] !== "") q.set(k, String(p[k]));
   return `/snipe?${q.toString()}`;
 }
-export function prefillFromComps(card: string, player: string, cert: string | null, grader: string | null, comps: { grade: string; price: number; method: string; asOf: string }[]): SnipePrefill {
-  const real = comps.filter((c) => c.method !== "value_used").sort((a, b) => b.asOf.localeCompare(a.asOf));
+export function prefillFromComps(card: string, player: string, cert: string | null, grader: string | null, comps: { grade: string; price: number | null; method: string; asOf: string }[]): SnipePrefill {
+  // R3: a no_market marker (price null) is not a price to prefill.
+  const real = comps.filter((c): c is typeof c & { price: number } => c.method !== "value_used" && c.price !== null).sort((a, b) => b.asOf.localeCompare(a.asOf));
   const at = (g: string) => real.find((c) => c.grade === g);
   const picks = [at("raw"), at("PSA 9"), at("PSA 10")];
   const dates = picks.filter(Boolean).map((c) => c!.asOf).sort();

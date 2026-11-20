@@ -9,7 +9,8 @@ export type SaleSource = "ebay" | "cardladder" | "psa_apr";
  * so a job can store comp-guard output as is; card (check 1) and unclear (check 6) are set by the person/agent checking.
  */
 export type RejectReason =
-  | "card" | "parallel_word" | "auto_mismatch" | "grade_mismatch" | "lot" | "own_sale" | "unclear" | "sale_age";
+  | "card" | "parallel_word" | "auto_mismatch" | "grade_mismatch" | "lot" | "own_sale" | "unclear" | "sale_age"
+  | "outlier" | "auto_grade_mismatch"; // R3
 
 /** One CompSale row as /api/comps?cardId= returns it. */
 export type CompSaleRow = {
@@ -27,12 +28,21 @@ export const REASON_LABEL: Record<RejectReason, string> = {
   own_sale: "Karim's own sale/buy",
   unclear: "unclear title/photo",
   sale_age: "older than 90 days",
+  outlier: "outlier price",
+  auto_grade_mismatch: "other auto grade",
 };
 
 export const SOURCE_LABEL: Record<SaleSource, string> = { ebay: "eBay", cardladder: "Card Ladder", psa_apr: "PSA APR" };
 
 export const NO_EVIDENCE = "no evidence — old value";
 export const NO_EXACT_SALE = "no exact sale — estimate";
+/** R3: comps that are not a median of sales say what they are instead of "no evidence". */
+export const NONE_TEXT: Record<string, string> = {
+  estimate: NO_EXACT_SALE,
+  no_market: "no market — no 90-day sale and no Card Ladder value",
+  owner_set: "your value — set by Karim",
+  cardladder_value: "Card Ladder value — no 90-day sale",
+};
 
 export type KeptSale = { date: string; price: number; title: string; url: string | null; source: SaleSource };
 export type RejectedCount = { reason: RejectReason; label: string; count: number };
@@ -60,7 +70,7 @@ export function compEvidence(
     .filter((r) => r.kept && !r.rejectReason)
     .map((r) => ({ date: r.date, price: Number(r.price), title: r.title, url: r.url ?? null, source: r.source }))
     .sort((a, b) => b.date.localeCompare(a.date));
-  if (kept.length === 0) return { kind: "none", text: comp.source === "estimate" ? NO_EXACT_SALE : NO_EVIDENCE, rejected };
+  if (kept.length === 0) return { kind: "none", text: NONE_TEXT[comp.source] ?? NO_EVIDENCE, rejected };
 
   // Distinct sources, most kept sales first (tie: newest sale first).
   const perSource = new Map<SaleSource, number>();

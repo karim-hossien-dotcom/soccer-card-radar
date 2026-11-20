@@ -218,6 +218,8 @@ export interface Database {
           dateAdded: string | null;
           imagePath: string | null;
           protected: boolean; // Nov 19 2026: never traded, listed or bundled without Karim's yes
+          isAuto: boolean | null; // 20261112d_card_is_auto
+          autoGrade?: number | null; // R3: 20261120b_card_auto_grade (NOT applied yet: absent until then)
           psaSpecId: number | null;
           notes: string | null;
           createdAt: string;
@@ -241,6 +243,8 @@ export interface Database {
           dateAdded?: string | null;
           imagePath?: string | null;
           protected?: boolean;
+          isAuto?: boolean | null;
+          autoGrade?: number | null;
           psaSpecId?: number | null;
           notes?: string | null;
           createdAt?: string;
@@ -254,7 +258,7 @@ export interface Database {
           id: number;
           cardId: string;
           grade: string;
-          price: number;
+          price: number | null; // null only for source no_market (R3: 20261120c_comp_no_market, NOT applied yet)
           sampleSize: number;
           method: string;
           source: string;
@@ -268,7 +272,7 @@ export interface Database {
           id?: number;
           cardId: string;
           grade: string;
-          price: number;
+          price: number | null;
           sampleSize?: number;
           method?: string;
           source: string;
@@ -291,7 +295,7 @@ export interface Database {
           source: "ebay" | "cardladder" | "psa_apr";
           url: string | null;
           kept: boolean;
-          rejectReason: "card" | "parallel_word" | "auto_mismatch" | "grade_mismatch" | "lot" | "own_sale" | "unclear" | "sale_age" | null;
+          rejectReason: "card" | "parallel_word" | "auto_mismatch" | "grade_mismatch" | "lot" | "own_sale" | "unclear" | "sale_age" | "outlier" | "auto_grade_mismatch" | null;
           createdAt: string | null;
         };
         Insert: {
@@ -303,7 +307,7 @@ export interface Database {
           source: "ebay" | "cardladder" | "psa_apr";
           url?: string | null;
           kept: boolean;
-          rejectReason?: "card" | "parallel_word" | "auto_mismatch" | "grade_mismatch" | "lot" | "own_sale" | "unclear" | "sale_age" | null;
+          rejectReason?: "card" | "parallel_word" | "auto_mismatch" | "grade_mismatch" | "lot" | "own_sale" | "unclear" | "sale_age" | "outlier" | "auto_grade_mismatch" | null;
           createdAt?: string | null;
         };
         Update: Partial<Database["public"]["Tables"]["CompSale"]["Insert"]>;
@@ -675,7 +679,47 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["AlertSent"]["Insert"]>;
         Relationships: [];
       };
+      // Pricing queue: 20261120_price_queue.sql (applied Nov 20 2026).
+      PriceTask: {
+        Row: {
+          id: number; runId: string; job: string; cardId: string; grade: string; reason: string | null; priority: number;
+          status: "todo" | "claimed" | "proposed" | "applied" | "open" | "skipped";
+          claimedBy: string | null; leaseUntil: string | null; attempts: number; lastError: string | null;
+          createdAt: string; updatedAt: string;
+        };
+        Insert: {
+          id?: number; runId: string; job?: string; cardId: string; grade: string; reason?: string | null; priority?: number;
+          status?: "todo" | "claimed" | "proposed" | "applied" | "open" | "skipped";
+          claimedBy?: string | null; leaseUntil?: string | null; attempts?: number; lastError?: string | null;
+          createdAt?: string; updatedAt?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["PriceTask"]["Insert"]>;
+        Relationships: [];
+      };
+      ProposedComp: {
+        Row: {
+          id: number; taskId: number | null; runId: string; cardId: string; grade: string;
+          price: number | null; // null only for source no_market (R3: 20261120c_comp_no_market, NOT applied yet)
+          low: number | null; high: number | null; sampleSize: number; method: string; source: string; asOf: string;
+          confidence: number | null; sales: Json; guardOk: boolean | null; guardErrors: Json | null;
+          status: "proposed" | "approved" | "rejected" | "applied" | "failed";
+          checkedBy: string | null; checkedAt: string | null; checkNote: string | null;
+          appliedCompId: number | null; applyError: string | null; createdAt: string;
+        };
+        Insert: {
+          id?: number; taskId?: number | null; runId: string; cardId: string; grade: string; price: number | null;
+          low?: number | null; high?: number | null; sampleSize?: number; method: string; source: string; asOf: string;
+          confidence?: number | null; sales?: Json; guardOk?: boolean | null; guardErrors?: Json | null;
+          status?: "proposed" | "approved" | "rejected" | "applied" | "failed";
+          checkedBy?: string | null; checkedAt?: string | null; checkNote?: string | null;
+          appliedCompId?: number | null; applyError?: string | null; createdAt?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["ProposedComp"]["Insert"]>;
+        Relationships: [];
+      };
     };
+    // Pricing queue view price_queue_status and functions claim_price_tasks / apply_proposed_comps (20261120_price_queue.sql)
+    // are not typed here: typing Views/Functions would make other untyped tables (e.g. ListingScreen) fail to compile.
     Views: Record<string, never>;
     Functions: Record<string, never>;
   };

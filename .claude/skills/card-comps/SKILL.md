@@ -10,8 +10,12 @@ Only two ways to value a card:
    and grade) in the last 90 days, after the sale check. Older sales are never used.
 2. No exact 90-day sale: the Card Ladder value for that exact card and grade (its own cert or ladder profile). Card
    Ladder index-adjusts it even when the last sale is old; use their number and do no index math of our own. Source
-   `cardladder_value`, with the CL page and date as evidence.
-Neither: no value. Write no CardComp; open item "no market: no 90-day sale and no CL value".
+   `cardladder_value`, method `cl_value`, with the CL page URL and the date read as evidence (comp-guard `evidence`
+   field, or in method: `cl_value <CL URL> <YYYY-MM-DD>`; only the method text is stored in CardComp). Not for a card
+   with an auto grade (the CL cert value ignores the auto grade).
+Neither: no value. Write a CardComp with source `no_market` (price null, method = the reason, e.g. "no 90-day sale and no
+CL value") so older comps stop standing as the value, and open item "no market: no 90-day sale and no CL value".
+Never delete the older comps: they are history. The Vault shows "No market".
 - No estimates of any kind: thin_blend, base-move, parallel or grade ratios and proxies are withdrawn (Nov 19 2026).
 - Grades never derive from each other: no multiples or bands, no PSA 9 / 2 or PSA 10 / 4, no raw from graded or the reverse.
 - Wherever a card's value is used (Vault, Snipe, eBay drafts, Veriswap bundles and offers), use the comp for the card's
@@ -23,7 +27,9 @@ Neither: no value. Write no CardComp; open item "no market: no 90-day sale and n
 - Approved owner values are ONLY CardComp rows with source owner_set or ratio_to_base: they stand. workbook_import rows
   are ordinary old prices: newer comps replace them.
 - Vault value of a card = newest CardComp for its current grade ("raw" when raw or at PSA); same-date ties: owner_set /
-  ratio_to_base win, workbook_import loses (apps/dashboard/src/lib/vault-comp.ts).
+  ratio_to_base win, workbook_import loses (apps/dashboard/src/lib/vault-comp.ts). R3: an owner_set value ("Your value",
+  set by Karim in the Vault card drawer) stands until a newer 90-day sale median replaces it; a newer cardladder_value,
+  estimate or no_market never does (the newest sale median is shown beside it as "market").
 - Snipe max bid (a bidding rule, not a valuation): C5 in packages/shared/src/snipe-score.ts, EV after 13% eBay fee and
   grading fee / 2, capped at 80% of raw; no EV = 80% of raw. A stored SnipeTarget.maxBid overrides it; only Karim sets one.
 - Protected cards (Card.protected = true): never in a trade, bundle, offer or listing unless Karim approves that deal for
@@ -42,8 +48,35 @@ are built on that mix. Never take their number. Take their sale LIST and keep a 
 5. Not Karim's own sale or buy: seller or buyer = his eBay account, or same date+price as his ledger.
 6. Ambiguous title: check the photo; still unclear -> reject.
 7. Age: only sales in the last 90 days make a value. None: the exact card's CL value. Neither: "no market".
+8. Auto grade (R3): a dual-graded auto (PSA 10 / auto 10) keeps only sales whose title shows the same auto grade
+   ("Auto 10", "AUTO 10", "PSA 10/10", "10 / 10", "Dual 10"); an auto slab with no auto grade rejects sales that show
+   one. Code auto_grade_mismatch.
+9. Outlier (R3): run after checks 1-8 on the kept sales. With at least 3 other kept sales, a sale below a third or above
+   3x the median of the others, or under $10 when that median is $50 or more, is rejected as outlier (fake or freak
+   sale). Kept only when its photo proves it is the exact card: outlierChecked true with outlierNote -> warning.
+Titles with reprint, RP, custom, digital or "read description" are never the card (code card).
+Title-wording exception (Karim, Nov 20 2026): a sale flagged only on title wording (card number missing or glued to the
+name, a parallel word or a grade word) is kept when its photo shows the exact card: photoChecked true with photoNote;
+comp-guard returns a warning instead of an error. Serials, other card numbers, seasons, autos, lots, own sales, age and
+outliers are never cleared this way.
 Write every kept and rejected sale (date, price, title, source, reason) into the job report. A value without its list
 of kept sales is not written.
+
+## Autograph grade (R3, Karim Nov 19 2026)
+- The auto grade of a dual-graded slab is part of the card: PSA 10 / auto 10 is a different card from PSA 10 / auto 9
+  and from a plain PSA 10 auto. Stored in Card.autoGrade (migration 20261120b_card_auto_grade.sql); comp-guard reads it.
+- Value it from sales that show the same auto grade only (check 8). The Card Ladder cert value ignores the auto grade,
+  so a card with an auto grade never takes source cardladder_value: no such sale in 90 days = "no market".
+
+## Rare cards (R3, Karim Nov 19 2026)
+- Rare = print run 10 or less, or a dual 10 (grade 10 and auto 10), or a population of 3 or less at its grade
+  (packages/shared/src/rare.ts; pop from the job's PSA pop read). The Vault shows a "Rare" chip.
+- Rare cards sell rarely: one old sale is not a value. Same two rules (90-day median, else CL value; dual autos never CL),
+  else "no market"; Karim can set his own value (owner_set) from the Vault drawer.
+
+## Fake and freak sales (R3, Karim Nov 19 2026)
+- A fake low sale (e.g. $5 on a ~$250 card) or a freak high one drags the median: check 9 rejects it as outlier unless
+  its photo proves it (then outlierChecked + outlierNote).
 
 ## Verifier gate (Karim, Nov 12 2026): nothing is written until it passes
 Before any CardComp insert, a separate verifier agent (price-auditor role, fresh context) re-reads the kept-sales list
@@ -51,6 +84,22 @@ for every proposed value and re-applies the sale check above. It rejects a value
 n=1 with no low/high and confidence above 2; the grade label is not raw/PSA/BGS/SGC/CGC + number; the source is
 workbook_import; the value moved more than 50% from the last comp without the reason shown. Rejected values go back
 for redo, then stay "open" in the report (first line Incomplete: N open). Only verified rows are inserted.
+
+## Writing a value via the pricing queue (Nov 20 2026; migration 20261120_price_queue.sql)
+The database is the task board. One PriceTask per card+grade per run; helpers claim work with a lease so stalled work
+returns to the pile and two writers never take the same card.
+1. The coordinator creates the run's PriceTask rows (runId, cardId, grade, reason, priority).
+2. A helper claims tasks: `select * from claim_price_tasks('<run>', '<worker>', 12, interval '45 minutes')`.
+3. For each task, build the comp-guard input (below) and run
+   `pnpm -s --filter @soccer-card-radar/shared comp-guard --proposal <input.json>`: it prints `{guardOk, guardErrors}`.
+   Insert one ProposedComp row (taskId, runId, cardId, grade, price, low, high, sampleSize, method, source, asOf,
+   confidence, sales = every kept and rejected sale as JSON, guardOk, guardErrors) and set the task to proposed.
+   No sale and no CL value: propose source no_market (price null, method = reason).
+4. The checker (fresh context) re-checks each proposal and sets status approved or rejected (checkedBy, checkedAt,
+   checkNote). guardOk false is never approved.
+5. The coordinator runs `select * from apply_proposed_comps('<run>')`: approved rows go to CardComp + CompSale
+   (duplicate sales skipped; a failing row is marked failed with applyError). Progress: `select * from price_queue_status`.
+6. Open items as in step 4 below.
 
 ## Writing a value (shipped Nov 12 2026: comp-guard, CompSale, OpenItem). Every job, every value, in this order
 1. Build the comp-guard input: `card` (from the Card row: item, year, setName, cardNumber, parallel, printRun, isAuto,
@@ -62,7 +111,8 @@ for redo, then stay "open" in the report (first line Incomplete: N open). Only v
    fix and retry, or record it as an open item. Exit 2 = bad input.
 3. Only on exit 0: INSERT the CardComp row, then INSERT one "CompSale" row per sale for that comp id (date, price, title,
    source ebay|cardladder|psa_apr, url, kept, rejectReason = comp-guard code: card, parallel_word, auto_mismatch,
-   grade_mismatch, lot, own_sale, sale_age; or unclear when the photo/title can't settle it). Rejected sales are stored too.
+   grade_mismatch, lot, own_sale, sale_age, outlier, auto_grade_mismatch (the last two need migration
+   20261120c_comp_no_market.sql); or unclear when the photo/title can't settle it). Rejected sales are stored too.
 4. Open items: for each item still open at the end, upsert into "OpenItem" (job, cardId, title, reason) with
    `on conflict (job, "cardId", title) where "closedAt" is null do update set "lastSeen" = now(), reason = excluded.reason`;
    for each item from an earlier run that this run resolved, set closedAt = now() and closedHow (one line: what fixed it).
