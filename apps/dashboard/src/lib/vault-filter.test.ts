@@ -34,3 +34,7 @@ test("sport defaults to soccer", () => {
   assert.equal(toSport("basketball"), "basketball");
   assert.equal(toSport("hockey"), "soccer");
 });
+
+test("R4 Bulk shows no Vault card (the list shows BulkCard rows instead)", () => {
+  assert.deepEqual(ids("bulk"), []);
+});

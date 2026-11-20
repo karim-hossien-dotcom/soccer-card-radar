@@ -172,3 +172,34 @@
 @media (prefers-reduced-motion: reduce) {
   .tile { transform: none !important; }
 }
+
+/* R4: Bulk list (one line per BulkCard row). Desktop: one grid row; phone: thumb + stacked cells. */
+.bulk { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); overflow: hidden; }
+.bulkHead, .bulkRow {
+  display: grid; gap: 4px 12px; align-items: center; padding: 8px 12px; border-bottom: 1px solid #e8edf3; font-size: var(--t-sm);
+  grid-template-columns: 40px minmax(0, 3fr) 44px 96px 150px minmax(0, 2fr) 124px;
+  grid-template-areas: "photo card qty val ebay notes act";
+}
+.bulkHead button { background: none; border: 0; padding: 0; font: inherit; font-size: var(--t-xs); font-weight: 600; color: var(--ink-3); cursor: pointer; }
+.bulkHead button:hover { color: var(--ink); }
+.bPhoto { grid-area: photo; } .bCard { grid-area: card; min-width: 0; } .bQty { grid-area: qty; } .bVal { grid-area: val; font-weight: 650; }
+.bEbay { grid-area: ebay; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; min-width: 0; } .bNotes { grid-area: notes; min-width: 0; }
+.bAct { grid-area: act; justify-self: end; }
+.bEbay a { color: var(--accent); font-size: var(--t-xs); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.bulkRow img, .bNoPhoto { display: block; width: 40px; height: 56px; object-fit: cover; border-radius: 4px; background: #e6ebf2; }
+.bCard b { font-weight: 700; }
+.autoTag { margin-left: 6px; font-size: 10px; font-weight: 800; letter-spacing: .04em; color: #8a5a00; background: #fff1d6; padding: 1px 5px; border-radius: 4px; vertical-align: 1px; }
+.chip { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #eef1f5; color: var(--ink-2); white-space: nowrap; }
+.chip[data-ebay="live"] { background: #e3f4ea; color: #17663a; }
+.chip[data-ebay="in_lot_draft"], .chip[data-ebay="single_draft"] { background: #e6efff; color: #1f4fae; }
+.chip[data-ebay="held"] { background: #fff1d6; color: #8a5a00; }
+.chip[data-ebay="sold"] { background: #ece8f7; color: #4b3a8a; }
+@media (max-width: 720px) {
+  .bulkHead { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  .bulkHead .bPhoto, .bulkHead .bAct { display: none; }
+  .bulkRow {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    grid-template-areas: "photo card card" "photo val qty" "photo ebay ebay" "notes notes act";
+  }
+  .bQty { justify-self: end; }
+}

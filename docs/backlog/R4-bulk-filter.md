@@ -30,3 +30,23 @@ Public repo: no values, costs or screenshots with values in git.
 
 ## Done when
 pnpm -r test and the dashboard build pass; checker (fresh context) reviews; screenshots (phone + desktop) to Karim; he says "ship".
+
+## Status: built on feat/R3-R4, waiting for checker review, screenshots to Karim and his "ship" (Nov 20 2026)
+- Data: BulkCard read with .range() pages of 1,000 (apps/dashboard/src/lib/bulk.ts fetchAllPages; app/collection/bulk-load.ts),
+  only rows not yet promoted, selected columns only; table missing -> empty; a Bulk read error leaves the Vault working.
+  database.types.ts: BulkCard (+ Card.sport, photoSourceFront/Back). No migration needed (table live since Nov 19).
+- UI (Vault page, no new page): "Bulk (N)" in Show (N = cards = sum of qty; hidden when there are no rows). Bulk swaps the
+  grid for a one-line-per-row list sortable by every column (photo, card, qty, CollX, eBay, notes); eBay chips All · In lot
+  draft · Single · Live · Held · Not listed; the existing search box; top bar "N cards · CollX value" for the filter.
+  "Price as", player and sort selects hide in Bulk. Vault totals, Form chart and snapshots never read Bulk.
+- eBay column: status chip; ebayRef links to https://www.ebay.com/sh/lst/drafts for drafts and https://www.ebay.com/itm/<ref>
+  for live (numeric ids only).
+- "Move to Vault": POST /api/bulk/promote (requireAdmin) inserts a raw Card (item from year/set/#number/player/parallel,
+  isAuto, printRun, qty, photoSourceFront = photoFront, notes "from CollX <id>", dateAdded today; sport only when soccer or
+  basketball) then sets promotedCardId only while it is null; a second or concurrent click returns the same card (a losing
+  concurrent insert is deleted). No cost or value is written: the weekly prices job prices it.
+- Tests (src/lib/bulk.test.ts): 961 rows in one page and 2,500 in three; totals = sum(qty x collxValue); Vault totals
+  unchanged; chips, search, sort; eBay links; Move to Vault creates one Card and sets promotedCardId, second click no-op,
+  concurrent clicks one Card. shared 132/132, dashboard 131/131; tsc clean; `pnpm build` green.
+- UAT (synthetic fixture test/uat/make-r4-fixture.js: 961 rows / 1,021 cards; script test/uat/r4.uat.js; 1280 + 390):
+  docs/backlog/uat/R4/.

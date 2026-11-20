@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import type { CollectionCard, CollectionData } from "./load";
 import Tracker from "./tracker";
 import CompsPanel from "./comps-panel";
@@ -13,6 +14,9 @@ import {
   type Scenario, scenarioValue, cardGain, selectionTotals, totalsLabel, toggleSelection, readStoredSelection, writeStoredSelection,
 } from "@/lib/vault-scenario";
 import { type ShowFilter, matchesShow, sportCount } from "@/lib/vault-filter";
+import {
+  type BulkRow, type BulkFilter, type BulkSortKey, BULK_FILTERS, EBAY_LABEL, bulkMatches, bulkTotals, bulkCardText, sortBulk, ebayHref, lineValue,
+} from "@/lib/bulk";
 
 type SortKey = "value" | "gain" | "upside" | "cost" | "date" | "name";
 
@@ -23,7 +27,7 @@ const signed = (n: number | null | undefined) => (n === null || n === undefined 
 const tone = (n: number | null | undefined) => (n === null || n === undefined ? "" : n >= 0 ? s.pos : s.neg);
 const storage = () => { try { return window.sessionStorage; } catch { return null; } };
 
-export default function CollectionView({ cards, weeks, trends, openId }: CollectionData & { openId?: string }) {
+export default function CollectionView({ cards, weeks, trends, openId, bulk = null }: CollectionData & { openId?: string; bulk?: BulkRow[] | null }) {
   const [scen, setScen] = useState<Scenario>("now");
   // V1: checked cards (by id) add up in the totals. Kept for the tab session; loaded after mount (no hydration mismatch).
   const [selected, setSelected] = useState<string[]>([]);
@@ -33,6 +37,10 @@ export default function CollectionView({ cards, weeks, trends, openId }: Collect
   const [player, setPlayer] = useState("");
   const [sort, setSort] = useState<SortKey>("value");
   const [q, setQ] = useState("");
+  // R4: Bulk list state (filter chips, column sort, rows moved to the Vault in this session).
+  const [bulkFilter, setBulkFilter] = useState<BulkFilter>("all");
+  const [bulkSort, setBulkSort] = useState<{ key: BulkSortKey; dir: "asc" | "desc" }>({ key: "collx", dir: "desc" });
+  const [moved, setMoved] = useState<string[]>([]);
   const [open, setOpen] = useState<CollectionCard | null>(() => (openId && cards.find((c) => c.id === openId)) || null);
   const [compsOpen, setCompsOpen] = useState(false);
   const [zoom, setZoom] = useState<{ src: string; x: number; y: number } | null>(null);
@@ -105,6 +113,16 @@ export default function CollectionView({ cards, weeks, trends, openId }: Collect
   );
 
   const staleCount = useMemo(() => cards.filter((c) => c.stale).length, [cards]);
+  const isBulk = stat === "bulk";
+  const bulkLeft = useMemo(() => (bulk ?? []).filter((r) => !r.promotedCardId && !moved.includes(r.id)), [bulk, moved]);
+  const bulkCount = useMemo(() => bulkTotals(bulkLeft).cards, [bulkLeft]);
+  const bulkList = useMemo(
+    () => sortBulk(bulkLeft.filter((r) => bulkMatches(r, bulkFilter, q)), bulkSort.key, bulkSort.dir),
+    [bulkLeft, bulkFilter, q, bulkSort],
+  );
+  const bulkSum = useMemo(() => bulkTotals(bulkList), [bulkList]);
+  const sortBy = (key: BulkSortKey) =>
+    setBulkSort((cur) => (cur.key === key ? { key, dir: cur.dir === "asc" ? "desc" : "asc" } : { key, dir: key === "card" || key === "notes" ? "asc" : "desc" }));
   const basketballCount = useMemo(() => sportCount(cards, "basketball"), [cards]);
 
   return (
@@ -114,6 +132,15 @@ export default function CollectionView({ cards, weeks, trends, openId }: Collect
           <h1>Vault</h1>
           <p>{cards.length} cards. Values from 90-day sales, else Card Ladder.</p>
         </div>
+        {isBulk ? (
+          <div className={s.heroKpis}>
+            <div className={s.big}>
+              <span aria-live="polite">{bulkSum.cards.toLocaleString("en-US")} cards · CollX value</span>
+              <b>{usd(bulkSum.value, 2)}</b>
+            </div>
+            <div><span>Rows in view</span><b>{bulkList.length}</b></div>
+          </div>
+        ) : (
         <div className={s.heroKpis}>
           <div className={s.big}>
             <span aria-live="polite">
@@ -127,6 +154,7 @@ export default function CollectionView({ cards, weeks, trends, openId }: Collect
           <div><span>Gain or loss</span><b className={tone(totals.gain)}><CountUp value={totals.gain} signed /></b></div>
           <div><span>Cards in view</span><b>{list.length}</b></div>
         </div>
+        )}
       </section>
       <Tracker weeks={weeks} movers={movers} />
       <div className={s.due} role="region" aria-label="Comps">
@@ -134,9 +162,11 @@ export default function CollectionView({ cards, weeks, trends, openId }: Collect
         <button className={s.btn} onClick={() => setCompsOpen(true)}>Update comps</button>
       </div>
       <div className={s.controls} ref={controlsRef}>
-        <Seg label="Price as" value={scen} onChange={(v) => setScen(v as Scenario)} options={[["now", "Now"], ["10", "PSA 10"], ["9", "PSA 9"], ["8", "PSA 8"]]} />
-        <Seg label="Show" value={stat} onChange={(v) => setStat(v as ShowFilter)} options={[["all", "All"], ["graded", "Graded"], ["raw", "Raw"], ["at_grader", "At PSA"], ["stale", `Stale (${staleCount})`], ...(basketballCount ? [["basketball", `Basketball (${basketballCount})`] as [string, string]] : [])]} />
+        {!isBulk && <Seg label="Price as" value={scen} onChange={(v) => setScen(v as Scenario)} options={[["now", "Now"], ["10", "PSA 10"], ["9", "PSA 9"], ["8", "PSA 8"]]} />}
+        <Seg label="Show" value={stat} onChange={(v) => setStat(v as ShowFilter)} options={[["all", "All"], ["graded", "Graded"], ["raw", "Raw"], ["at_grader", "At PSA"], ["stale", `Stale (${staleCount})`], ...(basketballCount ? [["basketball", `Basketball (${basketballCount})`] as [string, string]] : []), ...(bulkLeft.length ? [["bulk", `Bulk (${bulkCount.toLocaleString("en-US")})`] as [string, string]] : [])]} />
+        {isBulk && <Seg label="eBay" value={bulkFilter} onChange={(v) => setBulkFilter(v as BulkFilter)} options={BULK_FILTERS} />}
         <div className={s.row}>
+          {!isBulk && <>
           <select aria-label="Player" value={player} onChange={(e) => setPlayer(e.target.value)}>
             <option value="">All players</option>
             {players.map((p) => <option key={p} value={p}>{p}</option>)}
@@ -149,10 +179,12 @@ export default function CollectionView({ cards, weeks, trends, openId }: Collect
             <option value="date">Date added (newest)</option>
             <option value="name">Player A–Z</option>
           </select>
-          <input type="search" placeholder="Search set, parallel, cert" aria-label="Search" value={q} onChange={(e) => setQ(e.target.value)} />
+          </>}
+          <input type="search" placeholder={isBulk ? "Search player, set, notes" : "Search set, parallel, cert"} aria-label="Search" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
       </div>
 
+      {isBulk ? <BulkList rows={bulkList} sort={bulkSort} onSort={sortBy} onMoved={(id) => setMoved((m) => [...m, id])} /> : (
       <section className={s.grid} aria-label="Cards">
         {list.map((c) => {
           const v = scenarioValue(c, scen);
@@ -195,11 +227,81 @@ export default function CollectionView({ cards, weeks, trends, openId }: Collect
         })}
         {list.length === 0 && <div className={s.empty}>No cards match these filters. Clear the search or pick All.</div>}
       </section>
+      )}
 
       {zoom && <Zoom {...zoom} />}
       {compsOpen && <CompsPanel cards={cards} inView={list} onClose={() => setCompsOpen(false)} />}
       {open && <Drawer card={open} series={trends[open.id]?.series ?? []} onClose={closeDrawer} />}
     </div>
+  );
+}
+
+/**
+ * R4: Bulk cards (CollX export), one line per row, every column sortable. Outside Vault value; "Move to Vault" makes a
+ * raw Card for the weekly prices job and hides the row.
+ */
+function BulkList({ rows, sort, onSort, onMoved }: {
+  rows: BulkRow[]; sort: { key: BulkSortKey; dir: "asc" | "desc" }; onSort: (k: BulkSortKey) => void; onMoved: (id: string) => void;
+}) {
+  const router = useRouter();
+  const [busy, setBusy] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const move = async (r: BulkRow) => {
+    setBusy(r.id); setErr(null);
+    try {
+      const res = await fetch("/api/bulk/promote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: r.id }) });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(j.error ?? `HTTP ${res.status}`);
+      onMoved(r.id);
+      router.refresh(); // the new raw card appears in the Vault
+    } catch (e) {
+      setErr(`${r.player ?? r.collxId}: ${(e as Error).message}`);
+    } finally {
+      setBusy(null);
+    }
+  };
+  const H = ({ k, label, cls }: { k: BulkSortKey; label: string; cls: string }) => (
+    <span className={cls} aria-sort={sort.key === k ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}>
+      <button type="button" onClick={() => onSort(k)}>{label}{sort.key === k ? (sort.dir === "asc" ? " ▲" : " ▼") : ""}</button>
+    </span>
+  );
+  return (
+    <section className={s.bulk} aria-label="Bulk cards">
+      {err && <p className={s.warn} role="alert">{err}</p>}
+      <div className={s.bulkHead}>
+        <H k="photo" label="Photo" cls={s.bPhoto} />
+        <H k="card" label="Card" cls={s.bCard} />
+        <H k="qty" label="Qty" cls={s.bQty} />
+        <H k="collx" label="CollX" cls={s.bVal} />
+        <H k="ebay" label="eBay" cls={s.bEbay} />
+        <H k="notes" label="Notes" cls={s.bNotes} />
+        <span className={s.bAct} />
+      </div>
+      {rows.map((r) => {
+        const href = ebayHref(r);
+        const v = lineValue(r);
+        return (
+          <div key={r.id} className={s.bulkRow} data-bulk-row>
+            <span className={s.bPhoto}>{r.photoFront ? <img src={r.photoFront} alt="" loading="lazy" /> : <span className={s.bNoPhoto} aria-hidden />}</span>
+            <span className={s.bCard}>
+              <b>{r.player ?? "Unknown"}</b> <span className={s.muted}>{bulkCardText(r, false)}</span>
+              {r.isAuto && <span className={s.autoTag}>AUTO</span>}
+            </span>
+            <span className={s.bQty}>×{r.qty}</span>
+            <span className={s.bVal}>{v === null ? "—" : usd(v, 2)} <small className={s.muted}>CollX</small></span>
+            <span className={s.bEbay}>
+              <span className={s.chip} data-ebay={r.ebayStatus}>{EBAY_LABEL[r.ebayStatus]}</span>
+              {r.ebayRef && (href ? <a href={href} target="_blank" rel="noopener noreferrer">{r.ebayRef}</a> : <span className={s.muted}> {r.ebayRef}</span>)}
+            </span>
+            <span className={`${s.bNotes} ${s.muted}`}>{r.notes ?? ""}</span>
+            <span className={s.bAct}>
+              <button type="button" className={s.btn} disabled={busy !== null} onClick={() => move(r)}>{busy === r.id ? "Moving…" : "Move to Vault"}</button>
+            </span>
+          </div>
+        );
+      })}
+      {rows.length === 0 && <div className={s.empty}>No bulk cards match. Clear the search or pick All.</div>}
+    </section>
   );
 }
 

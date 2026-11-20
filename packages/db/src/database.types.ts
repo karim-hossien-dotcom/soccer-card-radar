@@ -220,6 +220,9 @@ export interface Database {
           protected: boolean; // Nov 19 2026: never traded, listed or bundled without Karim's yes
           isAuto: boolean | null; // 20261112d_card_is_auto
           autoGrade?: number | null; // R3: 20261120b_card_auto_grade (NOT applied yet: absent until then)
+          sport: "soccer" | "basketball"; // 20261112_card_sport
+          photoSourceFront: string | null; // 20261030b_card_photo_source
+          photoSourceBack: string | null;
           psaSpecId: number | null;
           notes: string | null;
           createdAt: string;
@@ -245,6 +248,9 @@ export interface Database {
           protected?: boolean;
           isAuto?: boolean | null;
           autoGrade?: number | null;
+          sport?: "soccer" | "basketball";
+          photoSourceFront?: string | null;
+          photoSourceBack?: string | null;
           psaSpecId?: number | null;
           notes?: string | null;
           createdAt?: string;
@@ -677,6 +683,27 @@ export interface Database {
           sentAt?: string;
         };
         Update: Partial<Database["public"]["Tables"]["AlertSent"]["Insert"]>;
+        Relationships: [];
+      };
+      // R4: 20261119_bulk_card.sql (applied Nov 19 2026). Outside Vault value and the pricing jobs.
+      BulkCard: {
+        Row: {
+          id: string; collxId: string; player: string | null; team: string | null; year: string | null; setName: string | null;
+          parallel: string | null; cardNumber: string | null; flags: string | null; printRun: number | null; isAuto: boolean;
+          sport: string | null; qty: number; collxValue: number | null; photoFront: string | null; photoBack: string | null;
+          ebayStatus: "in_lot_draft" | "single_draft" | "live" | "sold" | "held" | "not_listed" | "unknown";
+          ebayRef: string | null; ebayTitle: string | null; notes: string | null; promotedCardId: string | null;
+          addedOn: string | null; createdAt: string; updatedAt: string;
+        };
+        Insert: {
+          id?: string; collxId: string; player?: string | null; team?: string | null; year?: string | null; setName?: string | null;
+          parallel?: string | null; cardNumber?: string | null; flags?: string | null; printRun?: number | null; isAuto?: boolean;
+          sport?: string | null; qty?: number; collxValue?: number | null; photoFront?: string | null; photoBack?: string | null;
+          ebayStatus?: "in_lot_draft" | "single_draft" | "live" | "sold" | "held" | "not_listed" | "unknown";
+          ebayRef?: string | null; ebayTitle?: string | null; notes?: string | null; promotedCardId?: string | null;
+          addedOn?: string | null; createdAt?: string; updatedAt?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["BulkCard"]["Insert"]>;
         Relationships: [];
       };
       // Pricing queue: 20261120_price_queue.sql (applied Nov 20 2026).
