@@ -18,3 +18,7 @@ __pycache__/
 
 # G9c calibration scans (PSA cert pages of Karim's own cards): never commit, the repo is public
 tools/grade-screen/calibration/
+
+# UAT screenshots show values (synthetic or not): kept locally, never committed (public repo; R1 did the same)
+docs/backlog/uat/R3/
+docs/backlog/uat/R4/

@@ -38,7 +38,7 @@ const closeDrawer = (p) => drawer(p).locator('button[aria-label=Close]').click()
       for (const pl of ['Test Plain', 'Test No Market', 'Test Setter']) ok(await tile(p, pl).locator('[class*="rareTag"]').count() === 0, `${name}: ${pl} has no Rare chip`);
       ok(norm(await tile(p, 'Test No Market').locator('[class*="val"]').first().innerText()) === 'No market', `${name}: no_market tile says "No market"`);
       ok(/Your value/.test(await tile(p, 'Test Dual').locator('[class*="val"]').first().innerText()), `${name}: owner_set tile says "Your value"`);
-      ok(/^\$400/.test(norm(await tile(p, 'Test Dual').locator('[class*="val"]').first().innerText())), `${name}: owner value $400 stands over the newer CL value`);
+      ok(/^\$400/.test(norm(await tile(p, 'Test Dual').locator('[class*="val"]').first().innerText())), `${name}: owner value $400 stands over a newer estimate and an older CL value`);
       ok(await noOverflow(p), `${name}: no horizontal scroll`);
       await p.screenshot({ path: `${SHOTS}/r3-tiles-${name}.png`, fullPage: true });
 

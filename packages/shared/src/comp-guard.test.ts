@@ -728,18 +728,22 @@ test("R3 title words reprint / rp / custom / digital / read description reject t
   assert.deepEqual(codes(titled(`${T} RPA`, { isAuto: true, item: "2019 Fictional Chrome Test Player RPA #7" })), []);
 });
 
-test("R3 title-wording exception: photoChecked + note turns number / parallel / grade wording errors into warnings", () => {
+test("R3 title-wording exception: photoChecked + note turns missing-number / colour-word / missing-grade errors into warnings", () => {
   const checked = (title: string, card: Partial<CompGuardInput["card"]> = {}, grade = "raw", note = "photo shows the base card #7") => {
     const inp = titled(title, card, grade);
     inp.sales[0] = { ...inp.sales[0], photoChecked: true, photoNote: note };
     return inp;
   };
-  for (const [title, code] of [[`${T} Purple`, "parallel_word"], ["2019 Fictional Chrome Test Player", "card"], [`${T} PSA 10`, "grade_mismatch"]] as const) {
-    const r = compGuard(checked(title));
+  for (const [title, code, grade] of [[`${T} Purple`, "parallel_word", "raw"], ["2019 Fictional Chrome Test Player", "card", "raw"], [T, "grade_mismatch", "PSA 10"]] as const) {
+    const r = compGuard(checked(title, {}, grade));
     assert.equal(r.ok, true, `${title}: ${JSON.stringify(r.errors)}`);
     assert.ok(r.warnings.some((w) => w.code === code && /photo checked/.test(w.message)), title);
-    onlyCode(checked(title, {}, "raw", ""), code, 0); // no note: still an error
+    onlyCode(checked(title, {}, grade, ""), code, 0); // no note: still an error
   }
+  // Karim, Nov 20 2026: a different grade in the title is never cleared by a photo check.
+  onlyCode(checked(`${T} PSA 10`), "grade_mismatch", 0); // raw card, graded sale
+  onlyCode(checked(`${T} PSA 9`, {}, "PSA 10"), "grade_mismatch", 0);
+  onlyCode(checked(`${T} PSA 10 Authentic`, {}, "PSA 10"), "grade_mismatch", 0);
   // Not wording: a serial, a lot or another card number stay errors even with a photo check.
   onlyCode(checked(`${T} 12/99`), "parallel_word", 0);
   assert.ok(codes(checked(`${T} Purple lot`)).includes("lot"));
@@ -755,14 +759,27 @@ test("R3 parse fixes: '#154Cristiano' shows card #154; '#59-1' is card 59-1, not
 });
 
 test("R3 CLI --proposal prints {guardOk, guardErrors} in the ProposedComp shape, same exit codes", () => {
-  const ok = run(["--proposal", writeJson(base())]);
+  const clean = base();
+  clean.ownSellerIds = ["my-own-account"];
+  const ok = run(["--proposal", writeJson(clean)]);
   assert.equal(ok.status, 0, ok.stderr);
   assert.deepEqual(JSON.parse(ok.stdout), { guardOk: true, guardErrors: [] });
+  // Only warnings (outlier override + photo-checked wording): guardOk stays true, warnings land in guardErrors as "warn:".
+  const warned = priced([5, 236.5, 250, 305], [{ outlierChecked: true, outlierNote: "photo shows the exact card" }]);
+  warned.ownSellerIds = ["my-own-account"];
+  warned.sales[1] = { ...warned.sales[1], title: "2019 Fictional Chrome Test Player #7 Purple", photoChecked: true, photoNote: "photo shows base" };
+  const w = run(["--proposal", writeJson(warned)]);
+  assert.equal(w.status, 0, w.stderr);
+  const wo = JSON.parse(w.stdout);
+  assert.equal(wo.guardOk, true);
+  assert.deepEqual(wo.guardErrors.map((e: { code: string }) => e.code).sort(), ["warn:outlier", "warn:parallel_word"]);
+  assert.ok(wo.guardErrors.every((e: { code: string }) => e.code.startsWith("warn:")));
   const bad = run(["--proposal", writeJson(priced([5, 236.5, 250, 305]))]);
   assert.equal(bad.status, 1, bad.stderr);
   const out = JSON.parse(bad.stdout);
   assert.deepEqual(Object.keys(out), ["guardOk", "guardErrors"]);
   assert.equal(out.guardOk, false);
-  assert.equal(out.guardErrors[0].code, "outlier");
+  assert.equal(out.guardErrors[0].code, "outlier"); // errors first, unprefixed
+  assert.ok(out.guardErrors.some((e: { code: string }) => e.code === "warn:no_url") === false);
   assert.equal(run(["--proposal"]).status, 2);
 });

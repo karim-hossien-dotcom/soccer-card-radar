@@ -569,7 +569,8 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
     NOT_PARALLEL_PHRASES.reduce((x, p) => x.replace(new RegExp(`(^|[^a-z0-9])${esc(p)}(?=[^a-z0-9]|$)`, "g"), "$1 "), canon(norm(title)));
 
   // Per kept sale (exact-card sales).
-  // R3: errors that come only from title wording (missing number, parallel word, grade word): a photo check can clear them.
+  // R3: errors that come only from title wording (missing card number, colour word, missing grade): a photo check can
+  // clear them. A different grade in the title is never cleared (Karim, Nov 20 2026).
   const wording = new Set<GuardIssue>();
   const push = (issue: GuardIssue, isWording = false) => {
     errors.push(issue);
@@ -643,7 +644,7 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
     const shown = gradesIn(title);
     const authentic = AUTHENTIC_RE.test(title) && shown.length > 0;
     if (grade === "raw") {
-      if (shown.length) push({ code: "grade_mismatch", sale: i, message: `raw card; title shows ${shown.map((g) => g.grader + (g.grade ?? "")).join(", ")}` }, true);
+      if (shown.length) errors.push({ code: "grade_mismatch", sale: i, message: `raw card; title shows ${shown.map((g) => g.grader + (g.grade ?? "")).join(", ")}` });
     } else if (gradeMatch) {
       const [, wantGrader, wantGradeStr] = gradeMatch;
       const wantGrade = Number(wantGradeStr);
@@ -654,7 +655,8 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
         const what = other.map((g) => `${g.grader} ${g.grade ?? ""}`.trim());
         if (authentic) what.push("Authentic/Altered");
         if (qualifier) what.push(`qualifier ${qualifier[3]}`);
-        push({ code: "grade_mismatch", sale: i, message: `proposed ${grade}; title shows ${what.join(", ")}` }, true);
+        // Karim, Nov 20 2026: a different grade in the title is always rejected; a photo check never clears it.
+        errors.push({ code: "grade_mismatch", sale: i, message: `proposed ${grade}; title shows ${what.join(", ")}` });
       } else if (!exact) {
         push({ code: "grade_mismatch", sale: i, message: `proposed ${grade}; title shows no grade` }, true);
       }

@@ -28,8 +28,9 @@ Never delete the older comps: they are history. The Vault shows "No market".
   are ordinary old prices: newer comps replace them.
 - Vault value of a card = newest CardComp for its current grade ("raw" when raw or at PSA); same-date ties: owner_set /
   ratio_to_base win, workbook_import loses (apps/dashboard/src/lib/vault-comp.ts). R3: an owner_set value ("Your value",
-  set by Karim in the Vault card drawer) stands until a newer 90-day sale median replaces it; a newer cardladder_value,
-  estimate or no_market never does (the newest sale median is shown beside it as "market").
+  set by Karim in the Vault card drawer) stands until a newer 90-day sale median or a newer Card Ladder value
+  (cardladder_value, cardladder_manual) for the same card and grade replaces it (Karim, Nov 20 2026); a newer estimate or
+  no_market never does (the newest sale median is shown beside it as "market").
 - Snipe max bid (a bidding rule, not a valuation): C5 in packages/shared/src/snipe-score.ts, EV after 13% eBay fee and
   grading fee / 2, capped at 80% of raw; no EV = 80% of raw. A stored SnipeTarget.maxBid overrides it; only Karim sets one.
 - Protected cards (Card.protected = true): never in a trade, bundle, offer or listing unless Karim approves that deal for
@@ -56,9 +57,10 @@ are built on that mix. Never take their number. Take their sale LIST and keep a 
    sale). Kept only when its photo proves it is the exact card: outlierChecked true with outlierNote -> warning.
 Titles with reprint, RP, custom, digital or "read description" are never the card (code card).
 Title-wording exception (Karim, Nov 20 2026): a sale flagged only on title wording (card number missing or glued to the
-name, a parallel word or a grade word) is kept when its photo shows the exact card: photoChecked true with photoNote;
-comp-guard returns a warning instead of an error. Serials, other card numbers, seasons, autos, lots, own sales, age and
-outliers are never cleared this way.
+name, a colour/parallel word, or no grade shown) is kept when its photo shows the exact card: photoChecked true with
+photoNote; comp-guard returns a warning instead of an error. A title showing a different grade (or Authentic/Altered, a
+qualifier, a grade on a raw comp) is always rejected grade_mismatch. Serials, other card numbers, seasons, autos, lots,
+own sales, age and outliers are never cleared this way either.
 Write every kept and rejected sale (date, price, title, source, reason) into the job report. A value without its list
 of kept sales is not written.
 

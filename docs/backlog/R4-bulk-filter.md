@@ -49,4 +49,4 @@ pnpm -r test and the dashboard build pass; checker (fresh context) reviews; scre
   unchanged; chips, search, sort; eBay links; Move to Vault creates one Card and sets promotedCardId, second click no-op,
   concurrent clicks one Card. shared 132/132, dashboard 131/131; tsc clean; `pnpm build` green.
 - UAT (synthetic fixture test/uat/make-r4-fixture.js: 961 rows / 1,021 cards; script test/uat/r4.uat.js; 1280 + 390):
-  docs/backlog/uat/R4/.
+  screenshots kept locally in docs/backlog/uat/R4/, not committed (public repo; git-ignored, as R1).

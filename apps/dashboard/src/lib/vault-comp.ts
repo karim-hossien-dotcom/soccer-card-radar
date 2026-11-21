@@ -23,8 +23,11 @@ export const byRecency = (a: VaultComp, b: VaultComp) =>
 export const NO_MARKET = "no_market";
 /** R3: Karim's own value for a card-grade (written by the Vault "Set value" form). */
 export const OWNER_SET = "owner_set";
-/** R3: a newer comp from these sources never replaces Karim's owner_set value (Card Ladder value, estimates, markers, old workbook rows). */
-const NOT_OVER_OWNER = new Set(["cardladder_value", "estimate", NO_MARKET, "workbook_import"]);
+/**
+ * R3 (Karim, Nov 20 2026): a newer comp from these sources never replaces Karim's owner_set value (estimates, no_market
+ * markers, old workbook rows). A newer sale median or Card Ladder value (cardladder_value, cardladder_manual) does.
+ */
+const NOT_OVER_OWNER = new Set(["estimate", NO_MARKET, "workbook_import"]);
 
 /** A sale comp (median of sales), not a chosen value: excludes value_used rows, workbook or owner. */
 export const isSaleComp = (c: Pick<VaultComp, "method">) => c.method !== "value_used";
@@ -43,8 +46,8 @@ export const vaultComp = <T extends VaultComp>(comps: T[], grade: string): T | u
   const sorted = comps.filter((c) => c.grade === grade).sort(byRecency);
   const owner = sorted.find((c) => c.source === OWNER_SET);
   if (!owner) return sorted[0];
-  // R3: owner_set stands until a newer market comp (sale median) replaces it; Card Ladder values, estimates and
-  // no_market markers never do.
+  // R3: owner_set stands until a newer sale median or Card Ladder value replaces it; estimates and no_market
+  // markers never do.
   return sorted.find((c) => c === owner || !NOT_OVER_OWNER.has(c.source));
 };
 

@@ -72,23 +72,33 @@ test("max-bid inputs: comps only, no grade comp -> null (no band/multiple estima
 });
 
 // ---- R3 (Karim, Nov 19-20 2026): owner_set and the no_market marker. Synthetic values. ----
-test("R3 owner_set is never replaced by a newer cardladder_value, estimate or no_market; a newer sale median replaces it", () => {
+test("R3 owner_set stands until a newer sale median or Card Ladder value; a newer estimate or no_market never replaces it", () => {
   const owner = c("PSA 10", 300, "Karim set 2026-11-01: dual 10", "owner_set", "2026-11-01");
   for (const newer of [
-    c("PSA 10", 180, "cl_value", "cardladder_value", "2026-11-15"),
     c("PSA 10", 150, "proxy", "estimate", "2026-11-15"),
     c("PSA 10", null, "no 90-day sale and no CL value", "no_market", "2026-11-15"),
+    c("PSA 10", 200, "value_used", "workbook_import", "2026-11-15"),
   ]) {
     for (const rows of [[owner, newer], [newer, owner]]) {
       assert.equal(vaultComp(rows, "PSA 10"), owner, newer.source);
       assert.equal(valueTag(vaultComp(rows, "PSA 10")), "Your value");
     }
   }
-  const sale = c("PSA 10", 260, "median", "ebay_sold", "2026-11-15");
-  assert.equal(vaultComp([owner, sale], "PSA 10"), sale);
-  assert.equal(valueTag(sale), null);
-  // Same date: owner_set wins over a sale median.
+  // Karim, Nov 20 2026: a newer 90-day sale median or a newer Card Ladder value replaces his value.
+  for (const newer of [
+    c("PSA 10", 260, "median", "ebay_sold", "2026-11-15"),
+    c("PSA 10", 180, "cl_value", "cardladder_value", "2026-11-15"),
+    c("PSA 10", 190, "median", "cardladder_manual", "2026-11-15"),
+  ]) {
+    for (const rows of [[owner, newer], [newer, owner]]) assert.equal(vaultComp(rows, "PSA 10"), newer, newer.source);
+    assert.equal(valueTag(newer), null);
+  }
+  // Older Card Ladder value or sale median: the owner value stands. Same date: owner_set wins.
+  assert.equal(vaultComp([owner, c("PSA 10", 180, "cl_value", "cardladder_value", "2026-10-20")], "PSA 10"), owner);
+  assert.equal(vaultComp([c("PSA 10", 180, "cl_value", "cardladder_value", "2026-11-01"), owner], "PSA 10"), owner);
   assert.equal(vaultComp([c("PSA 10", 260, "median", "ebay_sold", "2026-11-01"), owner], "PSA 10"), owner);
+  // Another grade's comps never touch it.
+  assert.equal(vaultComp([owner, c("PSA 9", 120, "median", "ebay_sold", "2026-11-15")], "PSA 10"), owner);
 });
 
 test("R3 market beside Karim's value: newest sale median of the grade (not CL value, estimate or owner)", () => {

@@ -1,7 +1,8 @@
 // comp-guard CLI: `pnpm -s --filter @soccer-card-radar/shared comp-guard <input.json>`
 // or `node packages/shared/bin/comp-guard.ts <input.json>`. Prints { ok, errors, warnings } as JSON.
 // Exit 0 when ok, 1 when not ok (the CardComp is not written), 2 on usage, read or parse errors.
-// R3: `comp-guard --proposal <input.json>` prints { guardOk, guardErrors } instead: the ProposedComp columns, ready to paste
+// R3: `comp-guard --proposal <input.json>` prints { guardOk, guardErrors } instead (warnings included, code "warn:<code>"):
+// the ProposedComp columns, ready to paste
 // into the row (pricing queue, migration 20261120_price_queue.sql). Same input and exit codes.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -25,6 +26,10 @@ try {
   fail(`cannot read ${file}: ${e instanceof Error ? e.message : String(e)}`);
 }
 const result = compGuardPolicy(json);
-const out = proposal ? { guardOk: result.ok, guardErrors: result.errors } : result;
+// --proposal (Karim, Nov 20 2026): warnings (photo-checked, outlier overrides ...) go into guardErrors too, their code
+// prefixed "warn:"; only errors make guardOk false.
+const out = proposal
+  ? { guardOk: result.ok, guardErrors: [...result.errors, ...result.warnings.map((w) => ({ ...w, code: `warn:${w.code}` }))] }
+  : result;
 process.stdout.write(JSON.stringify(out, null, 2) + "\n");
 process.exit(result.ok ? 0 : 1);

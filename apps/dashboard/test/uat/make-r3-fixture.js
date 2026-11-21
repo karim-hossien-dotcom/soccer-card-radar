@@ -1,8 +1,8 @@
 // R3 UAT fixture. FULLY SYNTHETIC: made-up players, items, costs, values and sale titles; links are example.com only.
 // Safe to screenshot (public repo). Cards:
 //   (1) Test Rare Five   PSA 9, print run 5 -> Rare (/5)
-//   (2) Test Dual        PSA 10 auto, autoGrade 10 -> Rare (dual 10); owner_set value (newest) beats a newer
-//                        cardladder_value; older sale median shown as "market"
+//   (2) Test Dual        PSA 10 auto, autoGrade 10 -> Rare (dual 10); owner_set value (newest) beats an older
+//                        cardladder_value and a newer estimate; older sale median shown as "market"
 //   (3) Test No Market   raw, newest comp no_market (price null) over an old sale median -> "No market"
 //   (4) Test Pop         PSA 10 with PSA pop 2 at 10 -> Rare (pop 2)
 //   (5) Test Setter      raw, sale median with 4 kept sales and a $5 sale rejected as outlier; used for the Set value flow
@@ -32,7 +32,8 @@ const data = {
     comp(3301, 1, 'PSA 9', 120, ago(6)),
     comp(3320, 2, 'PSA 10', 260, ago(40)),
     comp(3321, 2, 'PSA 10', 400, ago(5), { method: `Karim set ${ago(5)}: synthetic dual 10, no 90-day sale with auto 10`, source: 'owner_set', sampleSize: 0 }),
-    comp(3322, 2, 'PSA 10', 180, ago(2), { method: 'cl_value', source: 'cardladder_value' }),
+    comp(3322, 2, 'PSA 10', 180, ago(20), { method: 'cl_value', source: 'cardladder_value' }),
+    comp(3323, 2, 'PSA 10', 150, ago(2), { method: 'proxy', source: 'estimate' }),
     comp(3330, 3, 'raw', 30, ago(120)),
     comp(3331, 3, 'raw', null, ago(3), { method: 'no 90-day sale and no CL value', source: 'no_market', sampleSize: 0 }),
     comp(3340, 4, 'PSA 10', 90, ago(4)),

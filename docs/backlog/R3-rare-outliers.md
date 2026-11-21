@@ -83,8 +83,9 @@ Gates: checker review -> Karim "ship". No costs, values or screenshots with valu
 - 2 comp-guard: GuardCard.autoGrade; codes auto_grade_mismatch and outlier (OUTLIER_LOW/HIGH/FLOOR/FLOOR_MEDIAN exported;
   outlierChecked + outlierNote -> warning); auto grades read from "Auto 10", "AUTO 10", "Autograph 10", "Dual 10",
   "PSA 10/10", "PSA 10 / 10" (only on auto cards; "Auto 10/25" stays a serial); reprint/rp/custom/digital/"read
-  description" -> card; title-wording exception (photoChecked + photoNote turns missing-number, parallel-word and
-  grade-word errors into warnings; serials, other numbers, seasons, autos, lots, own sales, age, outliers never);
+  description" -> card; title-wording exception (photoChecked + photoNote turns missing-number, colour-word and
+  missing-grade errors into warnings; a different grade in the title, serials, other numbers, seasons, autos, lots, own
+  sales, age, outliers never: Karim, Nov 20);
   "#154Cristiano" and "#59-1" now read as card numbers. Tests for every case in the ticket.
 - 3 cardladder_value: no-sales source with method cl_value, CL URL (cardladder.com) + read date in `evidence` or in
   method, grade label, auto grade -> auto_grade_mismatch, value_jump unchanged. compGuardPolicy passes it.
@@ -94,12 +95,14 @@ Gates: checker review -> Karim "ship". No costs, values or screenshots with valu
   CompSale reason check adds outlier and auto_grade_mismatch). NOT applied.
   Deferred: "vault_kpis" does not exist in the repo (no view, query or component by that name).
 - 6 App: Rare chip (tile + drawer row with reasons), "Your value" / "No market" labels, market median beside Karim's
-  value; vaultComp: owner_set wins same-date ties and is never replaced by a newer cardladder_value, estimate or
-  no_market (a newer sale median does). "Set value" form in the card drawer -> POST /api/comps/owner (requireAdmin),
+  value; vaultComp: owner_set wins same-date ties and stands until a newer sale median or Card Ladder value
+  (cardladder_value, cardladder_manual) arrives (Karim, Nov 20); a newer estimate or no_market never replaces it. "Set value" form in the card drawer -> POST /api/comps/owner (requireAdmin),
   comp-guard, CardComp owner_set, sampleSize 0, method "Karim set <date>: <note>", same card+grade+day overwrites.
 - 7 types: PriceTask, ProposedComp, CardComp.price nullable, CompSale reasons, Card.isAuto/autoGrade. comp-guard
-  `--proposal <input.json>` prints {guardOk, guardErrors}.
+  `--proposal <input.json>` prints {guardOk, guardErrors}; warnings go into guardErrors prefixed "warn:" (Karim, Nov 20)
+  and do not make guardOk false.
 - 8 card-comps skill (value rules, check 8 and 9, wording exception, autograph/rare/fake-sale sections, queue) and
   docs/decisions.md.
 - Tests: shared 132/132, dashboard 121/121; tsc clean (shared, dashboard); `pnpm build` green.
-- UAT (synthetic fixture test/uat/make-r3-fixture.js, script test/uat/r3.uat.js, 1280 + 390): docs/backlog/uat/R3/.
+- UAT (synthetic fixture test/uat/make-r3-fixture.js, script test/uat/r3.uat.js, 1280 + 390): screenshots kept locally in
+  docs/backlog/uat/R3/, not committed (public repo; git-ignored, as R1).

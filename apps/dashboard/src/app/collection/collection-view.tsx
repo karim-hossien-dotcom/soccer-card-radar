@@ -439,7 +439,7 @@ function Drawer({ card: c, series, onClose }: { card: CollectionCard; series: { 
 
 /**
  * R3 "Set value": Karim's own value for the card at its grade (CardComp owner_set). It stands until a newer sale median
- * replaces it; Card Ladder values and estimates never do.
+ * or Card Ladder value replaces it; estimates never do.
  */
 function SetValue({ card: c }: { card: CollectionCard }) {
   const [open, setOpen] = useState(false);
@@ -472,7 +472,7 @@ function SetValue({ card: c }: { card: CollectionCard }) {
         <button type="submit" className={s.btn} disabled={busy}>{busy ? "Saving…" : "Save"}</button>{" "}
         <button type="button" className={s.btn} onClick={() => { setOpen(false); setErr(null); }} disabled={busy}>Cancel</button>
       </div>
-      <p className={s.muted}>Saved as your value for {grade} today. A newer 90-day sale median replaces it; Card Ladder values do not.</p>
+      <p className={s.muted}>Saved as your value for {grade} today. A newer 90-day sale median or Card Ladder value replaces it.</p>
       {err && <p className={s.warn} role="alert">{err}</p>}
     </form>
   );
