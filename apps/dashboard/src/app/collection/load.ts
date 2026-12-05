@@ -5,6 +5,7 @@ import { byRecency, vaultComp, maxBidInputs, isSaleComp, type VaultComp } from "
 import { valueEst, toCompRow, isMissingColumn, COMP_COLS, COMP_COLS_LEGACY, type ValueEst } from "@/lib/value-est";
 import { toSport, type Sport } from "@/lib/vault-filter";
 import { isMissingTable, type CompSaleRow } from "@/lib/comp-evidence";
+import { fetchAll } from "@/lib/fetch-all";
 
 export type CompRow = VaultComp;
 
@@ -73,11 +74,11 @@ export async function fetchRows(): Promise<RawRows> {
   }
   const since = new Date(Date.now() - 13 * 7 * 86400_000).toISOString().slice(0, 10);
   const [cards, comps, ledger, assumptions, snapshots, pops] = await Promise.all([
-    supabase.from("Card").select("*"),
+    fetchAll((a, b) => supabase.from("Card").select("*").order("id").range(a, b)),
     fetchComps(),
-    supabase.from("LedgerEntry").select('"cardId", kind, amount, "occurredOn", source'),
+    fetchAll((a, b) => supabase.from("LedgerEntry").select('"cardId", kind, amount, "occurredOn", source').order("id").range(a, b)),
     supabase.from("Assumption").select("key, value"),
-    supabase.from("CardValueSnapshot").select('"cardId", week, status, "valueNow", psa10, psa9, psa8, cost').gte("week", since),
+    fetchAll((a, b) => supabase.from("CardValueSnapshot").select('"cardId", week, status, "valueNow", psa10, psa9, psa8, cost').gte("week", since).order("cardId").order("week").range(a, b)),
     supabase.from("CardPop").select('"cardId", "asOf", total, gem10, pop9, "gemRate"'),
   ]);
   for (const r of [cards, comps, ledger, assumptions, snapshots, pops]) if (r.error) throw new Error(r.error.message);
@@ -91,9 +92,9 @@ export async function fetchRows(): Promise<RawRows> {
 
 /** TB2: tolerant read. Until 20261103b_card_comp_range.sql is applied the range columns are missing: read without them. */
 async function fetchComps() {
-  const r = await supabase.from("CardComp").select(COMP_COLS);
+  const r = await fetchAll((a, b) => supabase.from("CardComp").select(COMP_COLS).order("id").range(a, b));
   if (!r.error || !isMissingColumn(r.error)) return r;
-  return supabase.from("CardComp").select(COMP_COLS_LEGACY);
+  return fetchAll((a, b) => supabase.from("CardComp").select(COMP_COLS_LEGACY).order("id").range(a, b));
 }
 
 /** Loads the collection and records this week's value snapshot (A5): only changed rows are written. */
