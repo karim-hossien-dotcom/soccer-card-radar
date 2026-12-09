@@ -69,6 +69,7 @@
 .pick:hover input { border-color: var(--on-navy); }
 .tileOn { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .heroKpis .selOut { margin-top: 4px; }
+.heroKpis .missing { margin-top: 4px; }
 .reset { all: unset; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; color: var(--on-navy); }
 .reset:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @keyframes tile-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }

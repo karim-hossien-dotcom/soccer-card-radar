@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  scenarioValue, cardGain, vaultTotals, selectionTotals, totalsLabel, toggleSelection, parseSelection,
+  scenarioValue, cardGain, vaultTotals, selectionTotals, totalsLabel, missingGradeValue, missingLabel, toggleSelection, parseSelection,
   readStoredSelection, writeStoredSelection, SELECTION_KEY, SCENARIOS, type ScenarioCard, type Scenario,
 } from "./vault-scenario.ts";
 
@@ -33,24 +33,60 @@ function mainTotals(list: ScenarioCard[], scen: Scenario) {
   return { cost, value, gain: withCost };
 }
 
-test("scenarioValue and vaultTotals equal main at every Price as setting", () => {
+// V4 (Karim 2026-12-09): main's fallback to value now is gone for ungraded cards with no grade value. Everything else
+// (Now, graded cards, cards that have the grade value) still equals main.
+test("scenarioValue and vaultTotals equal main at Now, for graded cards and wherever the grade has a value", () => {
   for (const sc of SCENARIOS) {
-    for (const c of ALL) assert.equal(scenarioValue(c, sc), mainScenarioValue(c, sc), `${c.id} @ ${sc}`);
-    assert.deepEqual(vaultTotals(ALL, sc), mainTotals(ALL, sc), `totals @ ${sc}`);
+    for (const c of ALL) {
+      if (missingGradeValue(c, sc)) continue;
+      assert.equal(scenarioValue(c, sc), mainScenarioValue(c, sc), `${c.id} @ ${sc}`);
+    }
   }
+  assert.deepEqual(vaultTotals(ALL, "now"), { ...mainTotals(ALL, "now"), missing: 0 });
+  const full = [A, B, AT, GRADED, NOCOST];
+  for (const sc of SCENARIOS) assert.deepEqual(vaultTotals(full, sc), { ...mainTotals(full, sc), missing: 0 }, `totals @ ${sc}`);
 });
 
-test("Price as falls back to value now when the grade has no value; graded uses value now", () => {
-  assert.equal(scenarioValue(NO10, "10"), 25);
+test("V4: an ungraded card with no value for the grade has none (no fallback to value now); graded keeps its own", () => {
+  assert.equal(scenarioValue(NO10, "10"), null);
+  assert.equal(scenarioValue(NO10, "9"), 80);
+  assert.equal(scenarioValue(NO10, "now"), 25);
+  assert.equal(scenarioValue({ ...NO10, status: "at_grader" }, "10"), null);
   assert.equal(scenarioValue(GRADED, "10"), 210);
+  assert.equal(scenarioValue({ ...GRADED, psa10: null }, "10"), 210);
   assert.equal(cardGain(A, "10"), 280);
+  assert.equal(cardGain(NO10, "10"), null);
   assert.equal(cardGain(NOCOST, "10"), null);
   assert.equal(cardGain(NOVAL, "10"), null);
+  assert.equal(missingGradeValue(NO10, "10"), true);
+  assert.equal(missingGradeValue(NO10, "9"), false);
+  assert.equal(missingGradeValue(NO10, "now"), false);
+  assert.equal(missingGradeValue(NOVAL, "now"), false);
+  assert.equal(missingGradeValue({ ...GRADED, valueNow: null }, "10"), false);
+});
+
+test("V4: 3 cards, one with no PSA 10 value -> total of the two, 1 missing", () => {
+  const t = selectionTotals(ALL, ["a", "at", "no10"], "10");
+  assert.deepEqual(t, { selecting: true, count: 3, hidden: 0, value: 300 + 900, cost: 20 + 130 + 10, gain: 280 + 770, missing: 1 });
+  assert.equal(missingLabel(t.missing, "10"), "1 card with no PSA 10 value");
+  // Same cards at Now: all three valued, nothing missing.
+  assert.deepEqual(selectionTotals(ALL, ["a", "at", "no10"], "now"), { selecting: true, count: 3, hidden: 0, value: 40 + 100 + 25, cost: 160, gain: 20 - 30 + 15, missing: 0 });
+});
+
+test("V4: missing counts every ungraded card without the grade value, never graded cards or Now", () => {
+  assert.equal(vaultTotals(ALL, "10").missing, 2); // no10, nv
+  assert.equal(vaultTotals(ALL, "9").missing, 1); // nv
+  assert.equal(vaultTotals(ALL, "now").missing, 0);
+  assert.equal(vaultTotals([{ ...GRADED, valueNow: null }], "10").missing, 0);
+  assert.equal(missingLabel(28, "10"), "28 cards with no PSA 10 value");
+  assert.equal(missingLabel(2, "8"), "2 cards with no PSA 8 value");
+  assert.equal(missingLabel(0, "10"), "");
+  assert.equal(missingLabel(3, "now"), "");
 });
 
 test("selectionTotals: 3 cards at PSA 10 add up by hand", () => {
   const t = selectionTotals(ALL, ["a", "b", "at"], "10");
-  assert.deepEqual(t, { selecting: true, count: 3, hidden: 0, value: 300 + 500 + 900, cost: 20 + 35 + 130, gain: 280 + 465 + 770 });
+  assert.deepEqual(t, { selecting: true, count: 3, hidden: 0, value: 300 + 500 + 900, cost: 20 + 35 + 130, gain: 280 + 465 + 770, missing: 0 });
 });
 
 test("selectionTotals follows Price as for the same selection (Now/10/9/8)", () => {
@@ -64,18 +100,18 @@ test("selectionTotals follows Price as for the same selection (Now/10/9/8)", () 
   }
 });
 
-test("selectionTotals uses the tile fallback: no grade value -> value now; graded -> value now", () => {
+test("selectionTotals matches the tiles: no grade value -> missing (cost still counted); graded -> value now", () => {
   const t = selectionTotals(ALL, ["no10", "g"], "10");
-  assert.deepEqual(t, { selecting: true, count: 2, hidden: 0, value: 25 + 210, cost: 10 + 150, gain: 15 + 60 });
+  assert.deepEqual(t, { selecting: true, count: 2, hidden: 0, value: 210, cost: 10 + 150, gain: 60, missing: 1 });
 });
 
 test("selectionTotals: no cost adds value only; no value adds cost only (as the Vault totals do)", () => {
-  assert.deepEqual(selectionTotals(ALL, ["nc", "nv"], "9"), { selecting: true, count: 2, hidden: 0, value: 40, cost: 12, gain: 0 });
+  assert.deepEqual(selectionTotals(ALL, ["nc", "nv"], "9"), { selecting: true, count: 2, hidden: 0, value: 40, cost: 12, gain: 0, missing: 1 });
 });
 
 test("selectionTotals ignores unknown ids and duplicates, and is independent of the filter list", () => {
-  assert.deepEqual(selectionTotals(ALL, ["a", "a", "gone"], "now"), { selecting: true, count: 1, hidden: 0, value: 40, cost: 20, gain: 20 });
-  assert.deepEqual(selectionTotals(ALL, [], "10"), { selecting: false, count: 0, hidden: 0, value: 0, cost: 0, gain: 0 });
+  assert.deepEqual(selectionTotals(ALL, ["a", "a", "gone"], "now"), { selecting: true, count: 1, hidden: 0, value: 40, cost: 20, gain: 20, missing: 0 });
+  assert.deepEqual(selectionTotals(ALL, [], "10"), { selecting: false, count: 0, hidden: 0, value: 0, cost: 0, gain: 0, missing: 0 });
   // Selection of all cards equals the Vault totals.
   for (const sc of SCENARIOS) {
     const { count, selecting: _s, hidden: _h, ...rest } = selectionTotals(ALL, ALL.map((c) => c.id), sc);
@@ -100,21 +136,21 @@ test("V2b: none ticked -> top bar totals every card in the filter", () => {
 
 test("V2b: ticked cards in the filter -> only those, at the current Price as", () => {
   const view = [A, B, AT];
-  assert.deepEqual(selectionTotals(ALL, ["a", "at"], "10", view), { selecting: true, count: 2, hidden: 0, value: 300 + 900, cost: 20 + 130, gain: 280 + 770 });
-  assert.deepEqual(selectionTotals(ALL, ["a", "at"], "now", view), { selecting: true, count: 2, hidden: 0, value: 140, cost: 150, gain: -10 });
+  assert.deepEqual(selectionTotals(ALL, ["a", "at"], "10", view), { selecting: true, count: 2, hidden: 0, value: 300 + 900, cost: 20 + 130, gain: 280 + 770, missing: 0 });
+  assert.deepEqual(selectionTotals(ALL, ["a", "at"], "now", view), { selecting: true, count: 2, hidden: 0, value: 140, cost: 150, gain: -10, missing: 0 });
 });
 
 test("V2b: ticked cards hidden by the filter are not counted, only noted", () => {
   const view = [A, B, AT];
   // a in view; g and no10 hidden by the filter.
-  assert.deepEqual(selectionTotals(ALL, ["a", "g", "no10"], "10", view), { selecting: true, count: 1, hidden: 2, value: 300, cost: 20, gain: 280 });
+  assert.deepEqual(selectionTotals(ALL, ["a", "g", "no10"], "10", view), { selecting: true, count: 1, hidden: 2, value: 300, cost: 20, gain: 280, missing: 0 });
   // Every tick hidden: back to the filter totals (not $0), the hidden ticks still noted.
   for (const sc of SCENARIOS) {
     assert.deepEqual(selectionTotals(ALL, ["g", "no10"], sc, view), { selecting: false, count: 0, hidden: 2, ...vaultTotals(view, sc) }, sc);
   }
-  assert.deepEqual(selectionTotals(ALL, ["g", "no10"], "now", view), { selecting: false, count: 0, hidden: 2, value: 40 + 60 + 100, cost: 20 + 35 + 130, gain: 20 + 25 - 30 });
+  assert.deepEqual(selectionTotals(ALL, ["g", "no10"], "now", view), { selecting: false, count: 0, hidden: 2, value: 40 + 60 + 100, cost: 20 + 35 + 130, gain: 20 + 25 - 30, missing: 0 });
   // Switching back to a filter that shows them counts them again (ticks are kept by the caller).
-  assert.deepEqual(selectionTotals(ALL, ["a", "g", "no10"], "10", ALL), { selecting: true, count: 3, hidden: 0, value: 300 + 210 + 25, cost: 20 + 150 + 10, gain: 280 + 60 + 15 });
+  assert.deepEqual(selectionTotals(ALL, ["a", "g", "no10"], "10", ALL), { selecting: true, count: 3, hidden: 0, value: 300 + 210, cost: 20 + 150 + 10, gain: 280 + 60, missing: 1 });
 });
 
 test("V2b: selection label keeps the Price as context", () => {

@@ -5,7 +5,7 @@
 // SYNTHETIC fixture only: never run this against test/fixtures/collection.json (screenshots include tiles and totals).
 // Hand totals for Echo (at PSA 100 / 900 / 130 cost), Alpha (raw 40 / 300 / 20), Delta (raw lot 25 / psa10 null / 10):
 //   Now:    value 165, cost 160, gain +5
-//   PSA 10: value 300 + 900 + 25 (Delta falls back to value now, as its tile does) = 1225, cost 160, gain +1065
+//   PSA 10 (V4): value 300 + 900 = 1200 (Delta has no PSA 10 value: counted as missing, not value now), cost 160, gain +1050
 const fs = require('fs');
 const { chromium } = require('playwright');
 const SHOTS = process.env.SHOTS || 'docs/backlog/uat/V1';
@@ -55,11 +55,11 @@ const hydrationWatch = (p) => {
   p.on('pageerror', (e) => { if (re.test(String(e))) hyd.push(String(e).slice(0, 160)); });
   return hyd;
 };
-const SEL10 = '3 selected · Value $1,225 · Cost $160 · Gain +$1,065';
+const SEL10 = '3 selected · Value $1,200 · Cost $160 · Gain +$1,050';
 const SELNOW = '3 selected · Value $165 · Cost $160 · Gain +$5';
-// In Raw (Echo hidden): Alpha + Delta. Now 40 + 25 / cost 30; PSA 10 300 + 25 (Delta falls back) / cost 30.
+// In Raw (Echo hidden): Alpha + Delta. Now 40 + 25 / cost 30; PSA 10 300 (Delta missing, V4) / cost 30 / gain 280.
 const RAWNOW = '2 selected · Value $65 · Cost $30 · Gain +$35 · +1 selected outside this filter';
-const RAW10 = '2 selected · Value $325 · Cost $30 · Gain +$295 · +1 selected outside this filter';
+const RAW10 = '2 selected · Value $300 · Cost $30 · Gain +$280 · +1 selected outside this filter';
 
 (async () => {
   fs.mkdirSync(SHOTS, { recursive: true });
@@ -127,7 +127,7 @@ const RAW10 = '2 selected · Value $325 · Cost $30 · Gain +$295 · +1 selected
     await setSeg(p, 'Price as', 'PSA 10');
     ok((await sumText(p)) === RAW10, `${name}: Raw: 2 ticked in view at PSA 10 by hand: "${await sumText(p)}"`);
     ok((await label(p)) === '2 selected · Value if PSA 10 · clear', `${name}: selection label keeps "Value if PSA 10": "${await label(p)}"`);
-    ok(norm(await val(p, 'Test Delta').innerText()) === '$25', `${name}: Delta tile falls back to $25 at PSA 10 (summary uses the same)`);
+    ok(norm(await val(p, 'Test Delta').innerText()) === 'no PSA 10 value', `${name}: V4: Delta tile shows no PSA 10 value (summary leaves it out)`);
     // Sort and filter changes keep it.
     await p.selectOption('select[aria-label="Sort"]', 'name');
     await setSeg(p, 'Show', 'Graded');
@@ -139,7 +139,7 @@ const RAW10 = '2 selected · Value $325 · Cost $30 · Gain +$295 · +1 selected
     ok((await sumText(p)) === SEL10, `${name}: All counts all 3 ticks again (ticks kept across sort and filter): "${await sumText(p)}"`);
     // Untick and tick again.
     await box(p, 'Test Alpha').uncheck();
-    ok((await sumText(p)).startsWith('2 selected · Value $925'), `${name}: untick Alpha -> 2 selected $925`);
+    ok((await sumText(p)).startsWith('2 selected · Value $900'), `${name}: untick Alpha -> 2 selected $900 (Delta missing)`);
     await box(p, 'Test Alpha').check();
     ok(await noOverflow(p), `${name}: no horizontal scroll (3 selected)`);
     await p.selectOption('select[aria-label="Sort"]', 'value');

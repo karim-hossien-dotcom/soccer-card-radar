@@ -10,7 +10,7 @@ import { compLabel, vaultComp } from "@/lib/vault-comp";
 import { compEvidence, evidenceLine, rejectedLine, safeUrl, SOURCE_LABEL, type CompSaleRow } from "@/lib/comp-evidence";
 import { estTileTag, estDrawerText } from "@/lib/value-est";
 import {
-  type Scenario, scenarioValue, cardGain, selectionTotals, totalsLabel, toggleSelection, readStoredSelection, writeStoredSelection,
+  type Scenario, scenarioValue, cardGain, selectionTotals, totalsLabel, missingGradeValue, missingLabel, toggleSelection, readStoredSelection, writeStoredSelection,
 } from "@/lib/vault-scenario";
 import { type ShowFilter, matchesShow, sportCount } from "@/lib/vault-filter";
 
@@ -62,7 +62,7 @@ export default function CollectionView({ cards, weeks, trends, openId }: Collect
     const key: Record<SortKey, (c: CollectionCard) => number | string> = {
       value: (c) => scenarioValue(c, scen) ?? -1,
       gain: (c) => cardGain(c, scen) ?? -1e9,
-      upside: (c) => (scenarioValue(c, scen) ?? 0) - (c.valueNow ?? 0),
+      upside: (c) => { const v = scenarioValue(c, scen); return v === null ? -1e9 : v - (c.valueNow ?? 0); },
       cost: (c) => c.cost ?? -1,
       date: (c) => c.dateAdded ?? "",
       name: (c) => c.player,
@@ -121,6 +121,7 @@ export default function CollectionView({ cards, weeks, trends, openId }: Collect
               {(totals.selecting || totals.hidden > 0) && <>{" · "}<button type="button" className={s.reset} onClick={() => changeSel([])}>clear</button></>}
             </span>
             <b><CountUp value={totals.value} /></b>
+            {totals.missing > 0 && <span className={s.missing} data-missing>{missingLabel(totals.missing, scen)}</span>}
             {totals.hidden > 0 && <span className={s.selOut}>+{totals.hidden} selected outside this filter</span>}
           </div>
           <div><span>Cost</span><b><CountUp value={totals.cost} /></b></div>
@@ -179,7 +180,7 @@ export default function CollectionView({ cards, weeks, trends, openId }: Collect
               <div className={s.meta}>
                 <div className={s.pl}>{c.player}{c.stale && <span className={s.staleTag}>stale</span>}</div>
                 <div className={s.nums}>
-                  <span className={s.val}>{usd(v)}{scen === "now" && c.valueEst ? <small>{estTileTag(c.valueEst)}</small> : null}</span>
+                  <span className={s.val}>{missingGradeValue(c, scen) ? <small data-missing>no PSA {scen} value</small> : usd(v)}{scen === "now" && c.valueEst ? <small>{estTileTag(c.valueEst)}</small> : null}</span>
                   <span className={tone(g)}>{signed(g)}</span>
                 </div>
                 {trends[c.id]?.wow ? <div className={`${s.sub} ${tone(trends[c.id].wow)}`}>{signed(trends[c.id].wow)} this week</div> : null}
