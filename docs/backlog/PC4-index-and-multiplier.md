@@ -1,7 +1,7 @@
 # PC4: index-adjusted old sale and grade multiplier
 
 Id: PC4 (PC3 is the Nov 12 open-items ticket). Status: approved (Karim, Dec 9 2026 ~18:00 ET, relayed by the
-coordinator) -> built, awaiting checker. Branch: feat/PC4-index-and-multiplier (from main 6e2a9a3).
+coordinator) -> built; checker Fail (6 Important, 7 Minor) fixed, awaiting checker re-run. Branch: feat/PC4-index-and-multiplier (from main 6e2a9a3).
 Source: Karim, chat Dec 9 2026 17:40 ET: "For stuff that is older apply that price and see the player index from the
 same date align that movement of index to today. For stuff that no psa grade anywhere and only then use the
 multiplication rule but as soon as there is then we remove that equation."
@@ -56,3 +56,18 @@ Mitigations: fail-closed checks, confidence 1, checker re-verifies every comp. S
 - vault-comp: `tieRank` 0 owner, 1 sale/other, 2 index_adjusted, 3 other estimates, 4 workbook_import.
 - Tests: shared 124/124 (7 new), dashboard 121/121 (1 new). No UI change, so no UAT screenshots.
 - Not built: storing indexFactor / index / multiplier / raw comp on the CardComp row (PC5).
+
+**Checker fixes (builder, 2026-12-09):**
+- I1: a sale rejected as `sale_age` inside the limit (90 market, 730 estimate) -> `reject_reason_wrong`; grade_multiplier
+  refused (`graded_sale_exists`) when any input sale (exact or signal) shows PSA/BGS/SGC/CGC within 730 days, unless
+  rejected as card / parallel_word / auto_mismatch / lot / own_sale.
+- I2: index nowDate at most 7 days before now; thenDate on or before the sale and at most 31 days before it.
+- I3: indexFactor outside 1/3-3 needs `reason`.
+- I4: signal `rawSource` required; raw comp = ebay / ebay_sold / cardladder / cardladder_sales / psa_apr with median or
+  single, or owner_set / ratio_to_base; case-insensitive.
+- I5: vault-comp `isSupersededMultiplier`: a grade_multiplier comp is skipped once any graded grade has a real-sale
+  comp (median / single from a sale source, or index_adjusted) dated on or after it.
+- I6: vault skill, checker.md, researcher.md, WORKFLOW.md and value-engine.ts comments follow the Dec 9 rule.
+- M1-M4, M6: grade_multiplier sampleSize 0 / confidence 1 / no range; index_adjusted no range or low = high = price;
+  factor tolerance relative 1e-4; no 12-month warning for index_adjusted; rawCompId required. M5, M7: card-comps skill.
+- Rerun: shared 132/132, dashboard 122/122, `pnpm build --force` green.

@@ -1,6 +1,7 @@
 /**
- * Value engine (A3). Graded-value scenarios and grade-or-keep calls from comps only (Nov 19 2026:
- * the workbook's raw-to-graded multiples and bands are withdrawn). Max bids live in snipe-score.ts (snipeMaxBid, C5).
+ * Value engine (A3). Graded-value scenarios and grade-or-keep calls from comps only (Nov 19 2026: the workbook's
+ * raw-to-graded multiples and bands are withdrawn; Dec 9 2026: the only raw-to-graded value is a stored
+ * grade_multiplier CardComp, written by the prices job through comp-guard, never computed here). Max bids live in snipe-score.ts (snipeMaxBid, C5).
  */
 
 export type CardStatus = "graded" | "raw" | "at_grader" | "sold" | "sealed";
@@ -34,8 +35,8 @@ const has = (v: number | null | undefined): v is number => v !== null && v !== u
 const NOT_GRADEABLE = /Qty \d+|Booster Box|sealed/i;
 
 /**
- * Graded values come only from comps of that grade (Karim, Nov 19 2026: no multiples or bands; a grade with no
- * 90-day sale and no Card Ladder value has no value). The raw reference only drives the grade-or-keep call.
+ * Graded values come only from comps of that grade (card-comps rule, Dec 9 2026: 90-day median, else index_adjusted,
+ * else a grade_multiplier comp for a never-graded card; no bands, no math here; a grade with no comp has no value). The raw reference only drives the grade-or-keep call.
  */
 export function valueCard(card: CardInput, cfg: EngineConfig): Valuation {
   const empty: Valuation = { psa10: null, psa9: null, psa8: null, net10: null, net9: null, net8: null, decision: null };

@@ -58,6 +58,7 @@ export interface GuardSignal {
   sales: GuardSale[];
   /** PC4 grade_multiplier: the card's current raw comp (price, method, CardComp id) and the multiplier used. */
   rawPrice?: number | null;
+  rawSource?: string | null;
   rawMethod?: string | null;
   rawCompId?: number | null;
   multiplier?: number | null;
@@ -120,7 +121,8 @@ export type GuardCode =
   | "estimate_withdrawn"
   | "index_adjusted"
   | "grade_multiplier"
-  | "graded_sale_exists";
+  | "graded_sale_exists"
+  | "reject_reason_wrong";
 
 export interface GuardIssue {
   code: GuardCode | string;
@@ -161,7 +163,19 @@ export const ALLOWED_ESTIMATE_METHODS = ["index_adjusted", "grade_multiplier"];
  */
 export const GRADE_MULTIPLIERS: Readonly<Record<string, number>> = Object.freeze({ "PSA 10": 5, "PSA 9": 2 });
 export const PRICE_TOL = 0.01; // $0.01: estimate price vs its formula
-export const INDEX_FACTOR_TOL = 0.0001; // indexFactor vs index now / index then
+export const INDEX_FACTOR_TOL = 0.0001; // relative: |indexFactor - now/then| <= 1e-4 x now/then
+/** index_adjusted evidence windows (checker, PC4): index "now" at most 7 days old; "then" at most 31 days before the sale. */
+export const INDEX_NOW_MAX_DAYS = 7;
+export const INDEX_THEN_MAX_GAP_DAYS = 31;
+/** An index factor outside [1/3, 3] needs a reason (checker, PC4). */
+export const INDEX_FACTOR_MIN = 1 / 3;
+export const INDEX_FACTOR_MAX = 3;
+/** grade_multiplier raw input: a comp from real sales (these sources, method median/single) or an approved owner value. */
+export const RAW_SALE_SOURCES = ["ebay", "ebay_sold", "cardladder", "cardladder_sales", "psa_apr"];
+export const RAW_OWNER_SOURCES = ["owner_set", "ratio_to_base"];
+/** Rejection reasons that say a sale is not this card at all: such a graded sale does not block the multiplier. */
+export const NOT_THIS_CARD_REASONS = ["card", "parallel_word", "auto_mismatch", "lot", "own_sale"];
+const GRADED_LABELS = ["PSA", "BGS", "SGC", "CGC"];
 
 /** Parallel / colour words (card-comps sale check 2). Multi-word phrases are matched as phrases, longest first. */
 export const PARALLEL_WORDS = [
@@ -423,6 +437,20 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
   };
   const kept = bookkeep(sales, (i) => ({ sale: i }));
 
+  // I1 (PC4 check): a sale rejected as sale_age must really be older than the limit for this source.
+  const ageLimitFor = isEstimate ? ESTIMATE_MAX_DAYS : MARKET_DAYS;
+  sales.forEach((s, i) => {
+    if (!s || typeof s !== "object" || s.kept === true || String(s.rejectReason ?? "").trim() !== "sale_age") return;
+    const ts = toTime(s.date);
+    if (!Number.isFinite(ts) || !Number.isFinite(now)) return;
+    const age = (now - ts) / DAY_MS;
+    // Estimates (index_adjusted): 730 days, so a newer sale cannot be dropped as "too old" to pick an older one.
+    const limit = ageLimitFor;
+    if (age <= limit) {
+      errors.push({ code: "reject_reason_wrong", sale: i, message: `rejected as sale_age but ${Math.floor(age)} days old (limit ${limit})` });
+    }
+  });
+
   if (!noSalesOk && kept.length === 0) {
     errors.push({ code: "no_evidence", message: `source ${source || "(none)"} needs kept sales; none given` });
   }
@@ -453,7 +481,7 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
   const isBase = !parallelText || parallelText === "base";
   const printRun = isNum(card.printRun) && card.printRun > 0 ? card.printRun : null;
   const gradeMatch = /^(PSA|BGS|SGC|CGC) ([0-9.]+)$/.exec(grade);
-  const ageLimit = isEstimate ? ESTIMATE_MAX_DAYS : MARKET_DAYS;
+  const ageLimit = ageLimitFor;
   let newestKeptAge = Infinity;
 
   // PC1b card identity: number parts and the card's years / seasons.
@@ -660,7 +688,7 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
     }
   }
 
-  if (isEstimate && kept.length && newestKeptAge > 365) {
+  if (isEstimate && method !== "index_adjusted" && kept.length && newestKeptAge > 365) {
     warnings.push({ code: "no_market_12m", message: "newest kept sale is older than 12 months: confidence 1, report 'no market in 12 months'" });
   }
   // PC4: the two allowed estimate methods (Karim, Dec 9 2026).
@@ -669,6 +697,12 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
     if (kept.length !== 1) issue(`needs exactly one kept sale (the newest exact sale of the grade); ${kept.length} given`);
     if (proposed.sampleSize !== 1) issue(`sampleSize must be 1, not ${proposed.sampleSize}`);
     if (proposed.confidence !== 1) issue(`confidence must be 1, not ${proposed.confidence ?? "(none)"}`);
+    // M2: one sale has no range: none, or low = high = price.
+    const noLow = proposed.low === null || proposed.low === undefined;
+    const noHigh = proposed.high === null || proposed.high === undefined;
+    if (!(noLow && noHigh) && !(proposed.low === proposed.price && proposed.high === proposed.price)) {
+      issue("one sale has no range: leave low/high empty or set both to the price");
+    }
     if (Array.isArray(input.signals) && input.signals.length) issue("takes no signals: the exact card's own sale only");
     const factor = proposed.indexFactor;
     const factorOk = isNum(factor) && factor > 0;
@@ -683,12 +717,19 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
       if (!isNum(ix.now) || ix.now <= 0 || !isNum(ix.then) || ix.then <= 0) issue("index now / then must be positive numbers");
       else if (!Number.isFinite(nowT) || !Number.isFinite(thenT)) issue("index nowDate / thenDate must be dates");
       else ixOk = true;
-      if (ixOk && Number.isFinite(now) && Math.floor(nowT / DAY_MS) > Math.floor(now / DAY_MS) + 1) {
-        issue("index nowDate is in the future");
-        ixOk = false;
+      if (ixOk && Number.isFinite(now)) {
+        const lag = Math.floor(now / DAY_MS) - Math.floor(nowT / DAY_MS);
+        if (lag < -1) issue("index nowDate is in the future");
+        else if (lag > INDEX_NOW_MAX_DAYS) issue(`index nowDate is ${lag} days old (max ${INDEX_NOW_MAX_DAYS})`);
       }
-      if (ixOk && factorOk && Math.abs((factor as number) - ix.now / ix.then) > INDEX_FACTOR_TOL + 1e-12) {
-        issue(`indexFactor ${factor} is not index now / then (${ix.now} / ${ix.then} = ${(ix.now / ix.then).toFixed(6)})`);
+      const ratio = ixOk ? ix.now / ix.then : NaN;
+      if (ixOk && factorOk && Math.abs((factor as number) - ratio) > INDEX_FACTOR_TOL * ratio + 1e-12) {
+        issue(`indexFactor ${factor} is not index now / then (${ix.now} / ${ix.then} = ${ratio.toFixed(6)})`);
+      }
+      // I3: a factor outside [1/3, 3] needs a reason.
+      const reason = typeof input.reason === "string" ? input.reason.trim() : "";
+      if (factorOk && ((factor as number) < INDEX_FACTOR_MIN - 1e-12 || (factor as number) > INDEX_FACTOR_MAX + 1e-12) && !reason) {
+        issue(`indexFactor ${factor} is outside 1/3 to 3: give a reason`);
       }
     }
     if (kept.length === 1) {
@@ -700,7 +741,11 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
       if (ixOk && ix && Number.isFinite(ts)) {
         // "The last index point on or before the sale date" (date-only: compare UTC days).
         const saleDay = Math.floor(ts / DAY_MS);
-        if (Math.floor(toTime(ix.thenDate) / DAY_MS) > saleDay) issue(`index thenDate ${ix.thenDate} is after the sale date`, { sale: kept[0].i });
+        const thenDay = Math.floor(toTime(ix.thenDate) / DAY_MS);
+        if (thenDay > saleDay) issue(`index thenDate ${ix.thenDate} is after the sale date`, { sale: kept[0].i });
+        else if (saleDay - thenDay > INDEX_THEN_MAX_GAP_DAYS) {
+          issue(`index thenDate ${ix.thenDate} is ${saleDay - thenDay} days before the sale (max ${INDEX_THEN_MAX_GAP_DAYS})`, { sale: kept[0].i });
+        }
         if (Math.floor(toTime(ix.nowDate) / DAY_MS) < saleDay) issue(`index nowDate ${ix.nowDate} is before the sale date`, { sale: kept[0].i });
       }
       if (factorOk && isNum(s.price) && isNum(proposed.price) && Math.abs(proposed.price - s.price * (factor as number)) > PRICE_TOL + 1e-9) {
@@ -719,6 +764,27 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
       errors.push({ code: "graded_sale_exists", message: "the card has a graded sale in 24 months: value it from sales (90-day median or index_adjusted)" });
     }
     if (kept.length) issue(`takes no exact-card sales of ${grade}; ${kept.length} kept given (a graded sale blocks the multiplier)`);
+    // M1: no sales, no range, confidence 1.
+    if (proposed.sampleSize !== 0) issue(`sampleSize must be 0, not ${proposed.sampleSize}`);
+    if (proposed.confidence !== 1) issue(`confidence must be 1, not ${proposed.confidence ?? "(none)"}`);
+    if ((proposed.low !== null && proposed.low !== undefined) || (proposed.high !== null && proposed.high !== undefined)) {
+      issue("takes no low/high range");
+    }
+    // I1: any graded sale (PSA/BGS/SGC/CGC) of the card in 24 months in the input blocks the multiplier, unless it was
+    // rejected as not this card.
+    const gradedSale = (list: unknown, at: (i: number) => Partial<GuardIssue>) => {
+      if (!Array.isArray(list)) return;
+      list.forEach((s: GuardSale, i: number) => {
+        if (!s || typeof s !== "object" || typeof s.title !== "string") return;
+        if (s.kept !== true && NOT_THIS_CARD_REASONS.includes(String(s.rejectReason ?? "").trim())) return;
+        if (!gradesIn(s.title).some((g) => GRADED_LABELS.includes(g.grader))) return;
+        const ts = toTime(s.date);
+        if (Number.isFinite(ts) && Number.isFinite(now) && (now - ts) / DAY_MS > ESTIMATE_MAX_DAYS) return;
+        errors.push({ code: "graded_sale_exists", ...at(i), message: "a graded sale of the card in 24 months is in the input: the multiplier is not allowed" });
+      });
+    };
+    gradedSale(sales, (i) => ({ sale: i }));
+    if (Array.isArray(input.signals)) input.signals.forEach((g, j) => g && typeof g === "object" && gradedSale(g.sales, (i) => ({ signal: j, sale: i })));
     const sigs = Array.isArray(input.signals) ? input.signals.filter((g) => g && typeof g === "object" && g.kind === "grade_multiplier") : [];
     if (!Array.isArray(input.signals) || input.signals.length !== 1 || sigs.length !== 1) {
       issue('needs exactly one signal { kind: "grade_multiplier", rawPrice, rawMethod, multiplier }');
@@ -730,14 +796,20 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
       if (!rawOk) issue("rawPrice missing or not a positive number", at);
       if (!multOk) issue("multiplier missing or not a positive number", at);
       if (g.grade !== undefined && g.grade !== null && g.grade !== "raw") issue(`signal grade must be raw, not ${g.grade}`, at);
-      const rawMethod = typeof g.rawMethod === "string" ? g.rawMethod : "";
+      // I4: the raw comp is from real sales (median / single) or an approved owner value; case-insensitive.
+      const rawMethod = typeof g.rawMethod === "string" ? g.rawMethod.trim().toLowerCase() : "";
+      const rawSource = typeof g.rawSource === "string" ? g.rawSource.trim().toLowerCase() : "";
       if (!rawMethod) issue("rawMethod missing (the raw comp's method)", at);
-      else if (ALLOWED_ESTIMATE_METHODS.includes(rawMethod)) issue(`raw comp is ${rawMethod}: the raw input is the current raw comp, not an estimate`, at);
-      if (g.rawCompId === undefined || g.rawCompId === null) {
-        warnings.push({ code: "raw_comp_id_missing", ...at, message: "rawCompId missing: the raw CardComp used is not traceable" });
-      } else if (!Number.isInteger(g.rawCompId) || g.rawCompId <= 0) {
-        issue("rawCompId must be a positive integer", at);
+      if (!rawSource) issue("rawSource missing (the raw comp's source)", at);
+      if (rawMethod && rawSource) {
+        const fromSales = RAW_SALE_SOURCES.includes(rawSource) && MARKET_METHODS.includes(rawMethod);
+        const owner = RAW_OWNER_SOURCES.includes(rawSource);
+        if (!fromSales && !owner) {
+          issue(`raw comp ${rawSource} / ${rawMethod} is not a sale median or an owner value (estimates, workbook and CL values are not raw inputs)`, at);
+        }
       }
+      // M6: the raw CardComp used must be named.
+      if (!Number.isInteger(g.rawCompId) || (g.rawCompId as number) <= 0) issue("rawCompId (the raw CardComp id) must be a positive integer", at);
       if (multOk && configured !== undefined && Math.abs((g.multiplier as number) - configured) > 1e-9) {
         issue(`multiplier ${g.multiplier} is not the approved ${grade} multiplier ${configured}`, at);
       }

@@ -12,11 +12,13 @@ The coordinator gives you one self-contained question with an output format. Typ
   Salah, Mbappe, Haaland and others) whose 90-day prices sit low against their recent range.
 - Rookie radar: young players whose minutes and goal involvement are rising, and their key card's 90-day price.
 - Sales lookup: 90-day sales of exact cards, every sale with date, price, title and source, kept or rejected per the
-  sale check; the Card Ladder value when there is no 90-day sale.
+  sale check; with no 90-day sale, the newest older exact sale (24 months) and the player's Card Ladder index on its
+  date and today, and whether the card has any graded sale in 24 months.
 - Features and tools: compare primary sources (docs, pricing pages), date checked, rank by weekly usefulness.
 
 Rules:
-- Card values: the card-comps skill exactly (90-day median, else the CL value; no estimates, no grade derivation).
+- Card values: the card-comps skill exactly (90-day median, else the index-adjusted older sale, else PSA 10 / PSA 9 from
+  raw x 5 / x 2 for never-graded cards; no other estimates or grade derivation).
 - Search as Year + Set + Player + Parallel. Card Ladder: one session, about 8 searches then a 2-minute pause.
 - Separate sourced facts from inference. Never invent a number.
 - Return a compact table plus sources; the coordinator decides what is written.

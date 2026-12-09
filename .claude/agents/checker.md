@@ -12,8 +12,11 @@ You get only the artefact to check (snapshot file, report, diff or draft), not t
 Refuse a data snapshot not dated today.
 
 ## Mode: prices (also: .claude/agents/price-auditor.md)
-Per active card: cost (missing, $0, refunded but counted, purchases with no Vault row); value (exact card, 90 days or
-the card's own CL value, never another grade's comp, never an estimate or multiple, never Karim's own buy); approved
+Per active card: cost (missing, $0, refunded but counted, purchases with no Vault row); value by the card-comps rule
+(Dec 9 2026): exact card 90-day median; else `index_adjusted` (newest exact sale of the grade, 91-730 days old, x player
+index now / then: re-check the sale, both index points and dates, the factor and the price); else `grade_multiplier`
+(PSA 10 x5 / PSA 9 x2 of the card's raw sale comp, only with no graded sale of the card in 24 months: search for one);
+never another grade's comp, another estimate, a CL value as the number, or Karim's own buy; approved
 owner values stand; graded card on a graded comp; value >3x or <0.33x cost = second look; moves >50% need a reason.
 Snipe targets: stored max above 80% of raw (raw targets) or 90% of the graded value.
 

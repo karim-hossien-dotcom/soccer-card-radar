@@ -34,13 +34,31 @@ export const isSaleComp = (c: Pick<VaultComp, "method">) => c.method !== "value_
 export const compLabel = (c: Pick<VaultComp, "method" | "source">) =>
   isOwnerValue(c) ? "owner value" : c.method === "value_used" ? "workbook value" : c.method;
 
+/** Sources that are not built from real sales of the card. */
+const NOT_SALE_SOURCES = new Set(["estimate", "owner_set", "ratio_to_base", "workbook_import", "cardladder_value"]);
+
+/** A comp built from real sales of the card: a sale median/single, or an index_adjusted estimate (one real sale). */
+export const isRealSaleComp = (c: Pick<VaultComp, "method" | "source">) =>
+  (c.source === "estimate" && c.method === "index_adjusted") ||
+  (!NOT_SALE_SOURCES.has(c.source) && (c.method === "median" || c.method === "single"));
+
 /**
- * Card-comps Vault rule: a card's value at a grade = newest CardComp for that grade (tie-break: byRecency).
- * Comps only: never band/multiple estimates. Used for the Vault "Value now", the max-bid inputs, the grading-table
- * sale comps and the Snipe prefill.
+ * PC4 (Karim, Dec 9 2026: "as soon as there is, we remove that equation"): a grade_multiplier comp is ignored once the
+ * card has a comp built from real sales in any graded grade (any grader) dated on or after it.
+ */
+export const isSupersededMultiplier = (c: VaultComp, comps: VaultComp[]) =>
+  c.source === "estimate" &&
+  c.method === "grade_multiplier" &&
+  comps.some((o) => o !== c && o.grade !== "raw" && isRealSaleComp(o) && o.asOf >= c.asOf);
+
+/**
+ * Card-comps Vault rule: a card's value at a grade = newest CardComp for that grade (tie-break: byRecency), skipping a
+ * superseded grade_multiplier comp (the grade then has no value until a sale-based comp exists). `comps` must be all
+ * of the card's comps (every grade). Used for the Vault "Value now", the max-bid inputs, the grading-table sale comps
+ * and the Snipe prefill.
  */
 export const vaultComp = <T extends VaultComp>(comps: T[], grade: string): T | undefined =>
-  comps.filter((c) => c.grade === grade).sort(byRecency)[0];
+  comps.filter((c) => c.grade === grade && !isSupersededMultiplier(c, comps)).sort(byRecency)[0];
 
 /** C5: Vault max-bid inputs follow the Vault value at each grade. */
 export const maxBidInputs = (comps: VaultComp[]) => ({

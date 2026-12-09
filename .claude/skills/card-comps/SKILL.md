@@ -13,15 +13,22 @@ Three ways to value a card at a grade, in this order:
    `estimate`, method `index_adjusted`, sampleSize 1, confidence 1, `proposed.indexFactor` = now / then, and the
    comp-guard input `index` = { now, nowDate, then, thenDate }; the guard recomputes the factor. The sale is stored as
    a CompSale. This replaces the Nov 19 "Card Ladder value" step: do not use the CL value as a number.
-3. Graded value only (PSA 10, PSA 9), and only while the exact card has NO graded sale (PSA, BGS, SGC or CGC, any grade)
+3. PSA 10 and PSA 9 only (no other grade, no other grader), and only while the exact card has NO graded sale (PSA, BGS, SGC or CGC, any grade)
    in the last 24 months, on any source: the card's current raw comp x the grade multiplier. Source `estimate`, method
-   `grade_multiplier`, one signal { kind "grade_multiplier", grade "raw", rawPrice, rawMethod, rawCompId, multiplier, sales: [] }
+   `grade_multiplier`, one signal { kind "grade_multiplier", grade "raw", rawPrice, rawSource, rawMethod, rawCompId, multiplier, sales: [] }
    and input `anyGradedSale: false`. Multipliers are flat and approved by Karim: PSA 10 = raw x 5, PSA 9 = raw x 2
    (`GRADE_MULTIPLIERS` in packages/shared/src/comp-guard.ts; other grades have none and are refused). The raw input is
    the card's current raw comp, used as is with no index math; comp-guard refuses a raw comp that is itself an
    index_adjusted or grade_multiplier estimate. As soon as any graded sale exists the multiplier is no longer allowed: value that grade by rule 1 or 2,
    and a new rule 1/2 comp for the grade replaces the multiplier comp.
 None of these: no value. Write no CardComp; open item "no market: no sale in 24 months".
+- `asOf` of every CardComp = the run date (the day the job writes it), never the sale date; the sale date is on the
+  CompSale. Rule 2/3 comps: index_adjusted takes no range (or low = high = price); grade_multiplier takes sampleSize 0,
+  confidence 1 and no range; the signal also names `rawSource` (the raw comp must be an ebay/cardladder/psa_apr
+  median or single, or an owner value) and `rawCompId` (required). An index factor outside 1/3-3 needs a reason; index
+  "now" at most 7 days old, "then" at most 31 days before the sale.
+- The Vault ignores a grade_multiplier comp once the card has a sale-based comp (median, single or index_adjusted) in
+  any graded grade dated on or after it: that grade shows no value until rule 1 or 2 gives one.
 - No other estimates: thin_blend, base-move, parallel or grade ratios and proxies stay withdrawn (Nov 19 2026);
   comp-guard refuses any `estimate` method other than index_adjusted and grade_multiplier.
 - Grades never derive from each other except rule 3 (raw -> PSA 10 / PSA 9). Never a raw value from a graded one, never
