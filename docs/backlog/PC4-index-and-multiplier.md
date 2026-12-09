@@ -1,6 +1,6 @@
 # PC4: index-adjusted old sale and grade multiplier
 
-Id: PC4 (PC3 is the Nov 12 open-items ticket). Status: approved (Karim, Dec 9 2026 ~18:00 ET, relayed by the
+Id: PC4 (PC3 is the Nov 12 open-items ticket). Status: ready for prod (checker Pass Dec 9 2026, c83e29a; awaiting Karim's "ship"). Was: approved (Karim, Dec 9 2026 ~18:00 ET, relayed by the
 coordinator) -> built; checker Fail (6 Important, 7 Minor) fixed; re-check Fail (3 Important, 3 Minor) fixed, awaiting checker re-run. Branch: feat/PC4-index-and-multiplier (from main 6e2a9a3).
 Source: Karim, chat Dec 9 2026 17:40 ET: "For stuff that is older apply that price and see the player index from the
 same date align that movement of index to today. For stuff that no psa grade anywhere and only then use the
