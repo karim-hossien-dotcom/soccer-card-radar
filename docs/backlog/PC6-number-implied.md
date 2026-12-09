@@ -64,8 +64,12 @@ D. Checker fixes (checker Fail: 8, Dec 9 2026; coordinator's fix list). With the
    - show the year: a season card the season pair (2025-26, 2025/26, 2025/2026, 25-26, 25/26) or its second year alone,
      never the first year alone, never no year; a one-year card that year only, no season pair.
    `number_implied` is warned only on a sale with no other error.
-   Ten-card probe (scratchpad/probe-pc6/ten.mjs, 13 kept titles): 7 pass, 6 refused for a missing set word (UEFA Club
-   Competitions / Champions League not fully named).
+E. Re-check fixes (checker Fail: 2): `numberImplied` requires a non-empty `card.otherSetWords` (else `input`); insert
+   matching folds plurals and apostrophes (flashbacks = flashback, legend = legends, women's = womens); INSERT_WORDS adds
+   dual, triple, women's, signature series, update, 1st edition, starball, hidden gems, kick off, fortune 15, superstar,
+   knockout, gilded, topps now, deco. No `number_implied` warning when any error has no sale index.
+   Ten-card probe (scratchpad/probe-pc6/ten.mjs, 13 kept titles): 7 pass the title checks, 6 refused for a missing set
+   word (UEFA Club Competitions / Champions League not fully named). Since E the probe also needs `otherSetWords`.
 
 ## Not in scope (flagged)
 - comp-guard still does not check the player name when the number is shown (unchanged).

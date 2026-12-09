@@ -1045,6 +1045,7 @@ const implied = (title: string, card: Partial<CompGuardInput["card"]> = {}, grad
     number: "FF-7",
     player: "Sam Délavert",
     numberImplied: true,
+    otherSetWords: ["Fictional Other Insert"],
     ...card,
   }, grade);
 const warns = (inp: CompGuardInput) => compGuard(inp).warnings.map((w) => w.code);
@@ -1226,4 +1227,45 @@ test("PC6 fix 5: number_implied only on a sale that passes every check", () => {
   const old = implied(ok, S25);
   old.sales = [sale(20, 100, ok)];
   assert.ok(!warns(old).includes("number_implied"));
+});
+
+test("PC6 re-check 1: numberImplied needs a non-empty card.otherSetWords", () => {
+  const ok = "2025-26 Fictional Finest Premier League Sam Delavert";
+  for (const w of [undefined, null, [], [""], ["  "]]) {
+    const r = compGuard(implied(ok, { ...S25, otherSetWords: w as string[] | null | undefined }));
+    assert.ok(r.errors.some((e) => e.code === "input" && e.sale === undefined), JSON.stringify(w));
+    assert.ok(!r.warnings.some((x) => x.code === "number_implied"), JSON.stringify(w));
+  }
+  // Without the flag it is not needed.
+  assert.deepEqual(codes(implied(`${ok} #18`, { ...S25, numberImplied: false, otherSetWords: undefined })), []);
+});
+
+test("PC6 re-check 1: the checker's probes, plurals folded", () => {
+  const ok = "2025-26 Fictional Finest Premier League Sam Delavert";
+  for (const w of ["Hidden Gems", "Hidden Gem", "Flashbacks", "Variations", "Legend", "Women's", "Womens",
+    "Update", "1st Edition", "Starball", "Kick Off", "Fortune 15", "Superstars", "Knockout", "Gilded", "Topps Now", "Deco", "Triple"]) {
+    onlyCode(implied(`${ok} ${w}`, S25), "card", 0);
+  }
+  const auto = { ...S25, set: "Fictional Finest Premier League Autographs", isAuto: true };
+  assert.deepEqual(codes(implied(`${ok} Auto`, auto)), []);
+  onlyCode(implied(`${ok} Dual Auto`, auto), "card", 0);
+  onlyCode(implied(`${ok} Signature Series Auto`, auto), "card", 0);
+  // On a non-auto card it is also an auto word.
+  assert.deepEqual(codes(implied(`${ok} Signature Series`, S25)).sort(), ["auto_mismatch", "card"]);
+  // The card's own insert in another number: "Legend" title for a "Legends" set is its own name.
+  const legends = { ...S25, set: "Fictional Finest Premier League Legends" };
+  assert.deepEqual(codes(implied(`${ok} Legends`, legends)), []);
+  onlyCode(implied(`${ok} Legends Flashbacks`, legends), "card", 0);
+  // Checklist names fold the same way.
+  onlyCode(implied(`${ok} Night Shifts`, { ...S25, otherSetWords: ["Night Shift"] }), "card", 0);
+});
+
+test("PC6 re-check 2: no number_implied warning when the comp has an error without a sale index", () => {
+  const ok = "2025-26 Fictional Finest Premier League Sam Delavert";
+  const inp = implied(ok, S25);
+  assert.ok(warns(inp).includes("number_implied"));
+  inp.proposed.sampleSize = 2; // n_mismatch, no sale index
+  const r = compGuard(inp);
+  assert.ok(r.errors.some((e) => e.code === "n_mismatch" && e.sale === undefined));
+  assert.ok(!r.warnings.some((w) => w.code === "number_implied"));
 });

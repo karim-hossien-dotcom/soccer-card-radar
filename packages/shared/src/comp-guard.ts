@@ -260,7 +260,17 @@ export const INSERT_WORDS = [
   "flashback", "prized footballers", "legends", "power players", "road to glory", "black lazer", "renaissance",
   "sorcerers", "footwork", "8 bit", "mini diamond", "hobby masters", "stadium club", "merlin", "finest", "chrome",
   "select", "prizm", "mosaic", "optic", "bundesliga", "euro", "world cup",
+  // PC6 re-check (Dec 9 2026)
+  "dual", "triple", "women's", "womens", "signature series", "update", "1st edition", "starball", "hidden gems",
+  "kick off", "fortune 15", "superstar", "knockout", "gilded", "topps now", "deco",
 ];
+/** PC6: plurals folded for insert matching ("flashbacks" = "flashback", "legend" = "legends"); apostrophes dropped. */
+const singular = (text: string): string =>
+  text
+    .replace(/['\u2019]/g, "")
+    .split(" ")
+    .map((w) => (w.length > 3 && w.endsWith("s") && !w.endsWith("ss") && w !== "series" ? w.slice(0, -1) : w))
+    .join(" ");
 /** PC6 set-word synonyms, expanded in titles and set names before the set-word check. */
 const SET_SYNONYMS: [RegExp, string][] = [
   [/\bucc\b/g, "uefa club competitions"],
@@ -607,7 +617,16 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
       errors.push({ code: "input", message: "card.otherSetWords must be an array of strings" });
     } else extraInserts = card.otherSetWords.map((w) => fold(canon(norm(w)))).filter(Boolean);
   }
-  const insertWords = [...new Set([...INSERT_WORDS, ...extraInserts])].filter((w) => !hasWord(ownText, w));
+  // PC6 re-check: an implied number needs the checklist's other insert / edition names for the release.
+  if (implied && Array.isArray(card.otherSetWords) && !extraInserts.length) {
+    errors.push({ code: "input", message: "card.otherSetWords is empty: numberImplied needs the checklist's other inserts / editions" });
+  } else if (implied && (card.otherSetWords === undefined || card.otherSetWords === null)) {
+    errors.push({ code: "input", message: "card.otherSetWords is missing: numberImplied needs the checklist's other inserts / editions" });
+  }
+  const ownInsertText = singular(ownText);
+  const insertWords = [...new Set([...INSERT_WORDS.map((w) => fold(norm(w))), ...extraInserts].map(singular))].filter(
+    (w) => w && !hasWord(ownInsertText, w),
+  );
   const setNameYears = new Set((norm(card.set).match(/(19|20)\d{2}/g) ?? []).map(Number));
   /** PC6 year check for an implied number: the title must show the card's year or season. "" = ok. */
   const impliedYearProblem = (title: string): string => {
@@ -641,7 +660,8 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
       const missingName = playerTokens.filter((w) => !hasWord(folded, w));
       if (missingName.length) out.push(`misses the player's name ${missingName.join(", ")}`);
     }
-    const inserts = insertWords.filter((w) => hasWord(folded, w) && !(w === "prizm" && prizmAlias));
+    const insertTitle = singular(folded);
+    const inserts = insertWords.filter((w) => hasWord(insertTitle, w) && !(w === "prizm" && prizmAlias));
     if (inserts.length) out.push(`names another insert / edition: ${inserts.join(", ")}`);
     const y = impliedYearProblem(title);
     if (y) out.push(y);
@@ -993,6 +1013,10 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
 
   if (!ownIds.length && !ledger.length && (kept.length || signalKept)) {
     warnings.push({ code: "own_check_empty", message: "no ownSellerIds and no ledger: own-sale check had nothing to compare" });
+  }
+  // PC6 re-check: no number_implied warning when the comp itself has an error (one with no sale index).
+  if (errors.some((e) => e.sale === undefined)) {
+    for (let k = warnings.length - 1; k >= 0; k--) if (warnings[k].code === "number_implied") warnings.splice(k, 1);
   }
   return done();
 }
