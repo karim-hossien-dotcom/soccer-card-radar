@@ -1,6 +1,6 @@
 # V4: "Value if PSA N" counts missing grade values instead of falling back to value now
 
-Id: V4. Status: approved (Karim, 2026-12-09 17:07 ET, "go both", relayed by the coordinator) -> built, awaiting checker. Branch: feat/V4-psa-missing-value.
+Id: V4. Status: approved (Karim, 2026-12-09 17:07 ET, "go both", relayed by the coordinator) -> built; checker Fail (2 Important, 4 Minor) fixed, awaiting checker re-run. Branch: feat/V4-psa-missing-value.
 
 Why: In the Vault, "Price as" PSA 10/9/8 silently used a card's raw value now when the card had no comp for that grade.
 Of the 34 cards at PSA, 28 have no PSA 10 comp, so "Value if PSA 10" read close to the raw total and understated it
@@ -35,3 +35,9 @@ Risk: low; display only. Totals at PSA 10/9/8 drop (the raw fallback is gone). S
   v2.uat.js 48 ok / 0 FAIL. Screenshots: `docs/backlog/uat/V4/vault-{all,selected}-psa10-{1280,390}.png`.
 - Open for Karim: at PSA N the Cost total still includes cards with no grade value while Value and Gain leave them out
   (existing rule, criterion 5), so Value - Cost != Gain when cards are missing.
+
+**Checker fixes (builder, 2026-12-09):** only raw and at_grader cards are priced at the grade or counted missing (sold,
+sealed and any other status keep value now); Value/Gain/Upside sort keys moved to `sortKeys` in vault-scenario.ts, missing
+cards always last (`SORT_MISSING` = -2e9, below main's -1e9), other cards without a value keep main's keys (Upside 0 at Now
+and for graded); tile text and hero note share `noGradeValueText`; new tests for sold/sealed, all-missing and sort order.
+Rerun: dashboard 125/125, shared 117/117, `pnpm build` green; UAT v4 30/0, v1 80/0, v2 48/0; V4 screenshots re-taken.

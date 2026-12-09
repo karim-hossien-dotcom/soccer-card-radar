@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  scenarioValue, cardGain, vaultTotals, selectionTotals, totalsLabel, missingGradeValue, missingLabel, toggleSelection, parseSelection,
+  scenarioValue, cardGain, vaultTotals, selectionTotals, totalsLabel, missingGradeValue, missingLabel, noGradeValueText,
+  sortKeys, SORT_MISSING, toggleSelection, parseSelection,
   readStoredSelection, writeStoredSelection, SELECTION_KEY, SCENARIOS, type ScenarioCard, type Scenario,
 } from "./vault-scenario.ts";
 
@@ -82,6 +83,48 @@ test("V4: missing counts every ungraded card without the grade value, never grad
   assert.equal(missingLabel(2, "8"), "2 cards with no PSA 8 value");
   assert.equal(missingLabel(0, "10"), "");
   assert.equal(missingLabel(3, "now"), "");
+});
+
+test("V4 review: only raw and at PSA cards are priced at the grade; sold and sealed keep value now, never missing", () => {
+  const SOLD = card("sold", { status: "sold", valueNow: 70, psa10: null, psa9: 400, psa8: null, cost: 30 });
+  const SEALED = card("sealed", { status: "sealed", valueNow: 55, psa10: null, psa9: null, psa8: null, cost: 40 });
+  for (const sc of SCENARIOS) {
+    assert.equal(scenarioValue(SOLD, sc), 70, `sold @ ${sc}`);
+    assert.equal(scenarioValue(SEALED, sc), 55, `sealed @ ${sc}`);
+    assert.equal(missingGradeValue(SOLD, sc), false);
+    assert.equal(missingGradeValue(SEALED, sc), false);
+  }
+  assert.deepEqual(vaultTotals([SOLD, SEALED, NO10], "10"), { value: 70 + 55, cost: 30 + 40 + 10, gain: 40 + 15, missing: 1 });
+});
+
+test("V4 review: every card missing -> value 0, missing N", () => {
+  const list = [NO10, NOVAL, card("x", { status: "at_grader", psa10: null })];
+  assert.deepEqual(vaultTotals(list, "10"), { value: 0, cost: 10 + 12 + 20, gain: 0, missing: 3 });
+  assert.equal(missingLabel(3, "10"), "3 cards with no PSA 10 value");
+  assert.equal(noGradeValueText("10"), "no PSA 10 value");
+  assert.ok(missingLabel(1, "9").endsWith(noGradeValueText("9")));
+});
+
+test("V4 review: Value, Gain and Upside sorts put missing cards last; Now and graded keep main's keys", () => {
+  const GNV = card("gnv", { status: "graded", valueNow: null, cost: 5 });
+  const list = [NO10, A, GRADED, GNV, AT, NOVAL];
+  const order = (k: keyof typeof sortKeys, sc: Scenario) =>
+    [...list].sort((x, y) => sortKeys[k](y, sc) - sortKeys[k](x, sc)).map((c) => c.id);
+  // PSA 10: no10 and nv (missing) last under every key.
+  for (const k of ["value", "gain", "upside"] as const) assert.deepEqual(order(k, "10").slice(-2).sort(), ["no10", "nv"], k);
+  assert.equal(sortKeys.value(NO10, "10"), SORT_MISSING);
+  assert.equal(sortKeys.upside(NO10, "10"), SORT_MISSING);
+  assert.equal(sortKeys.upside(A, "10"), 260);
+  assert.equal(sortKeys.gain(NO10, "10"), SORT_MISSING);
+  assert.equal(sortKeys.gain(GNV, "10"), -1e9);
+  // Graded with no value: main's keys (value -1, upside 0), not missing.
+  assert.equal(sortKeys.value(GNV, "10"), -1);
+  assert.equal(sortKeys.upside(GNV, "10"), 0);
+  // Now: main's keys, nobody missing.
+  assert.equal(sortKeys.upside(NO10, "now"), 0);
+  assert.equal(sortKeys.upside(NOVAL, "now"), 0);
+  assert.equal(sortKeys.value(NOVAL, "now"), -1);
+  assert.deepEqual(order("value", "now"), ["g", "at", "a", "no10", "gnv", "nv"]);
 });
 
 test("selectionTotals: 3 cards at PSA 10 add up by hand", () => {

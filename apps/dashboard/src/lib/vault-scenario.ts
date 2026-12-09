@@ -14,18 +14,37 @@ export type ScenarioCard = {
   cost: number | null;
 };
 
+/** Statuses priced at the Price as grade: raw cards and cards at PSA. Every other status (graded, sold, ...) keeps value now. */
+const GRADEABLE = new Set(["raw", "at_grader"]);
+const gradeable = (c: ScenarioCard) => GRADEABLE.has(c.status);
+
 /**
- * "Price as" value: graded cards keep their own comp. An ungraded card with no comp for the grade has no value (null),
- * not value now (V4, Karim 2026-12-09): the totals count it as missing instead.
+ * "Price as" value: raw and at-PSA cards take the grade's comp; with no comp they have no value (null), not value now
+ * (V4, Karim 2026-12-09): the totals count them as missing instead. Every other status keeps value now.
  */
 export function scenarioValue(c: ScenarioCard, sc: Scenario): number | null {
-  if (sc === "now" || c.status === "graded") return c.valueNow;
+  if (sc === "now" || !gradeable(c)) return c.valueNow;
   return sc === "10" ? c.psa10 : sc === "9" ? c.psa9 : c.psa8;
 }
 
-/** True when the Price as grade has no value for this ungraded card (shown as "no PSA N value", counted as missing). */
+/** True when a raw or at-PSA card has no value for the Price as grade (tile text, counted as missing). */
 export const missingGradeValue = (c: ScenarioCard, sc: Scenario) =>
-  sc !== "now" && c.status !== "graded" && scenarioValue(c, sc) === null;
+  sc !== "now" && gradeable(c) && scenarioValue(c, sc) === null;
+
+/** Tile text for a card with no value for the grade; also the end of the hero note. */
+export const noGradeValueText = (sc: Exclude<Scenario, "now">) => `no PSA ${sc} value`;
+
+/**
+ * Sort keys (descending) for Value, Gain or loss and Upside vs now. Cards with no value for the grade sort last;
+ * every other card without a value keeps main's key (value -1, gain -1e9, upside 0).
+ */
+export const SORT_MISSING = -2e9; // below main's -1e9 (gain with no value), so missing cards are always last
+export const sortKeys = {
+  value: (c: ScenarioCard, sc: Scenario) => scenarioValue(c, sc) ?? (missingGradeValue(c, sc) ? SORT_MISSING : -1),
+  gain: (c: ScenarioCard, sc: Scenario) => cardGain(c, sc) ?? (missingGradeValue(c, sc) ? SORT_MISSING : -1e9),
+  upside: (c: ScenarioCard, sc: Scenario) =>
+    missingGradeValue(c, sc) ? SORT_MISSING : (scenarioValue(c, sc) ?? 0) - (c.valueNow ?? 0),
+};
 
 export const cardGain = (c: ScenarioCard, sc: Scenario) => {
   const v = scenarioValue(c, sc);
@@ -74,7 +93,7 @@ export function totalsLabel(t: { selecting: boolean; count: number }, sc: Scenar
 /** Hero note under the value: "28 cards with no PSA 10 value"; "" when none are missing or at "now". */
 export function missingLabel(missing: number, sc: Scenario): string {
   if (sc === "now" || missing <= 0) return "";
-  return `${missing} ${missing === 1 ? "card" : "cards"} with no PSA ${sc} value`;
+  return `${missing} ${missing === 1 ? "card" : "cards"} with ${noGradeValueText(sc)}`;
 }
 
 export const toggleSelection =(sel: readonly string[], id: string): string[] =>
