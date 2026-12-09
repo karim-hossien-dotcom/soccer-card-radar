@@ -1035,3 +1035,121 @@ test("PC4 re-check 5: the 1/3-3 factor range uses the same relative 1e-4 toleran
   under.proposed = { ...under.proposed, indexFactor: 0.333, price: 33.3 };
   onlyCode(under, "index_adjusted");
 });
+
+// PC6 (Karim, Dec 9 2026): number implied by the checklist; Optic / Prizm parallel alias. Made-up cards and names.
+const FF = "2019 Fictional Chrome Flash Fever Sam Delavert";
+const implied = (title: string, card: Partial<CompGuardInput["card"]> = {}, grade = "raw"): CompGuardInput =>
+  titled(title, {
+    item: "2019 Fictional Chrome Flash Fever Sam Délavert FF-7",
+    set: "Fictional Chrome Flash Fever",
+    number: "FF-7",
+    player: "Sam Délavert",
+    numberImplied: true,
+    ...card,
+  }, grade);
+const warns = (inp: CompGuardInput) => compGuard(inp).warnings.map((w) => w.code);
+
+test("PC6 1: without numberImplied a title with no number, or #7 for FF-7, is still refused", () => {
+  for (const flag of [undefined, null, false]) {
+    onlyCode(implied(FF, { numberImplied: flag }), "card", 0);
+    onlyCode(implied(`${FF} #7`, { numberImplied: flag }), "card", 0);
+    assert.ok(!warns(implied(FF, { numberImplied: flag })).includes("number_implied"));
+  }
+});
+
+test("PC6 2: numberImplied, set words and surname shown, no number -> kept with warning number_implied", () => {
+  const r = compGuard(implied(FF));
+  assert.deepEqual(r.errors, []);
+  const w = r.warnings.filter((x) => x.code === "number_implied");
+  assert.equal(w.length, 1);
+  assert.equal(w[0].sale, 0);
+  // Case and accents of the surname do not matter; word order does not either.
+  assert.deepEqual(codes(implied("Sam DÉLAVERT Flash Fever 2019 Fictional Chrome")), []);
+  assert.deepEqual(codes(implied(FF, { player: "Sam Delavert Jr." })), []);
+  assert.deepEqual(codes(implied(`${FF.replace("Delavert", "Ødegård")}`, { player: "Kai Ødegård" })), []);
+  assert.deepEqual(codes(implied(`${FF.replace("Delavert", "Odegard")}`, { player: "Kai Ødegård" })), []);
+});
+
+test("PC6 3: numberImplied still needs every set word and the player's surname", () => {
+  onlyCode(implied("2019 Fictional Chrome Sam Delavert"), "card", 0); // no "Flash Fever"
+  onlyCode(implied("2019 Fictional Flash Fever Sam Delavert"), "card", 0); // no "Chrome"
+  onlyCode(implied(FF, { set: null }), "card", 0); // no set to match
+  onlyCode(implied(FF, { player: null }), "card", 0); // player missing
+  onlyCode(implied(FF, { player: "Sam Other" }), "card", 0); // another surname
+  onlyCode(implied("2019 Fictional Chrome Flash Fever Sam Delaverte"), "card", 0); // whole word only
+  // A title that shows the number needs neither (unchanged behaviour).
+  assert.deepEqual(codes(implied("2019 Fictional Chrome FF-7", { player: null })), []);
+});
+
+test("PC6 4: other numbers are refused; #7 for FF-7 is the number without its prefix", () => {
+  for (const n of ["#7", "#07"]) {
+    assert.deepEqual(codes(implied(`${FF} ${n}`)), [], n);
+    assert.ok(warns(implied(`${FF} ${n}`)).includes("number_implied"), n);
+  }
+  for (const n of ["#FF-7", "FF7", "#FF7", "FF-07"]) {
+    assert.deepEqual(codes(implied(`${FF} ${n}`)), [], n);
+    assert.ok(!warns(implied(`${FF} ${n}`)).includes("number_implied"), n);
+  }
+  for (const n of ["#8", "#17", "#70", "#FF-8", "#BG7", "#RC7"]) onlyCode(implied(`${FF} ${n}`), "card", 0);
+  // A number with no digits accepts no digits-only number.
+  onlyCode(implied(`${FF} #7`, { number: "TC-KM", item: "2019 Fictional Chrome Flash Fever Sam Délavert TC-KM" }), "card", 0);
+  // A plain number card: #8 is another card.
+  onlyCode(implied(`${FF} #8`, { number: "7", item: "2019 Fictional Chrome Flash Fever Sam Délavert #7" }), "card", 0);
+  assert.deepEqual(codes(implied(FF, { number: "7", item: "2019 Fictional Chrome Flash Fever Sam Délavert #7" })), []);
+});
+
+test("PC6 5: numberImplied does not loosen seasons or years", () => {
+  onlyCode(implied("2021 Fictional Chrome Flash Fever Sam Delavert"), "card", 0);
+  // Adjacent year needs the number really shown.
+  onlyCode(implied("2018 Fictional Chrome Flash Fever Sam Delavert"), "card", 0);
+  onlyCode(implied("2018 Fictional Chrome Flash Fever Sam Delavert #7"), "card", 0);
+  assert.deepEqual(codes(implied("2018 Fictional Chrome Flash Fever Sam Delavert FF-7")), []);
+  onlyCode(implied("2018-19 Fictional Chrome Flash Fever Sam Delavert", { year: "2019-20" }), "card", 0);
+  assert.deepEqual(codes(implied("2019-20 Fictional Chrome Flash Fever Sam Delavert", { year: "2019-20" })), []);
+});
+
+test("PC6 6: numberImplied keeps every other sale check", () => {
+  onlyCode(implied(`${FF} Gold`), "parallel_word", 0);
+  onlyCode(implied(`${FF} /99`), "parallel_word", 0);
+  onlyCode(implied(`${FF} Auto`), "auto_mismatch", 0);
+  onlyCode(implied(`${FF} Patch`), "auto_mismatch", 0);
+  onlyCode(implied(`${FF} PSA 9`), "grade_mismatch", 0);
+  onlyCode(implied(`${FF} Lot`), "lot", 0);
+  const own = implied(FF);
+  own.sales[0].seller = "my-own-account";
+  onlyCode(own, "own_sale", 0);
+  const ledger = implied(FF);
+  ledger.ledger = [{ date: day(10), amount: 20, kind: "purchase" }];
+  onlyCode(ledger, "own_sale", 0);
+  const old = implied(FF);
+  old.sales = [sale(20, 100, FF)];
+  onlyCode(old, "sale_age", 0);
+  const g = implied(`${FF} PSA 10`, { grader: "PSA", grade: "10", status: "graded" }, "PSA 10");
+  assert.deepEqual(codes(g), []);
+  onlyCode(implied(FF, { grader: "PSA", grade: "10", status: "graded" }, "PSA 10"), "grade_mismatch", 0);
+});
+
+test("PC6 7: 'Prizm' is part of an Optic / Prizm-family parallel named in the title", () => {
+  const optic = { item: "2019 Fictional Optic Sam Délavert #7", set: "Fictional Optic", number: "7", player: "Sam Délavert" };
+  const O = "2019 Fictional Optic Sam Delavert #7";
+  assert.deepEqual(codes(titled(`${O} Argyle Prizm`, { ...optic, parallel: "Optic Argyle" })), []);
+  assert.deepEqual(codes(titled(`${O} Argyle Prizms`, { ...optic, parallel: "Argyle" })), []); // family from the set
+  assert.ok(!warns(titled(`${O} Argyle Prizm`, { ...optic, parallel: "Optic Argyle" })).includes("parallel_unconfirmed"));
+  onlyCode(titled(`${O} Red Argyle Prizm`, { ...optic, parallel: "Optic Argyle" }), "parallel_word", 0);
+  onlyCode(titled(`${O} Prizm`, { ...optic, parallel: "Optic Argyle" }), "parallel_word", 0); // name not in title
+  // Base Optic card: Prizm and Argyle are parallels.
+  onlyCode(titled(`${O} Prizm`, { ...optic, parallel: null }), "parallel_word", 0);
+  onlyCode(titled(`${O} Argyle`, { ...optic, parallel: null }), "parallel_word", 0);
+  // Not Optic / Prizm family: no alias.
+  onlyCode(titled(`${T} Argyle Prizm`, { parallel: "Argyle" }), "parallel_word", 0);
+  // Base Chrome card now refuses Argyle.
+  onlyCode(titled(`${T} Argyle`), "parallel_word", 0);
+});
+
+test("PC6 surnameOf", async () => {
+  const { surnameOf } = await import("./comp-guard.ts");
+  assert.equal(surnameOf("Sam Délavert"), "delavert");
+  assert.equal(surnameOf("Sam Delavert Jr."), "delavert");
+  assert.equal(surnameOf("Ann Lee-Stone"), "stone");
+  assert.equal(surnameOf(null), "");
+});

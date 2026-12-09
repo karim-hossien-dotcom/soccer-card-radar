@@ -1,6 +1,6 @@
 # PC6: a sale with no card number counts when the number is implied (and "Prizm" inside an Optic/Prizm parallel)
 
-Id: PC6. Status: proposed. Size: S. Risk: medium (loosens the identity check that keeps other cards out of values).
+Id: PC6. Status: in progress (Karim "Approved", 18:45 ET Dec 9 2026, relayed by the coordinator, with the surname addition). Size: S. Risk: medium (loosens the identity check that keeps other cards out of values).
 Branch: feat/PC6-number-implied (from main 32475d5).
 
 Why: Karim, Dec 9 2026 18:39 ET (AskUserQuestion, relayed by the coordinator). Question: "A sale title has no card
@@ -35,10 +35,15 @@ B. Parallel alias (narrow). Applies only when the card is Optic/Prizm family (ca
    non-empty and appears as a phrase in the title, "prizm" in that title is not counted as a parallel word. Every other
    colour word still counts ("Red Argyle Prizm" for Optic Argyle -> still `parallel_word` for red).
 
+C. Added on approval: with `numberImplied` and no number in the title, `card.player`'s surname (last word, Jr/Sr/II-IV
+   skipped, case and accents ignored, whole word) must be in the title; no `card.player` -> `card`. A title that shows
+   the number needs neither set words nor surname (unchanged). "argyle" added to PARALLEL_WORDS.
+
 ## Acceptance criteria (each is a test)
 1. Flag absent, null or false: a title without the number -> `card` (unchanged); "#7" for FF-7 -> `card` (unchanged).
 2. Flag true, title has all set words, no number -> ok, one warning `number_implied` on that sale, no `card` error.
-3. Flag true, title missing a set word -> `card`.
+3. Flag true, title missing a set word, no `card.player`, or another surname -> `card`; surname matches ignoring case,
+   accents and a Jr suffix.
 4. Flag true, FF-7: "#7" and "#07" -> ok + `number_implied`; "#FF-7" / "FF7" -> ok, no warning; "#8", "#17", "#FF-8",
    "#BG7" -> `card`. Card TC-KM with "#7" -> `card`. Plain card #7 with "#8" -> `card`.
 5. Flag true, other season (2018-19 for a 2019-20 card; "2021" for a 2019 card; "2018" for a 2019 card with no number)
@@ -46,13 +51,9 @@ B. Parallel alias (narrow). Applies only when the card is Optic/Prizm family (ca
 6. Flag true, no number: parallel word, serial, auto, patch, other grade, lot, own sale, sale_age each still refused.
 7. Optic Argyle card: "Argyle Prizm" title -> no `parallel_word`; "Red Argyle Prizm" -> `parallel_word` (red); base
    Optic card with "Prizm" -> `parallel_word`; non-Optic/Prizm card (Topps Chrome) parallel "Argyle" + "Prizm" in title
-   -> `parallel_word`.
+   -> `parallel_word`; base card with "Argyle" -> `parallel_word`.
 8. All existing shared and dashboard tests pass; `pnpm build --force` green.
 
 ## Not in scope (flagged)
-- comp-guard does not check the player name at all (today or after PC6); with the number gone the set words are the only
-  identity anchor besides the job and checker. Possible follow-up: require the player's surname in the title when
-  `numberImplied`.
-- "argyle" is not in PARALLEL_WORDS, so Argyle cards always get `parallel_unconfirmed` and an "Argyle" title on a base
-  Optic card is not refused. Adding it is a one-word follow-up.
+- comp-guard still does not check the player name when the number is shown (unchanged).
 - No CompSale/DB change: `number_implied` is a warning, the sale is stored as kept as today.
