@@ -1,6 +1,6 @@
 # V4: "Value if PSA N" counts missing grade values instead of falling back to value now
 
-Id: V4. Status: approved (Karim, 2026-12-09 17:07 ET, "go both") -> in progress. Branch: feat/V4-psa-missing-value.
+Id: V4. Status: approved (Karim, 2026-12-09 17:07 ET, "go both", relayed by the coordinator) -> built, awaiting checker. Branch: feat/V4-psa-missing-value.
 
 Why: In the Vault, "Price as" PSA 10/9/8 silently used a card's raw value now when the card had no comp for that grade.
 Of the 34 cards at PSA, 28 have no PSA 10 comp, so "Value if PSA 10" read close to the raw total and understated it
@@ -23,3 +23,15 @@ Acceptance criteria:
 5. Cost still counts every card with a cost; gain only cards with both (existing rule).
 
 Risk: low; display only. Totals at PSA 10/9/8 drop (the raw fallback is gone). Size: S.
+
+**Change note (builder, 2026-12-09, branch feat/V4-psa-missing-value):**
+- `scenarioValue` returns null for an ungraded card with no comp for the grade; new `missingGradeValue`, `missingLabel`;
+  `vaultTotals`/`selectionTotals` return `missing`. Hero note uses its own class (`.missing`), so the V1/V2 UAT
+  `selOut` selectors are unchanged. Sort: "Value" and "Upside vs now" put cards with no grade value last.
+- Tests: dashboard 122/122 (new: no-fallback, 3 cards/1 missing, missing count and label); shared 117/117;
+  `pnpm build` green; grade-screen test_borders.py exit 0; test_api.py fails `test_four_side_lights_catch_a_horizontal_crease`
+  on main too (unrelated, not touched).
+- UAT (synthetic V1 fixture): v4.uat.js 30 ok / 0 FAIL at 1280 and 390; v1.uat.js 80 ok / 0 FAIL (expected totals updated);
+  v2.uat.js 48 ok / 0 FAIL. Screenshots: `docs/backlog/uat/V4/vault-{all,selected}-psa10-{1280,390}.png`.
+- Open for Karim: at PSA N the Cost total still includes cards with no grade value while Value and Gain leave them out
+  (existing rule, criterion 5), so Value - Cost != Gain when cards are missing.
