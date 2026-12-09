@@ -1,7 +1,7 @@
 # PC4: index-adjusted old sale and grade multiplier
 
 Id: PC4 (PC3 is the Nov 12 open-items ticket). Status: approved (Karim, Dec 9 2026 ~18:00 ET, relayed by the
-coordinator) -> built; checker Fail (6 Important, 7 Minor) fixed, awaiting checker re-run. Branch: feat/PC4-index-and-multiplier (from main 6e2a9a3).
+coordinator) -> built; checker Fail (6 Important, 7 Minor) fixed; re-check Fail (3 Important, 3 Minor) fixed, awaiting checker re-run. Branch: feat/PC4-index-and-multiplier (from main 6e2a9a3).
 Source: Karim, chat Dec 9 2026 17:40 ET: "For stuff that is older apply that price and see the player index from the
 same date align that movement of index to today. For stuff that no psa grade anywhere and only then use the
 multiplication rule but as soon as there is then we remove that equation."
@@ -71,3 +71,14 @@ Mitigations: fail-closed checks, confidence 1, checker re-verifies every comp. S
 - M1-M4, M6: grade_multiplier sampleSize 0 / confidence 1 / no range; index_adjusted no range or low = high = price;
   factor tolerance relative 1e-4; no 12-month warning for index_adjusted; rawCompId required. M5, M7: card-comps skill.
 - Rerun: shared 132/132, dashboard 122/122, `pnpm build --force` green.
+
+**Re-check fixes (builder, 2026-12-09):**
+1. vaultComp: when the top comp of a grade is a superseded multiplier, the grade has no value; only an owner_set /
+   ratio_to_base comp of that grade stands (no fallback to workbook, CL value, estimate or older sale comps).
+2. index_adjusted: a sale rejected as `sale_age` is refused only when newer than the kept sale.
+3. `previous` gains source, method, newestSaleDate; index_adjusted / grade_multiplier refused (`previous_market`) when
+   the previous comp of the grade is a sale median/single with its newest sale inside 90 calendar days.
+4. vault-comp NOT_SALE_SOURCES includes cardladder_manual (matches the comp-guard raw allowlist).
+5. The 1/3-3 factor range uses the relative 1e-4 tolerance.
+6. checker.md: the multiplier's raw input is a raw sale comp or an owner_set / ratio_to_base value.
+Rerun: shared 134/134, dashboard 123/123, `pnpm build --force` green.

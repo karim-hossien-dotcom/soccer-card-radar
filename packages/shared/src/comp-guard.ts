@@ -77,6 +77,10 @@ export interface GuardPrevious {
   grade: string;
   price: number;
   date?: string | null;
+  /** PC4: the previous comp's source and method, and the date of its newest kept sale (re-check 3). */
+  source?: string | null;
+  method?: string | null;
+  newestSaleDate?: string | null;
 }
 
 export interface CompGuardInput {
@@ -122,7 +126,8 @@ export type GuardCode =
   | "index_adjusted"
   | "grade_multiplier"
   | "graded_sale_exists"
-  | "reject_reason_wrong";
+  | "reject_reason_wrong"
+  | "previous_market";
 
 export interface GuardIssue {
   code: GuardCode | string;
@@ -438,18 +443,39 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
   const kept = bookkeep(sales, (i) => ({ sale: i }));
 
   // I1 (PC4 check): a sale rejected as sale_age must really be older than the limit for this source.
+  // index_adjusted (re-check 2): older sales than the kept one may be recorded as sale_age; a newer one may not (the
+  // newest exact sale of the grade is the one used).
   const ageLimitFor = isEstimate ? ESTIMATE_MAX_DAYS : MARKET_DAYS;
+  const keptTs = isEstimate && method === "index_adjusted" && kept.length === 1 ? toTime(kept[0].s.date) : NaN;
   sales.forEach((s, i) => {
     if (!s || typeof s !== "object" || s.kept === true || String(s.rejectReason ?? "").trim() !== "sale_age") return;
     const ts = toTime(s.date);
     if (!Number.isFinite(ts) || !Number.isFinite(now)) return;
     const age = (now - ts) / DAY_MS;
-    // Estimates (index_adjusted): 730 days, so a newer sale cannot be dropped as "too old" to pick an older one.
-    const limit = ageLimitFor;
-    if (age <= limit) {
-      errors.push({ code: "reject_reason_wrong", sale: i, message: `rejected as sale_age but ${Math.floor(age)} days old (limit ${limit})` });
+    if (isEstimate && method === "index_adjusted") {
+      if (Number.isFinite(keptTs) && ts > keptTs) {
+        errors.push({ code: "reject_reason_wrong", sale: i, message: "rejected as sale_age but newer than the kept sale: the newest exact sale is the one used" });
+      }
+      return;
+    }
+    if (age <= ageLimitFor) {
+      errors.push({ code: "reject_reason_wrong", sale: i, message: `rejected as sale_age but ${Math.floor(age)} days old (limit ${ageLimitFor})` });
     }
   });
+
+  // Re-check 3: an estimate is refused while the previous comp of the grade is a real-sale comp with a sale inside 90 days.
+  if (isEstimate && ALLOWED_ESTIMATE_METHODS.includes(method) && prev && typeof prev === "object" && prev.grade === grade) {
+    const pSource = String(prev.source ?? "").trim().toLowerCase();
+    const pMethod = String(prev.method ?? "").trim().toLowerCase();
+    const pTs = toTime(prev.newestSaleDate);
+    if (RAW_SALE_SOURCES.includes(pSource) && MARKET_METHODS.includes(pMethod) && Number.isFinite(pTs) && Number.isFinite(now) &&
+        Math.floor(now / DAY_MS) - Math.floor(pTs / DAY_MS) <= MARKET_DAYS) { // calendar days (newestSaleDate is date-only)
+      errors.push({
+        code: "previous_market",
+        message: `the previous ${grade} comp (${pSource} ${pMethod}) has a sale from ${prev.newestSaleDate}, inside ${MARKET_DAYS} days: use the 90-day median`,
+      });
+    }
+  }
 
   if (!noSalesOk && kept.length === 0) {
     errors.push({ code: "no_evidence", message: `source ${source || "(none)"} needs kept sales; none given` });
@@ -728,7 +754,9 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
       }
       // I3: a factor outside [1/3, 3] needs a reason.
       const reason = typeof input.reason === "string" ? input.reason.trim() : "";
-      if (factorOk && ((factor as number) < INDEX_FACTOR_MIN - 1e-12 || (factor as number) > INDEX_FACTOR_MAX + 1e-12) && !reason) {
+      // Same relative tolerance as the factor check.
+      const outside = (factor as number) < INDEX_FACTOR_MIN * (1 - INDEX_FACTOR_TOL) || (factor as number) > INDEX_FACTOR_MAX * (1 + INDEX_FACTOR_TOL);
+      if (factorOk && outside && !reason) {
         issue(`indexFactor ${factor} is outside 1/3 to 3: give a reason`);
       }
     }

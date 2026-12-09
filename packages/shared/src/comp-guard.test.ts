@@ -846,6 +846,13 @@ test("PC4 I1: a sale rejected as sale_age must be older than the limit (90 marke
   const reallyOld = indexed();
   reallyOld.sales.push({ ...sale(130, 800, PT), kept: false, rejectReason: "sale_age" });
   assert.deepEqual(codes(reallyOld), []);
+  // re-check 2: an exact sale older than the kept one (inside 730 days) may be recorded as sale_age
+  const olderThanKept = indexed();
+  olderThanKept.sales.push({ ...sale(95, 400, PT), kept: false, rejectReason: "sale_age" });
+  assert.deepEqual(codes(olderThanKept), []);
+  const within90 = indexed();
+  within90.sales.push({ ...sale(130, 20, PT), kept: false, rejectReason: "sale_age" });
+  onlyCode(within90, "reject_reason_wrong", 2);
 });
 
 test("PC4 I1: grade_multiplier refused when the input holds a graded sale in 24 months, unless rejected as not this card", () => {
@@ -954,4 +961,53 @@ test("PC4 M4: index_adjusted on a sale older than 12 months has no 'no market' w
   const r = compGuard(inp);
   assert.equal(r.ok, true, JSON.stringify(r.errors));
   assert.ok(!r.warnings.some((w) => w.code === "no_market_12m"));
+});
+
+// ---- PC4 re-check fixes ----
+test("PC4 re-check 3: an estimate is refused while the previous comp of the grade is a real-sale comp with a sale in 90 days", () => {
+  for (const make of [indexed, multiplied]) {
+    const recent = make();
+    recent.previous = { grade: "PSA 10", price: 110, date: day(5), source: "EBAY", method: "median", newestSaleDate: day(60) };
+    assert.ok(codes(recent).includes("previous_market"), make.name);
+    const edge = make();
+    edge.previous = { grade: "PSA 10", price: 110, date: day(5), source: "cardladder", method: "single", newestSaleDate: day(90) };
+    assert.ok(codes(edge).includes("previous_market"), make.name);
+    const old = make();
+    old.previous = { grade: "PSA 10", price: 110, date: day(5), source: "ebay", method: "median", newestSaleDate: day(91) };
+    assert.ok(!codes(old).includes("previous_market"), make.name);
+    for (const p of [
+      { source: "owner_set", method: "owner" }, { source: "workbook_import", method: "median" }, { source: "estimate", method: "index_adjusted" },
+      { source: "ebay", method: "median", newestSaleDate: null },
+    ]) {
+      const inp = make();
+      inp.previous = { grade: "PSA 10", price: 110, date: day(5), newestSaleDate: day(30), ...p };
+      assert.ok(!codes(inp).includes("previous_market"), JSON.stringify(p));
+    }
+    const otherGrade = make();
+    otherGrade.previous = { grade: "PSA 9", price: 50, date: day(5), source: "ebay", method: "median", newestSaleDate: day(10) };
+    assert.ok(!codes(otherGrade).includes("previous_market"));
+  }
+  // market comps are not affected
+  const market = graded();
+  market.previous = { grade: "PSA 10", price: 100, source: "ebay", method: "median", newestSaleDate: day(10) };
+  assert.deepEqual(codes(market), []);
+});
+
+test("PC4 re-check 5: the 1/3-3 factor range uses the same relative 1e-4 tolerance", () => {
+  const justOver = indexed();
+  justOver.index = { ...justOver.index!, now: 300.02, then: 100 };
+  justOver.proposed = { ...justOver.proposed, indexFactor: 3.0002, price: 300.02 };
+  assert.deepEqual(codes(justOver), []); // 3.0002 is 6.7e-5 above 3
+  const over = indexed();
+  over.index = { ...over.index!, now: 300.06, then: 100 };
+  over.proposed = { ...over.proposed, indexFactor: 3.0006, price: 300.06 };
+  onlyCode(over, "index_adjusted");
+  const justUnder = indexed();
+  justUnder.index = { ...justUnder.index!, now: 33330, then: 100000 };
+  justUnder.proposed = { ...justUnder.proposed, indexFactor: 0.3333, price: 33.33 };
+  assert.deepEqual(codes(justUnder), []); // 0.3333 is 1e-5 relative below 1/3
+  const under = indexed();
+  under.index = { ...under.index!, now: 33300, then: 100000 };
+  under.proposed = { ...under.proposed, indexFactor: 0.333, price: 33.3 };
+  onlyCode(under, "index_adjusted");
 });

@@ -106,6 +106,7 @@ test("PC4 I5: a grade_multiplier comp is ignored once any graded grade has a rea
   }
   // not a real sale: raw comps, older graded comps, owner values, workbook imports, CL values, other multipliers
   for (const other of [c("raw", 25, "median", "ebay", "2026-12-08"), c("BGS 9.5", 90, "median", "ebay", "2026-11-30"),
+    c("PSA 8", 30, "median", "cardladder_manual", "2026-12-08"),
     c("PSA 8", 30, "owner", "owner_set", "2026-12-08"), c("PSA 8", 30, "median", "workbook_import", "2026-12-08"),
     c("PSA 8", 30, "median", "cardladder_value", "2026-12-08"), c("PSA 8", 30, "grade_multiplier", "estimate", "2026-12-08")]) {
     assert.equal(vaultComp([raw, mult10, other], "PSA 10"), mult10, JSON.stringify(other));
@@ -113,4 +114,19 @@ test("PC4 I5: a grade_multiplier comp is ignored once any graded grade has a rea
   // the newer real comp of the grade itself wins as before
   const sold10 = c("PSA 10", 120, "median", "ebay", "2026-12-09");
   assert.equal(vaultComp([raw, mult10, sold10], "PSA 10"), sold10);
+});
+
+test("PC4 re-check 1: a superseded multiplier leaves the grade with no value; only an owner value stands", () => {
+  const mult10 = c("PSA 10", 100, "grade_multiplier", "estimate", "2026-12-01");
+  const bgs = c("BGS 9.5", 90, "median", "ebay", "2026-12-08");
+  for (const older of [c("PSA 10", 70, "median", "workbook_import", "2026-10-16"), c("PSA 10", 75, "median", "cardladder_value", "2026-11-01"),
+    c("PSA 10", 80, "index_adjusted", "estimate", "2026-11-20"), c("PSA 10", 85, "median", "ebay", "2026-06-01"),
+    c("PSA 10", 85, "median", "cardladder_manual", "2026-06-01")]) {
+    assert.equal(vaultComp([older, mult10, bgs], "PSA 10"), undefined, JSON.stringify(older));
+    assert.equal(maxBidInputs([older, mult10, bgs]).psa10, null);
+  }
+  for (const owner of [c("PSA 10", 95, "owner", "owner_set", "2026-11-01"), c("PSA 10", 96, "ratio", "ratio_to_base", "2026-10-01")]) {
+    assert.equal(vaultComp([owner, mult10, bgs], "PSA 10"), owner, JSON.stringify(owner));
+    assert.equal(vaultComp([mult10, bgs, owner], "PSA 10"), owner);
+  }
 });

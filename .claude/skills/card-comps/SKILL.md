@@ -28,7 +28,11 @@ None of these: no value. Write no CardComp; open item "no market: no sale in 24 
   median or single, or an owner value) and `rawCompId` (required). An index factor outside 1/3-3 needs a reason; index
   "now" at most 7 days old, "then" at most 31 days before the sale.
 - The Vault ignores a grade_multiplier comp once the card has a sale-based comp (median, single or index_adjusted) in
-  any graded grade dated on or after it: that grade shows no value until rule 1 or 2 gives one.
+  any graded grade dated on or after it: that grade shows no value until rule 1 or 2 gives one (no fallback to an
+  older comp; only an owner_set / ratio_to_base value stands).
+- index_adjusted: exact sales older than the kept one may be recorded as rejected `sale_age`; a newer one may not.
+  Both estimates are refused while the previous comp of the grade is a sale median/single whose newest sale is inside
+  90 days (`previous` carries source, method and newestSaleDate).
 - No other estimates: thin_blend, base-move, parallel or grade ratios and proxies stay withdrawn (Nov 19 2026);
   comp-guard refuses any `estimate` method other than index_adjusted and grade_multiplier.
 - Grades never derive from each other except rule 3 (raw -> PSA 10 / PSA 9). Never a raw value from a graded one, never
@@ -79,7 +83,7 @@ for redo, then stay "open" in the report (first line Incomplete: N open). Only v
    sales only, each with kept true/false and rejectReason when false), `signals` (grade_multiplier only: the raw comp and multiplier), `index` (index_adjusted only), `anyGradedSale`
    (grade_multiplier only),
    `ledger` (the card's LedgerEntry rows), `ownSellerIds` (Karim's eBay account), `previous` (newest comp for the same
-   grade) and `reason` (required when the value moves more than 50%).
+   grade, with source, method and the date of its newest kept sale) and `reason` (required when the value moves more than 50%).
 2. Run `pnpm -s --filter @soccer-card-radar/shared comp-guard <input.json>` from a repo checkout. Exit 1 = not written:
    fix and retry, or record it as an open item. Exit 2 = bad input.
 3. Only on exit 0: INSERT the CardComp row, then INSERT one "CompSale" row per sale for that comp id (date, price, title,
