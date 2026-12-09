@@ -25,7 +25,7 @@ UAT environment: local (`pnpm --filter @soccer-card-radar/dashboard dev`, port 3
 | Daily 11:47 UTC | eBay auction scan for the Snipe board (Vercel cron /api/scan) | eBay |
 | Daily 12:17 UTC | Log paid wins (Vercel cron /api/snipe/wins) | eBay |
 | Daily morning | Veriswap check: offers, interests, asks, ready-to-send list (report only) | Veriswap |
-| Sun 7:43pm | Prices: ownership, costs, values (90-day or CL value), snipe targets and rule max bids | Vault |
+| Sun 7:43pm | Prices: ownership, costs, values (90-day median, else index-adjusted older sale, else raw x grade multiplier), snipe targets and rule max bids | Vault |
 | Sun 11:13pm | Independent price audit (checker, prices mode; report only) | Vault |
 | Mon 1:23pm | Players: form + rookie radar (researcher) | Vault (research) |
 | 1st of month 8:19pm | Photos (checker, photos mode) | Vault |

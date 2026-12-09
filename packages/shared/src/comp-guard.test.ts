@@ -618,3 +618,420 @@ test("policy: a new estimate comp is refused with estimate_withdrawn; market com
   const market = base();
   assert.deepEqual(compGuardPolicy(market), compGuard(market));
 });
+
+// ---- PC4 (Karim, Dec 9 2026): index_adjusted and grade_multiplier are the only estimates allowed ----
+const PT = "2019 Fictional Chrome Test Player #7 PSA 10";
+/** PSA 10, newest exact sale 200 days ago at $100; index 50 then, 60 now -> factor 1.2, price $120. */
+const indexed = (): CompGuardInput => {
+  const g = graded();
+  g.proposed = { grade: "PSA 10", price: 120, low: null, high: null, sampleSize: 1, source: "estimate", method: "index_adjusted", confidence: 1, indexFactor: 1.2 };
+  g.sales = [sale(100, 200, PT), { ...sale(150, 30, `${PT} Auto`), kept: false, rejectReason: "auto_mismatch" }];
+  g.index = { now: 60, nowDate: day(1), then: 50, thenDate: day(203) };
+  return g;
+};
+/** PSA 10 from raw $20 x 5 = $100; no graded sale in 24 months. */
+const multiplied = (): CompGuardInput => {
+  const g = graded();
+  g.proposed = { grade: "PSA 10", price: 100, low: null, high: null, sampleSize: 0, source: "estimate", method: "grade_multiplier", confidence: 1 };
+  g.sales = [];
+  g.signals = [{ kind: "grade_multiplier", grade: "raw", rawPrice: 20, rawSource: "ebay_sold", rawMethod: "median", rawCompId: 42, multiplier: 5, sales: [] }];
+  g.anyGradedSale = false;
+  return g;
+};
+
+test("PC4 policy: index_adjusted and grade_multiplier pass the estimate gate; every other estimate method is refused", async () => {
+  const { compGuardPolicy } = await import("./comp-guard.ts");
+  for (const inp of [indexed(), multiplied()]) {
+    const r = compGuardPolicy(inp);
+    assert.equal(r.ok, true, JSON.stringify(r.errors));
+    assert.deepEqual(r, compGuard(inp));
+  }
+  for (const m of ["thin_blend", "base_move", "parallel_ratio", "proxy", ""]) {
+    const e = estimate();
+    e.proposed.method = m;
+    assert.ok(compGuardPolicy(e).errors.some((x) => x.code === "estimate_withdrawn"), m);
+  }
+  // an allowed method with its own checks failing is still refused (by those checks)
+  const bad = indexed();
+  bad.proposed.price = 130;
+  const r = compGuardPolicy(bad);
+  assert.equal(r.ok, false);
+  assert.ok(!r.errors.some((x) => x.code === "estimate_withdrawn"));
+});
+
+test("PC4 CLI: index_adjusted exits 0, a thin_blend estimate exits 1", () => {
+  assert.equal(run([writeJson(indexed())]).status, 0);
+  const tb = estimate();
+  tb.proposed.method = "thin_blend";
+  assert.equal(run([writeJson(tb)]).status, 1);
+});
+
+test("PC4 index_adjusted: one kept sale, older than 90 days and at most 730, sampleSize 1, confidence 1", () => {
+  assert.deepEqual(codes(indexed()), []);
+  const recent = indexed();
+  recent.sales = [sale(100, 60, PT)];
+  recent.index!.thenDate = day(61);
+  onlyCode(recent, "sale_age", 0);
+  const edge90 = indexed();
+  edge90.sales = [sale(100, 90, PT)];
+  edge90.index!.thenDate = day(90);
+  onlyCode(edge90, "sale_age", 0);
+  const old = indexed();
+  old.sales = [sale(100, 731, PT)];
+  old.index!.thenDate = day(731);
+  onlyCode(old, "sale_age", 0);
+  const at730 = indexed();
+  at730.sales = [sale(100, 730, PT)];
+  at730.index!.thenDate = day(731);
+  assert.deepEqual(codes(at730), []);
+  const two = indexed();
+  two.sales.push(sale(90, 300, PT));
+  onlyCode(two, "index_adjusted");
+  const none = indexed();
+  none.sales = [];
+  onlyCode(none, "index_adjusted");
+  const n = indexed();
+  n.proposed.sampleSize = 2;
+  onlyCode(n, "index_adjusted");
+  const conf = indexed();
+  conf.proposed.confidence = 2;
+  onlyCode(conf, "index_adjusted");
+  const sig = indexed();
+  sig.signals = [{ kind: "proxy", sales: [] }];
+  onlyCode(sig, "index_adjusted");
+  // the kept sale still gets the full exact-card check
+  const other = indexed();
+  other.sales = [sale(100, 200, "2019 Fictional Chrome Test Player #7 PSA 9")];
+  onlyCode(other, "grade_mismatch", 0);
+});
+
+test("PC4 index_adjusted: indexFactor required, recomputed from the index evidence, price = sale x factor within 1 cent", () => {
+  for (const f of [undefined, null, 0, -1, Number.NaN]) {
+    const inp = indexed();
+    inp.proposed.indexFactor = f as number;
+    onlyCode(inp, "index_adjusted");
+  }
+  const noIx = indexed();
+  noIx.index = null;
+  onlyCode(noIx, "index_adjusted");
+  const badIx = indexed();
+  badIx.index = { ...badIx.index!, then: 0 };
+  onlyCode(badIx, "index_adjusted");
+  const badDate = indexed();
+  badDate.index = { ...badDate.index!, nowDate: "not a date" };
+  onlyCode(badDate, "index_adjusted");
+  const future = indexed();
+  future.index = { ...future.index!, nowDate: day(-5) };
+  onlyCode(future, "index_adjusted");
+  const thenAfter = indexed();
+  thenAfter.index = { ...thenAfter.index!, thenDate: day(150) }; // after the sale (200 days ago)
+  onlyCode(thenAfter, "index_adjusted");
+  const nowBefore = indexed();
+  nowBefore.index = { ...nowBefore.index!, nowDate: day(250) };
+  onlyCode(nowBefore, "index_adjusted");
+  const sameDay = indexed();
+  sameDay.index = { ...sameDay.index!, thenDate: day(200) };
+  assert.deepEqual(codes(sameDay), []);
+  // factor must match index now / then
+  const mismatch = indexed();
+  mismatch.proposed = { ...mismatch.proposed, indexFactor: 1.3, price: 130 };
+  onlyCode(mismatch, "index_adjusted");
+  // price within 1 cent of sale x factor
+  const cent = indexed();
+  cent.proposed.price = 120.01;
+  assert.deepEqual(codes(cent), []);
+  const off = indexed();
+  off.proposed.price = 120.02;
+  onlyCode(off, "index_adjusted");
+  // index fell: value falls too
+  const down = indexed();
+  down.index = { ...down.index!, now: 40 };
+  down.proposed = { ...down.proposed, indexFactor: 0.8, price: 80 };
+  assert.deepEqual(codes(down), []);
+});
+
+test("PC4 grade_multiplier: price = rawPrice x approved multiplier; config PSA 10 = 5, PSA 9 = 2, other grades refused", async () => {
+  const { GRADE_MULTIPLIERS } = await import("./comp-guard.ts");
+  assert.deepEqual({ ...GRADE_MULTIPLIERS }, { "PSA 10": 5, "PSA 9": 2 });
+  assert.ok(Object.isFrozen(GRADE_MULTIPLIERS));
+  assert.deepEqual(codes(multiplied()), []);
+  const nine = multiplied();
+  nine.proposed = { ...nine.proposed, grade: "PSA 9", price: 40 };
+  nine.signals![0].multiplier = 2;
+  assert.deepEqual(codes(nine), []);
+  const notConfig = multiplied();
+  notConfig.signals![0].multiplier = 4;
+  notConfig.proposed.price = 80;
+  onlyCode(notConfig, "grade_multiplier");
+  for (const gr of ["PSA 8", "BGS 9.5", "SGC 10"]) {
+    const inp = multiplied();
+    inp.proposed.grade = gr;
+    onlyCode(inp, "grade_multiplier");
+  }
+  const raw = multiplied();
+  raw.proposed.grade = "raw";
+  onlyCode(raw, "grade_multiplier");
+  const cent = multiplied();
+  cent.proposed.price = 100.01;
+  assert.deepEqual(codes(cent), []);
+  const off = multiplied();
+  off.proposed.price = 100.02;
+  onlyCode(off, "grade_multiplier");
+});
+
+test("PC4 grade_multiplier: signal shape; the raw input is the current raw comp, never an estimate", () => {
+  const noSig = multiplied();
+  noSig.signals = [];
+  onlyCode(noSig, "grade_multiplier");
+  const twoSig = multiplied();
+  twoSig.signals!.push({ ...twoSig.signals![0] });
+  onlyCode(twoSig, "grade_multiplier");
+  const wrongKind = multiplied();
+  wrongKind.signals![0].kind = "grade_ratio";
+  onlyCode(wrongKind, "grade_multiplier");
+  for (const k of ["rawPrice", "multiplier"] as const) {
+    for (const v of [undefined, 0, -5]) {
+      const inp = multiplied();
+      inp.signals![0][k] = v as number;
+      onlyCode(inp, "grade_multiplier");
+    }
+  }
+  const sigGrade = multiplied();
+  sigGrade.signals![0].grade = "PSA 9";
+  onlyCode(sigGrade, "grade_multiplier");
+  for (const m of [undefined, "index_adjusted", "grade_multiplier"]) {
+    const inp = multiplied();
+    inp.signals![0].rawMethod = m;
+    onlyCode(inp, "grade_multiplier");
+  }
+  // M6: rawCompId required
+  for (const id of [undefined, null, 0, 1.5]) {
+    const inp = multiplied();
+    inp.signals![0].rawCompId = id as number;
+    onlyCode(inp, "grade_multiplier");
+  }
+});
+
+test("PC4 grade_multiplier: anyGradedSale true refused, missing or not boolean refused (fail closed); no exact graded sales", () => {
+  const has = multiplied();
+  has.anyGradedSale = true;
+  onlyCode(has, "graded_sale_exists");
+  for (const v of [undefined, null, "false", 0]) {
+    const inp = multiplied();
+    (inp as { anyGradedSale?: unknown }).anyGradedSale = v;
+    onlyCode(inp, "grade_multiplier");
+  }
+  const withSale = multiplied();
+  withSale.sales = [sale(100, 200, PT)];
+  assert.ok(codes(withSale).includes("grade_multiplier"));
+  assert.ok(codes(withSale).includes("graded_sale_exists"));
+  // the flag only gates grade_multiplier: a market comp or index_adjusted ignores it
+  const market = graded();
+  market.anyGradedSale = false;
+  assert.deepEqual(codes(market), []);
+});
+
+// ---- PC4 checker fixes (I1-I5, M1-M4, M6) ----
+test("PC4 I1: a sale rejected as sale_age must be older than the limit (90 market, 730 estimates)", () => {
+  const market = base();
+  market.sales.push({ ...sale(25, 50, T), kept: false, rejectReason: "sale_age" });
+  onlyCode(market, "reject_reason_wrong", 3);
+  const marketOld = base();
+  marketOld.sales.push({ ...sale(25, 120, T), kept: false, rejectReason: "sale_age" });
+  assert.deepEqual(codes(marketOld), []);
+  // index_adjusted: a newer sale (inside 730 days) cannot be dropped as "too old" to use an older one
+  const hidden = indexed();
+  hidden.sales.push({ ...sale(130, 150, PT), kept: false, rejectReason: "sale_age" });
+  onlyCode(hidden, "reject_reason_wrong", 2);
+  const reallyOld = indexed();
+  reallyOld.sales.push({ ...sale(130, 800, PT), kept: false, rejectReason: "sale_age" });
+  assert.deepEqual(codes(reallyOld), []);
+  // re-check 2: an exact sale older than the kept one (inside 730 days) may be recorded as sale_age
+  const olderThanKept = indexed();
+  olderThanKept.sales.push({ ...sale(95, 400, PT), kept: false, rejectReason: "sale_age" });
+  assert.deepEqual(codes(olderThanKept), []);
+  const within90 = indexed();
+  within90.sales.push({ ...sale(130, 20, PT), kept: false, rejectReason: "sale_age" });
+  onlyCode(within90, "reject_reason_wrong", 2);
+});
+
+test("PC4 I1: grade_multiplier refused when the input holds a graded sale in 24 months, unless rejected as not this card", () => {
+  for (const title of [PT, "2019 Fictional Chrome Test Player #7 BGS 9.5", "2019 Fictional Chrome Test Player #7 SGC 9", "2019 Fictional Chrome Test Player #7 CGC 8"]) {
+    const inp = multiplied();
+    inp.sales = [{ ...sale(100, 300, title), kept: false, rejectReason: "grade_mismatch" }];
+    onlyCode(inp, "graded_sale_exists", 0);
+  }
+  const inSignal = multiplied();
+  inSignal.signals![0].sales = [{ ...sale(100, 300, PT), kept: false, rejectReason: "unclear" }];
+  onlyCode(inSignal, "graded_sale_exists", 0);
+  for (const why of ["card", "parallel_word", "auto_mismatch", "lot", "own_sale"]) {
+    const inp = multiplied();
+    inp.sales = [{ ...sale(100, 300, PT), kept: false, rejectReason: why }];
+    assert.deepEqual(codes(inp), [], why);
+  }
+  const old = multiplied();
+  old.sales = [{ ...sale(100, 731, PT), kept: false, rejectReason: "sale_age" }];
+  assert.deepEqual(codes(old), []);
+  const rawSale = multiplied();
+  rawSale.sales = [{ ...sale(20, 100, T), kept: false, rejectReason: "grade_mismatch" }];
+  assert.deepEqual(codes(rawSale), []);
+});
+
+test("PC4 I2: index now within 7 days of now; index then on or before the sale and at most 31 days before it", () => {
+  const now7 = indexed();
+  now7.index!.nowDate = day(7);
+  assert.deepEqual(codes(now7), []);
+  const now8 = indexed();
+  now8.index!.nowDate = day(8);
+  onlyCode(now8, "index_adjusted");
+  const gap31 = indexed();
+  gap31.index!.thenDate = day(231); // sale 200 days ago
+  assert.deepEqual(codes(gap31), []);
+  const gap32 = indexed();
+  gap32.index!.thenDate = day(232);
+  onlyCode(gap32, "index_adjusted");
+});
+
+test("PC4 I3: an index factor outside 1/3 to 3 needs a reason", () => {
+  const high = indexed();
+  high.index = { ...high.index!, now: 155, then: 50 };
+  high.proposed = { ...high.proposed, indexFactor: 3.1, price: 310 };
+  onlyCode(high, "index_adjusted");
+  high.reason = "player index tripled after the transfer";
+  assert.deepEqual(codes(high), []);
+  const low = indexed();
+  low.index = { ...low.index!, now: 15, then: 50 };
+  low.proposed = { ...low.proposed, indexFactor: 0.3, price: 30 };
+  onlyCode(low, "index_adjusted");
+  const at3 = indexed();
+  at3.index = { ...at3.index!, now: 150, then: 50 };
+  at3.proposed = { ...at3.proposed, indexFactor: 3, price: 300 };
+  assert.deepEqual(codes(at3), []);
+});
+
+test("PC4 I4: the raw input is a sale median/single or an owner value; source and method case-insensitive", () => {
+  for (const [src, m] of [["ebay", "median"], ["EBAY_SOLD", "Single"], ["cardladder", "median"], ["cardladder_sales", "single"], ["psa_apr", "MEDIAN"], ["owner_set", "owner"], ["Ratio_To_Base", "ratio"]]) {
+    const inp = multiplied();
+    inp.signals![0] = { ...inp.signals![0], rawSource: src, rawMethod: m };
+    assert.deepEqual(codes(inp), [], `${src} ${m}`);
+  }
+  for (const [src, m] of [["estimate", "index_adjusted"], ["Estimate", "median"], ["workbook_import", "median"], ["cardladder_value", "median"], ["ebay", "mean"], ["ebay", "thin_blend"], ["cardladder_manual", "median"], [undefined, "median"], ["ebay", undefined]]) {
+    const inp = multiplied();
+    inp.signals![0] = { ...inp.signals![0], rawSource: src, rawMethod: m };
+    onlyCode(inp, "grade_multiplier");
+  }
+});
+
+test("PC4 M1/M2: grade_multiplier sampleSize 0, confidence 1, no range; index_adjusted no range or low = high = price", () => {
+  for (const patch of [{ sampleSize: 1 }, { confidence: 2 }, { low: 90 }, { high: 110 }]) {
+    const inp = multiplied();
+    inp.proposed = { ...inp.proposed, ...patch };
+    onlyCode(inp, "grade_multiplier");
+  }
+  const flat = indexed();
+  flat.proposed = { ...flat.proposed, low: 120, high: 120 };
+  assert.deepEqual(codes(flat), []);
+  for (const patch of [{ low: 100, high: 140 }, { low: 120 }, { high: 120 }]) {
+    const inp = indexed();
+    inp.proposed = { ...inp.proposed, ...patch };
+    onlyCode(inp, "index_adjusted");
+  }
+});
+
+test("PC4 M3: index factor tolerance is relative (1e-4)", () => {
+  // now/then = 20 exactly; 20.001 is 5e-5 off (relative) -> ok; 20.003 is 1.5e-4 off -> refused
+  const big = indexed();
+  big.reason = "fixture: large index move";
+  big.index = { ...big.index!, now: 1000, then: 50 };
+  big.proposed = { ...big.proposed, indexFactor: 20.001, price: 2000.1 };
+  assert.deepEqual(codes(big), []);
+  big.proposed = { ...big.proposed, indexFactor: 20.003, price: 2000.3 };
+  onlyCode(big, "index_adjusted");
+  // small factor: 0.5 vs 0.50004 is 8e-5 relative -> ok
+  const small = indexed();
+  small.index = { ...small.index!, now: 25, then: 50 };
+  small.proposed = { ...small.proposed, indexFactor: 0.50004, price: 50 };
+  assert.deepEqual(codes(small), []);
+});
+
+test("PC4 M4: index_adjusted on a sale older than 12 months has no 'no market' warning", () => {
+  const inp = indexed();
+  inp.sales = [sale(100, 500, PT)];
+  inp.index!.thenDate = day(505);
+  const r = compGuard(inp);
+  assert.equal(r.ok, true, JSON.stringify(r.errors));
+  assert.ok(!r.warnings.some((w) => w.code === "no_market_12m"));
+});
+
+// ---- PC4 re-check fixes ----
+test("PC4 re-check 3: an estimate is refused while the previous comp of the grade is a real-sale comp with a sale in 90 days", () => {
+  for (const make of [indexed, multiplied]) {
+    const recent = make();
+    recent.previous = { grade: "PSA 10", price: 110, date: day(5), source: "EBAY", method: "median", newestSaleDate: day(60) };
+    assert.ok(codes(recent).includes("previous_market"), make.name);
+    const edge = make();
+    edge.previous = { grade: "PSA 10", price: 110, date: day(5), source: "cardladder", method: "single", newestSaleDate: day(90) };
+    assert.ok(codes(edge).includes("previous_market"), make.name);
+    const old = make();
+    old.previous = { grade: "PSA 10", price: 110, date: day(5), source: "ebay", method: "median", newestSaleDate: day(91) };
+    assert.ok(!codes(old).includes("previous_market"), make.name);
+    for (const p of [
+      { source: "owner_set", method: "owner" }, { source: "workbook_import", method: "median" }, { source: "estimate", method: "index_adjusted" },
+    ]) {
+      const inp = make();
+      inp.previous = { grade: "PSA 10", price: 110, date: day(5), newestSaleDate: day(30), ...p };
+      assert.ok(!codes(inp).includes("previous_market"), JSON.stringify(p));
+    }
+    // re-check 4/2: no newestSaleDate -> the comp's own date bounds its sales
+    for (const d of [null, undefined, "not a date"]) {
+      const recentComp = make();
+      recentComp.previous = { grade: "PSA 10", price: 110, date: day(5), source: "ebay_sold", method: "Single", newestSaleDate: d as string };
+      assert.deepEqual([...new Set(codes(recentComp))], ["previous_market"], `${make.name} ${d}`);
+      const oldComp = make();
+      oldComp.previous = { grade: "PSA 10", price: 110, date: day(120), source: "ebay_sold", method: "Single", newestSaleDate: d as string };
+      assert.deepEqual(codes(oldComp), [], `${make.name} ${d}`);
+      const noDates = make();
+      noDates.previous = { grade: "PSA 10", price: 110, date: null, source: "ebay_sold", method: "Single", newestSaleDate: d as string };
+      assert.deepEqual([...new Set(codes(noDates))], ["input"], `${make.name} ${d}`);
+    }
+    // newestSaleDate wins over the comp date when given
+    const bothDates = make();
+    bothDates.previous = { grade: "PSA 10", price: 110, date: day(5), source: "ebay", method: "median", newestSaleDate: day(100) };
+    assert.deepEqual(codes(bothDates), []);
+    // re-check 4/1: an estimate's previous needs source and method
+    for (const p of [{ source: undefined, method: "median" }, { source: "ebay", method: undefined }, { source: " ", method: "median" }, { source: null, method: null }]) {
+      const inp = make();
+      inp.previous = { grade: "PSA 10", price: 110, date: day(200), ...p } as CompGuardInput["previous"];
+      assert.deepEqual([...new Set(codes(inp))], ["input"], `${make.name} ${JSON.stringify(p)}`);
+    }
+    const ownerNoDate = make();
+    ownerNoDate.previous = { grade: "PSA 10", price: 110, date: day(5), source: "owner_set", method: "owner" };
+    assert.ok(!codes(ownerNoDate).includes("input"));
+    const otherGrade = make();
+    otherGrade.previous = { grade: "PSA 9", price: 50, date: day(5), source: "ebay", method: "median", newestSaleDate: day(10) };
+    assert.ok(!codes(otherGrade).includes("previous_market"));
+  }
+  // market comps are not affected
+  const market = graded();
+  market.previous = { grade: "PSA 10", price: 100, source: "ebay", method: "median", newestSaleDate: day(10) };
+  assert.deepEqual(codes(market), []);
+});
+
+test("PC4 re-check 5: the 1/3-3 factor range uses the same relative 1e-4 tolerance", () => {
+  const justOver = indexed();
+  justOver.index = { ...justOver.index!, now: 300.02, then: 100 };
+  justOver.proposed = { ...justOver.proposed, indexFactor: 3.0002, price: 300.02 };
+  assert.deepEqual(codes(justOver), []); // 3.0002 is 6.7e-5 above 3
+  const over = indexed();
+  over.index = { ...over.index!, now: 300.06, then: 100 };
+  over.proposed = { ...over.proposed, indexFactor: 3.0006, price: 300.06 };
+  onlyCode(over, "index_adjusted");
+  const justUnder = indexed();
+  justUnder.index = { ...justUnder.index!, now: 33330, then: 100000 };
+  justUnder.proposed = { ...justUnder.proposed, indexFactor: 0.3333, price: 33.33 };
+  assert.deepEqual(codes(justUnder), []); // 0.3333 is 1e-5 relative below 1/3
+  const under = indexed();
+  under.index = { ...under.index!, now: 33300, then: 100000 };
+  under.proposed = { ...under.proposed, indexFactor: 0.333, price: 33.3 };
+  onlyCode(under, "index_adjusted");
+});

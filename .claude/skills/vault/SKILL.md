@@ -22,8 +22,10 @@ eBay and Veriswap both read). Supabase project zsubyufjenapkgkwpqzv. Values foll
    Ronaldo Light Blue Lazer PSA 9). Never change it in a job.
 
 ## Pricing
-- Only two values: 90-day median of the exact card, else its Card Ladder value for that grade; neither = "no market".
-- Each grade from its own sales or CL value only. Run comp-guard, write CardComp + CompSale, track OpenItem.
+- Values (card-comps skill, Karim Dec 9 2026): 90-day median of the exact card in that grade; else its newest sale in
+  that grade (max 24 months) index-adjusted (`index_adjusted`); else, PSA 10 / PSA 9 only and only while the card has no
+  graded sale in 24 months, raw comp x 5 / x 2 (`grade_multiplier`); else "no market". The CL value is not a number.
+- Each grade from its own sales, except the multiplier rule. Run comp-guard, write CardComp + CompSale, track OpenItem.
 - Weekly: the Sunday prices job does the full run; the checker's Sunday audit re-checks it.
 
 ## Photos and grading

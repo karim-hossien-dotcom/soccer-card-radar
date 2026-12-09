@@ -70,3 +70,63 @@ test("max-bid inputs: comps only, no grade comp -> null (no band/multiple estima
   assert.deepEqual(maxBidInputs([c("raw", 50, "median", "cardladder_manual", "2026-10-20")]), { raw: 50, psa9: null, psa10: null });
   assert.deepEqual(maxBidInputs([]), { raw: null, psa9: null, psa10: null });
 });
+
+test("PC4: on a same-date tie a sale comp beats an estimate, and index_adjusted beats grade_multiplier, in any row order", () => {
+  const sold = c("PSA 10", 110, "median", "ebay", "2026-12-09");
+  const indexed = c("PSA 10", 120, "index_adjusted", "estimate", "2026-12-09");
+  const multiplied = c("PSA 10", 100, "grade_multiplier", "estimate", "2026-12-09");
+  const workbook = c("PSA 10", 90, "median", "workbook_import", "2026-12-09");
+  const rows = [workbook, multiplied, indexed, sold];
+  for (const order of [rows, [...rows].reverse(), [indexed, sold, workbook, multiplied]]) {
+    assert.equal(vaultComp(order, "PSA 10"), sold);
+  }
+  for (const order of [[multiplied, indexed, workbook], [workbook, indexed, multiplied]]) {
+    assert.equal(vaultComp(order, "PSA 10"), indexed);
+  }
+  assert.equal(vaultComp([workbook, multiplied], "PSA 10"), multiplied);
+  // recency still comes first: a newer estimate replaces an older sale comp of the grade
+  const newer = c("PSA 10", 120, "index_adjusted", "estimate", "2026-12-10");
+  assert.equal(vaultComp([sold, newer], "PSA 10"), newer);
+});
+
+test("PC4 I5: a grade_multiplier comp is ignored once any graded grade has a real-sale comp on or after it", () => {
+  const raw = c("raw", 20, "median", "ebay", "2026-12-01");
+  const mult10 = c("PSA 10", 100, "grade_multiplier", "estimate", "2026-12-01");
+  const mult9 = c("PSA 9", 40, "grade_multiplier", "estimate", "2026-12-01");
+  // no graded sale yet: the multiplier stands
+  assert.equal(vaultComp([raw, mult10, mult9], "PSA 10"), mult10);
+  assert.deepEqual(maxBidInputs([raw, mult10, mult9]), { raw: 20, psa9: 40, psa10: 100 });
+  // a later BGS 9.5 sale median (another grader and grade) removes both multiplier values: no value until rule 1/2
+  for (const sold of [c("BGS 9.5", 90, "median", "ebay", "2026-12-08"), c("PSA 9", 45, "single", "cardladder", "2026-12-01"),
+    c("SGC 10", 80, "index_adjusted", "estimate", "2026-12-05")]) {
+    const comps = [raw, mult10, mult9, sold];
+    assert.equal(vaultComp(comps, "PSA 10"), undefined, JSON.stringify(sold));
+    assert.equal(vaultComp(comps, "PSA 9"), sold.grade === "PSA 9" ? sold : undefined);
+    assert.equal(vaultComp(comps, "raw"), raw);
+  }
+  // not a real sale: raw comps, older graded comps, owner values, workbook imports, CL values, other multipliers
+  for (const other of [c("raw", 25, "median", "ebay", "2026-12-08"), c("BGS 9.5", 90, "median", "ebay", "2026-11-30"),
+    c("PSA 8", 30, "median", "cardladder_manual", "2026-12-08"),
+    c("PSA 8", 30, "owner", "owner_set", "2026-12-08"), c("PSA 8", 30, "median", "workbook_import", "2026-12-08"),
+    c("PSA 8", 30, "median", "cardladder_value", "2026-12-08"), c("PSA 8", 30, "grade_multiplier", "estimate", "2026-12-08")]) {
+    assert.equal(vaultComp([raw, mult10, other], "PSA 10"), mult10, JSON.stringify(other));
+  }
+  // the newer real comp of the grade itself wins as before
+  const sold10 = c("PSA 10", 120, "median", "ebay", "2026-12-09");
+  assert.equal(vaultComp([raw, mult10, sold10], "PSA 10"), sold10);
+});
+
+test("PC4 re-check 1: a superseded multiplier leaves the grade with no value; only an owner value stands", () => {
+  const mult10 = c("PSA 10", 100, "grade_multiplier", "estimate", "2026-12-01");
+  const bgs = c("BGS 9.5", 90, "median", "ebay", "2026-12-08");
+  for (const older of [c("PSA 10", 70, "median", "workbook_import", "2026-10-16"), c("PSA 10", 75, "median", "cardladder_value", "2026-11-01"),
+    c("PSA 10", 80, "index_adjusted", "estimate", "2026-11-20"), c("PSA 10", 85, "median", "ebay", "2026-06-01"),
+    c("PSA 10", 85, "median", "cardladder_manual", "2026-06-01")]) {
+    assert.equal(vaultComp([older, mult10, bgs], "PSA 10"), undefined, JSON.stringify(older));
+    assert.equal(maxBidInputs([older, mult10, bgs]).psa10, null);
+  }
+  for (const owner of [c("PSA 10", 95, "owner", "owner_set", "2026-11-01"), c("PSA 10", 96, "ratio", "ratio_to_base", "2026-10-01")]) {
+    assert.equal(vaultComp([owner, mult10, bgs], "PSA 10"), owner, JSON.stringify(owner));
+    assert.equal(vaultComp([mult10, bgs, owner], "PSA 10"), owner);
+  }
+});
