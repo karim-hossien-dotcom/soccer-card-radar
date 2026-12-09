@@ -1,19 +1,31 @@
 ---
 name: card-comps
-description: Karim's rules for pricing a card - 90-day comps of the exact card, naming, Card Ladder search and value rules (90-day median, else the Card Ladder value). Use whenever finding, checking or proposing a card's value or a comp.
+description: Karim's rules for pricing a card - 90-day comps of the exact card, naming, Card Ladder search and value rules (90-day median, else the newest older sale index-adjusted, else raw x grade multiplier for never-graded cards). Use whenever finding, checking or proposing a card's value or a comp.
 ---
 # Card comps (single source of truth; the coordinator, every agent and every scheduled task follow this)
 
-## Value rules (Karim, Nov 19 2026; replaces the Oct 29 - Nov 12 rules)
-Only two ways to value a card:
+## Value rules (Karim, Dec 9 2026, PC4; replaces the Nov 19 rules)
+Three ways to value a card at a grade, in this order:
 1. Median of sales of the EXACT card (year, set, insert, number, parallel, print run, auto or not, solo or dual, grader
-   and grade) in the last 90 days, after the sale check. Older sales are never used.
-2. No exact 90-day sale: the Card Ladder value for that exact card and grade (its own cert or ladder profile). Card
-   Ladder index-adjusts it even when the last sale is old; use their number and do no index math of our own. Source
-   `cardladder_value`, with the CL page and date as evidence.
-Neither: no value. Write no CardComp; open item "no market: no 90-day sale and no CL value".
-- No estimates of any kind: thin_blend, base-move, parallel or grade ratios and proxies are withdrawn (Nov 19 2026).
-- Grades never derive from each other: no multiples or bands, no PSA 9 / 2 or PSA 10 / 4, no raw from graded or the reverse.
+   and grade) in the last 90 days, after the sale check.
+2. No exact 90-day sale in this grade, but an older one (at most 24 months): the newest kept sale of the exact card in
+   this grade x (player's Card Ladder index now / index at its last point on or before the sale date). Source
+   `estimate`, method `index_adjusted`, sampleSize 1, confidence 1, `proposed.indexFactor` = now / then, and the
+   comp-guard input `index` = { now, nowDate, then, thenDate }; the guard recomputes the factor. The sale is stored as
+   a CompSale. This replaces the Nov 19 "Card Ladder value" step: do not use the CL value as a number.
+3. Graded value only (PSA 10, PSA 9), and only while the exact card has NO graded sale (PSA, BGS, SGC or CGC, any grade)
+   in the last 24 months, on any source: the card's current raw comp x the grade multiplier. Source `estimate`, method
+   `grade_multiplier`, one signal { kind "grade_multiplier", grade "raw", rawPrice, rawMethod, rawCompId, multiplier, sales: [] }
+   and input `anyGradedSale: false`. Multipliers are flat and approved by Karim: PSA 10 = raw x 5, PSA 9 = raw x 2
+   (`GRADE_MULTIPLIERS` in packages/shared/src/comp-guard.ts; other grades have none and are refused). The raw input is
+   the card's current raw comp, used as is with no index math; comp-guard refuses a raw comp that is itself an
+   index_adjusted or grade_multiplier estimate. As soon as any graded sale exists the multiplier is no longer allowed: value that grade by rule 1 or 2,
+   and a new rule 1/2 comp for the grade replaces the multiplier comp.
+None of these: no value. Write no CardComp; open item "no market: no sale in 24 months".
+- No other estimates: thin_blend, base-move, parallel or grade ratios and proxies stay withdrawn (Nov 19 2026);
+  comp-guard refuses any `estimate` method other than index_adjusted and grade_multiplier.
+- Grades never derive from each other except rule 3 (raw -> PSA 10 / PSA 9). Never a raw value from a graded one, never
+  one graded grade from another (no PSA 9 from PSA 10), no bands.
 - Wherever a card's value is used (Vault, Snipe, eBay drafts, Veriswap bundles and offers), use the comp for the card's
   OWN grade; another grade's comp is never a substitute.
 - Sources for sales, in order: eBay sold -> Card Ladder sales history -> PSA Auction Prices. Check every source before
@@ -23,7 +35,8 @@ Neither: no value. Write no CardComp; open item "no market: no 90-day sale and n
 - Approved owner values are ONLY CardComp rows with source owner_set or ratio_to_base: they stand. workbook_import rows
   are ordinary old prices: newer comps replace them.
 - Vault value of a card = newest CardComp for its current grade ("raw" when raw or at PSA); same-date ties: owner_set /
-  ratio_to_base win, workbook_import loses (apps/dashboard/src/lib/vault-comp.ts).
+  ratio_to_base win, then sale comps, then index_adjusted, then grade_multiplier; workbook_import loses
+  (apps/dashboard/src/lib/vault-comp.ts).
 - Snipe max bid (a bidding rule, not a valuation): C5 in packages/shared/src/snipe-score.ts, EV after 13% eBay fee and
   grading fee / 2, capped at 80% of raw; no EV = 80% of raw. A stored SnipeTarget.maxBid overrides it; only Karim sets one.
 - Protected cards (Card.protected = true): never in a trade, bundle, offer or listing unless Karim approves that deal for
@@ -41,7 +54,8 @@ are built on that mix. Never take their number. Take their sale LIST and keep a 
 4. Same grader and grade (raw = ungraded; "CGC Authentic"/"AUTH"/"Altered" is never a grade). No lots.
 5. Not Karim's own sale or buy: seller or buyer = his eBay account, or same date+price as his ledger.
 6. Ambiguous title: check the photo; still unclear -> reject.
-7. Age: only sales in the last 90 days make a value. None: the exact card's CL value. Neither: "no market".
+7. Age: only sales in the last 90 days make a median. None: the newest older sale (24 months max), index-adjusted
+   (value rule 2). None in 24 months: raw x multiplier if the card has no graded sale (rule 3), else "no market".
 Write every kept and rejected sale (date, price, title, source, reason) into the job report. A value without its list
 of kept sales is not written.
 
@@ -55,7 +69,8 @@ for redo, then stay "open" in the report (first line Incomplete: N open). Only v
 ## Writing a value (shipped Nov 12 2026: comp-guard, CompSale, OpenItem). Every job, every value, in this order
 1. Build the comp-guard input: `card` (from the Card row: item, year, setName, cardNumber, parallel, printRun, isAuto,
    grader, grade, status), `proposed` (grade, price, low, high, sampleSize, source, method, confidence), `sales` (exact-card
-   sales only, each with kept true/false and rejectReason when false), `signals` (estimates only: ratio/proxy inputs),
+   sales only, each with kept true/false and rejectReason when false), `signals` (grade_multiplier only: the raw comp and multiplier), `index` (index_adjusted only), `anyGradedSale`
+   (grade_multiplier only),
    `ledger` (the card's LedgerEntry rows), `ownSellerIds` (Karim's eBay account), `previous` (newest comp for the same
    grade) and `reason` (required when the value moves more than 50%).
 2. Run `pnpm -s --filter @soccer-card-radar/shared comp-guard <input.json>` from a repo checkout. Exit 1 = not written:
@@ -69,7 +84,7 @@ for redo, then stay "open" in the report (first line Incomplete: N open). Only v
 
 ## Parallels
 - Withdrawn Nov 19 2026: the base-move rule and ratio pairing. A parallel is valued like any card: its own 90-day
-  median, else its own Card Ladder value, else "no market". A numbered parallel below its base is reported, not re-priced.
+  median, else its own older sale index-adjusted, else (graded, never-graded card) raw x multiplier, else "no market". A numbered parallel below its base is reported, not re-priced.
 
 ## Naming (cards were mis-identified before)
 - Search as Year + Set + Player + Parallel, set as one simple word: "2026 Prizm Haaland White",
@@ -82,7 +97,7 @@ for redo, then stay "open" in the report (first line Incomplete: N open). Only v
 - An "Auto Patch" / patch auto is a different card from an on-card "Autograph" of the same set (Dynasty DAV-KM1 is
   on-card; Sep 27 2026 $1,184 "Auto Patch Black 4/5" is not a comp for it). A Card Ladder value with no exact sale
   behind it for that exact card and grade is not a comp either.
-- (Withdrawn Nov 19 2026: proxy signals. No 90-day sale and no CL value = "no market", never its purchase price.) Old note: proxy = the same player's
+- (Withdrawn Nov 19 2026: proxy signals. No value by the three value rules = "no market", never its purchase price.) Old note: proxy = the same player's
   same tier in the same grade (e.g. other 2024-26 Topps Gold /50 autos PSA 10 of that player), last 90 days; never
   other players unless the same player has none (Karim, Nov 10 2026: Bellingham gold auto PSA 10s).
 - Confirm insert and parallel names on the official checklist. PSA's cert label is the authority for a graded card's name.

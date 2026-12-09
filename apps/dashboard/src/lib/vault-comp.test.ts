@@ -70,3 +70,21 @@ test("max-bid inputs: comps only, no grade comp -> null (no band/multiple estima
   assert.deepEqual(maxBidInputs([c("raw", 50, "median", "cardladder_manual", "2026-10-20")]), { raw: 50, psa9: null, psa10: null });
   assert.deepEqual(maxBidInputs([]), { raw: null, psa9: null, psa10: null });
 });
+
+test("PC4: on a same-date tie a sale comp beats an estimate, and index_adjusted beats grade_multiplier, in any row order", () => {
+  const sold = c("PSA 10", 110, "median", "ebay", "2026-12-09");
+  const indexed = c("PSA 10", 120, "index_adjusted", "estimate", "2026-12-09");
+  const multiplied = c("PSA 10", 100, "grade_multiplier", "estimate", "2026-12-09");
+  const workbook = c("PSA 10", 90, "median", "workbook_import", "2026-12-09");
+  const rows = [workbook, multiplied, indexed, sold];
+  for (const order of [rows, [...rows].reverse(), [indexed, sold, workbook, multiplied]]) {
+    assert.equal(vaultComp(order, "PSA 10"), sold);
+  }
+  for (const order of [[multiplied, indexed, workbook], [workbook, indexed, multiplied]]) {
+    assert.equal(vaultComp(order, "PSA 10"), indexed);
+  }
+  assert.equal(vaultComp([workbook, multiplied], "PSA 10"), multiplied);
+  // recency still comes first: a newer estimate replaces an older sale comp of the grade
+  const newer = c("PSA 10", 120, "index_adjusted", "estimate", "2026-12-10");
+  assert.equal(vaultComp([sold, newer], "PSA 10"), newer);
+});

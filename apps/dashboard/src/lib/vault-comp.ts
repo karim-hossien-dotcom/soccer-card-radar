@@ -9,12 +9,20 @@ export type VaultComp = {
 const OWNER_SOURCES = new Set(["owner_set", "ratio_to_base"]);
 export const isOwnerValue = (c: Pick<VaultComp, "source">) => OWNER_SOURCES.has(c.source);
 
-/** Same-date rank: owner values first, workbook imports last, every other source in between. */
-const tieRank = (c: VaultComp) => (isOwnerValue(c) ? 0 : c.source === "workbook_import" ? 2 : 1);
+/**
+ * Same-date rank: owner values first; then sale comps and other sources; then estimates (PC4, Dec 9 2026: a real sale
+ * beats an estimate, and index_adjusted beats grade_multiplier); workbook imports last.
+ */
+const tieRank = (c: VaultComp) => {
+  if (isOwnerValue(c)) return 0;
+  if (c.source === "workbook_import") return 4;
+  if (c.source !== "estimate") return 1;
+  return c.method === "index_adjusted" ? 2 : 3;
+};
 
 /**
- * Newest comp wins; same date: owner values win, workbook imports lose to any other source. Within one rank the
- * earlier rule stays (value_used before sale comps, then input order).
+ * Newest comp wins; same date: tieRank (owner values, sale comps, index_adjusted, other estimates, workbook imports).
+ * Within one rank the earlier rule stays (value_used before sale comps, then input order).
  */
 export const byRecency = (a: VaultComp, b: VaultComp) =>
   b.asOf.localeCompare(a.asOf) || tieRank(a) - tieRank(b) || Number(b.method === "value_used") - Number(a.method === "value_used");

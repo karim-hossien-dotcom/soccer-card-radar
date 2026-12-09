@@ -1,0 +1,58 @@
+# PC4: index-adjusted old sale and grade multiplier
+
+Id: PC4 (PC3 is the Nov 12 open-items ticket). Status: approved (Karim, Dec 9 2026 ~18:00 ET, relayed by the
+coordinator) -> built, awaiting checker. Branch: feat/PC4-index-and-multiplier (from main 6e2a9a3).
+Source: Karim, chat Dec 9 2026 17:40 ET: "For stuff that is older apply that price and see the player index from the
+same date align that movement of index to today. For stuff that no psa grade anywhere and only then use the
+multiplication rule but as soon as there is then we remove that equation."
+
+Why: under the Nov 19 rule a card with no 90-day sale in its grade gets the Card Ladder value or no value; 28 of 34 cards
+at PSA have no PSA 10 comp (V4). The Dec 9 rule fills them from the card's own older sale moved by the player index, and
+for never-graded cards from raw x a grade multiplier.
+
+## Rule (precedence)
+1. Median of the exact card's sales in this grade, last 90 days (unchanged).
+2. No 90-day sale in this grade, older one (at most 730 days): newest kept sale x (player CL index now / last index
+   point on or before the sale date). source `estimate`, method `index_adjusted`, sampleSize 1, confidence 1, the sale
+   stored as a CompSale. Replaces the Nov 19 Card Ladder value step.
+3. No graded sale of the exact card (PSA/BGS/SGC/CGC, any grade) in 24 months: current raw comp x multiplier (method
+   `grade_multiplier`). Flat multipliers PSA 10 = 5, PSA 9 = 2 (`GRADE_MULTIPLIERS`); other grades unset and refused.
+
+## Karim's answers (Dec 9 ~18:00 ET)
+Id PC4; multipliers PSA 10 x5, PSA 9 x2; index_adjusted replaces the CL value step; the multiplier is blocked by any
+graded sale (any grader, any grade, 24 months), flag `anyGradedSale`; raw input = current raw comp, not index-adjusted;
+keep criteria 5-7; index evidence in the input and recomputed by the guard; CardComp basis column = follow-up ticket
+only (docs/backlog/PC5-comp-basis.md).
+
+## Scope (no database, no UI)
+- packages/shared/src/comp-guard.ts (+ comp-guard.test.ts)
+- apps/dashboard/src/lib/vault-comp.ts (+ vault-comp.test.ts)
+- .claude/skills/card-comps/SKILL.md, docs/decisions.md
+
+## Acceptance criteria (tests)
+1. Policy: `estimate` with method `index_adjusted` or `grade_multiplier` passes the withdrawn gate; any other estimate
+   method still fails `estimate_withdrawn` (also via the CLI: exit 0 / 1).
+2. index_adjusted: exactly one kept sale, age > 90 and <= 730 days (`sale_age`), sampleSize 1, confidence 1, no signals.
+3. index_adjusted: `proposed.indexFactor` positive number; input `index` {now, nowDate, then, thenDate} required;
+   thenDate on or before the sale date, nowDate on or after it and not in the future; indexFactor = now / then within
+   0.0001; price = sale x indexFactor within $0.01.
+4. grade_multiplier: exactly one signal {kind "grade_multiplier", rawPrice > 0, rawMethod, multiplier > 0}, signal
+   grade raw if given; price = rawPrice x multiplier within $0.01; proposed grade must be graded (never raw from graded);
+   rawMethod index_adjusted / grade_multiplier refused; rawCompId optional (warning when missing).
+5. grade_multiplier: `anyGradedSale` must be a boolean (missing = refused); true -> `graded_sale_exists`; no kept
+   exact-card sales of the grade.
+6. grade_multiplier: multiplier must equal `GRADE_MULTIPLIERS[grade]` (PSA 10 = 5, PSA 9 = 2); other grades refused.
+7. Vault, same-date tie for one grade: sale comp > index_adjusted > grade_multiplier > workbook_import, any row order.
+   Recency still comes first.
+8. Existing tests stay green.
+
+Risk: medium. It re-opens estimates after the Nov 19 withdrawal; a wrong index or multiplier moves values directly.
+Mitigations: fail-closed checks, confidence 1, checker re-verifies every comp. Size: S-M.
+
+**Change note (builder, 2026-12-09):**
+- comp-guard: `ALLOWED_ESTIMATE_METHODS`, `GRADE_MULTIPLIERS` (frozen), `PRICE_TOL`, `INDEX_FACTOR_TOL`; inputs
+  `proposed.indexFactor`, `index`, `anyGradedSale`, signal fields `rawPrice`/`rawMethod`/`rawCompId`/`multiplier`;
+  codes `index_adjusted`, `grade_multiplier`, `graded_sale_exists`. `compGuardPolicy` lets the two methods through.
+- vault-comp: `tieRank` 0 owner, 1 sale/other, 2 index_adjusted, 3 other estimates, 4 workbook_import.
+- Tests: shared 124/124 (7 new), dashboard 121/121 (1 new). No UI change, so no UAT screenshots.
+- Not built: storing indexFactor / index / multiplier / raw comp on the CardComp row (PC5).
