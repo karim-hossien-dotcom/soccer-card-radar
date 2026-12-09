@@ -59,8 +59,11 @@ are built on that mix. Never take their number. Take their sale LIST and keep a 
 1. Same card: year, set, insert, card number (Select #4 Terrace is not #103 Mezzanine). Identity = PSA cert label.
    No number in the title (Karim, Dec 9 2026, PC6): counts only when the set checklist shows the player has exactly one
    card in that insert/set (job sets `card.numberImplied: true`; the checker re-checks it against the checklist) AND the
-   title shows every set word and the player's surname. A different number is still refused ("#7" on FF-7 is the same
-   number without its prefix; "#8", "#FF-8", "#BG7" are not); another season or year is still refused.
+   title shows every set word (UCC/UCL/EPL/PL and auto/signature count; panini, topps, to, the ignored), the player's
+   full name (Jr/Junior ignored), the card's year (season: the pair or its second year, never the first year alone; one
+   year: that year, no pair) and no other insert/edition word (built-in list plus `card.otherSetWords` from the
+   checklist). A different number is still refused ("#7" on FF-7 is the same number without its prefix; "#8", "#FF-8",
+   "#BG7" are not).
 2. Same parallel. Base card: reject any colour/parallel word (Silver, Prizm, Mojo, Purple, Tie-Dye, Zebra, Gold, Rose
    Gold, Shimmer, White, Red Wave, Multi-Color, Refractor colour, Lava, Wave...) and any serial (/xx, xx/xx). Parallel card:
    keep only that exact parallel and print run (Rose Gold /299 is not Gold /50). Names come from the set checklist.
@@ -85,7 +88,7 @@ for redo, then stay "open" in the report (first line Incomplete: N open). Only v
 
 ## Writing a value (shipped Nov 12 2026: comp-guard, CompSale, OpenItem). Every job, every value, in this order
 1. Build the comp-guard input: `card` (from the Card row: item, year, setName, cardNumber, parallel, printRun, isAuto,
-   grader, grade, status; plus `player` and `numberImplied: true` only when sale check 1's checklist rule applies), `proposed` (grade, price, low, high, sampleSize, source, method, confidence), `sales` (exact-card
+   grader, grade, status; plus `player`, `numberImplied: true` and `otherSetWords` (the set's other inserts) only when sale check 1's checklist rule applies), `proposed` (grade, price, low, high, sampleSize, source, method, confidence), `sales` (exact-card
    sales only, each with kept true/false and rejectReason when false), `signals` (grade_multiplier only: the raw comp and multiplier), `index` (index_adjusted only), `anyGradedSale`
    (grade_multiplier only),
    `ledger` (the card's LedgerEntry rows), `ownSellerIds` (Karim's eBay account), `previous` (newest comp for the same

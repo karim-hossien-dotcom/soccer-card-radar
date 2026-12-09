@@ -1,7 +1,7 @@
 # PC6: a sale with no card number counts when the number is implied (and "Prizm" inside an Optic/Prizm parallel)
 
 Id: PC6. Status: in progress (Karim "Approved", 18:45 ET Dec 9 2026, relayed by the coordinator, with the surname addition). Size: S. Risk: medium (loosens the identity check that keeps other cards out of values).
-Branch: feat/PC6-number-implied (from main 32475d5).
+Branch: feat/PC6-number-implied (rebased on main 85c94aa; first cut from 32475d5).
 
 Why: Karim, Dec 9 2026 18:39 ET (AskUserQuestion, relayed by the coordinator). Question: "A sale title has no card
 number but names the same set, insert, player, parallel and print run as your card. Should that sale count?" Answer:
@@ -53,6 +53,19 @@ C. Added on approval: with `numberImplied` and no number in the title, `card.pla
    Optic card with "Prizm" -> `parallel_word`; non-Optic/Prizm card (Topps Chrome) parallel "Argyle" + "Prizm" in title
    -> `parallel_word`; base card with "Argyle" -> `parallel_word`.
 8. All existing shared and dashboard tests pass; `pnpm build --force` green.
+
+D. Checker fixes (checker Fail: 8, Dec 9 2026; coordinator's fix list). With the number implied (not shown) a title must:
+   - show every set word, after synonyms (UCC = UEFA Club Competitions, UCL = UEFA Champions League, EPL / PL = Premier
+     League; set word autograph(s) = auto / autograph(s) / signature(s)) and without fillers (panini, topps, to, the,
+     two-digit season numbers);
+   - show the player's full name (every folded token except Jr / Sr / II-IV / Junior; a one-name player has one token);
+   - name no insert / edition word (built-in INSERT_WORDS plus `card.otherSetWords` from the checklist) that is not in
+     the card's own set, item or parallel ("prizm" exempt when the Optic/Prizm parallel alias applies);
+   - show the year: a season card the season pair (2025-26, 2025/26, 2025/2026, 25-26, 25/26) or its second year alone,
+     never the first year alone, never no year; a one-year card that year only, no season pair.
+   `number_implied` is warned only on a sale with no other error.
+   Ten-card probe (scratchpad/probe-pc6/ten.mjs, 13 kept titles): 7 pass, 6 refused for a missing set word (UEFA Club
+   Competitions / Champions League not fully named).
 
 ## Not in scope (flagged)
 - comp-guard still does not check the player name when the number is shown (unchanged).

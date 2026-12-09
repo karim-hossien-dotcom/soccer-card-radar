@@ -1066,8 +1066,8 @@ test("PC6 2: numberImplied, set words and surname shown, no number -> kept with 
   // Case and accents of the surname do not matter; word order does not either.
   assert.deepEqual(codes(implied("Sam DÉLAVERT Flash Fever 2019 Fictional Chrome")), []);
   assert.deepEqual(codes(implied(FF, { player: "Sam Delavert Jr." })), []);
-  assert.deepEqual(codes(implied(`${FF.replace("Delavert", "Ødegård")}`, { player: "Kai Ødegård" })), []);
-  assert.deepEqual(codes(implied(`${FF.replace("Delavert", "Odegard")}`, { player: "Kai Ødegård" })), []);
+  assert.deepEqual(codes(implied(`${FF.replace("Sam Delavert", "Kai Ødegård")}`, { player: "Kai Ødegård" })), []);
+  assert.deepEqual(codes(implied(`${FF.replace("Sam Delavert", "Kai Odegard")}`, { player: "Kai Ødegård" })), []);
 });
 
 test("PC6 3: numberImplied still needs every set word and the player's surname", () => {
@@ -1146,10 +1146,84 @@ test("PC6 7: 'Prizm' is part of an Optic / Prizm-family parallel named in the ti
   onlyCode(titled(`${T} Argyle`), "parallel_word", 0);
 });
 
-test("PC6 surnameOf", async () => {
-  const { surnameOf } = await import("./comp-guard.ts");
-  assert.equal(surnameOf("Sam Délavert"), "delavert");
-  assert.equal(surnameOf("Sam Delavert Jr."), "delavert");
-  assert.equal(surnameOf("Ann Lee-Stone"), "stone");
-  assert.equal(surnameOf(null), "");
+test("PC6 nameTokens", async () => {
+  const { nameTokens } = await import("./comp-guard.ts");
+  assert.deepEqual(nameTokens("Sam Délavert"), ["sam", "delavert"]);
+  assert.deepEqual(nameTokens("Sam Delavert Jr."), ["sam", "delavert"]);
+  assert.deepEqual(nameTokens("Vin Fictivo Junior"), ["vin", "fictivo"]);
+  assert.deepEqual(nameTokens("Ann Lee-Stone"), ["ann", "lee", "stone"]);
+  assert.deepEqual(nameTokens("Pedrito"), ["pedrito"]);
+  assert.deepEqual(nameTokens(null), []);
+});
+
+// PC6 checker fixes (Dec 9 2026). Made-up cards; the shapes follow the checker's real-card probes.
+const S25 = { year: "2025-26", set: "Fictional Finest Premier League", number: "18", item: "2025-26 Fictional Finest Sam Délavert #18" };
+
+test("PC6 fix 1: with the number implied, another insert or edition word refuses the title", () => {
+  const ok = "2025-26 Fictional Finest Premier League Sam Delavert";
+  assert.deepEqual(codes(implied(ok, S25)), []);
+  for (const w of ["Swerve", "Japan Edition", "Future Stars", "Rookie Design Variation", "Variation", "8-Bit", "Chrome", "World Cup"]) {
+    onlyCode(implied(`${ok} ${w}`, S25), "card", 0);
+  }
+  // A word of the card's own set / item / parallel is not another insert.
+  const swerve = { ...S25, set: "Fictional Finest Premier League Swerve", number: "SV-28" };
+  assert.deepEqual(codes(implied(`${ok} Swerve`, swerve)), []);
+  // The checklist's own insert names (card.otherSetWords).
+  onlyCode(implied(`${ok} Night Shift`, { ...S25, otherSetWords: ["Night Shift"] }), "card", 0);
+  assert.deepEqual(codes(implied(`${ok} Night Shift`, { ...S25, set: "Fictional Finest Premier League Night Shift", otherSetWords: ["Night Shift"] })), []);
+  onlyCode(implied(ok, { ...S25, otherSetWords: "Night Shift" as unknown as string[] }), "input");
+  // Without the flag the insert list is not applied (the number decides, as before).
+  assert.deepEqual(codes(implied(`${ok} Swerve #18`, { ...S25, numberImplied: false })), []);
+  // Optic Argyle: "Prizm" is part of the parallel, not another edition.
+  const optic = { year: "2019", item: "2019 Fictional Optic Sam Délavert #7", set: "Fictional Optic", number: "7", parallel: "Optic Argyle" };
+  assert.deepEqual(codes(implied("2019 Fictional Optic Sam Delavert Argyle Prizm", optic)), []);
+  assert.deepEqual(codes(implied("2019 Fictional Optic Sam Delavert Prizm", { ...optic, parallel: null })).sort(), ["card", "parallel_word"]);
+});
+
+test("PC6 fix 2: the full player name is required; a one-name player needs one token", () => {
+  const t = "2025-26 Fictional Finest Premier League";
+  assert.deepEqual(codes(implied(`${t} Theo Fernandel`, { ...S25, player: "Theo Fernandel" })), []);
+  onlyCode(implied(`${t} Lucas Fernandel`, { ...S25, player: "Theo Fernandel" }), "card", 0);
+  onlyCode(implied(`${t} Fernandel`, { ...S25, player: "Theo Fernandel" }), "card", 0);
+  assert.deepEqual(codes(implied(`${t} Pedrito`, { ...S25, player: "Pedrito" })), []);
+  assert.deepEqual(codes(implied(`${t} Vin Fictivo Jr`, { ...S25, player: "Vin Fictivo Junior" })), []);
+});
+
+test("PC6 fix 3: with the number implied the title must show the card's year or season", () => {
+  const t = "Fictional Finest Premier League Sam Delavert";
+  for (const y of ["2025-26", "2025/26", "2025/2026", "2025-2026", "25-26", "25/26", "2026"]) assert.deepEqual(codes(implied(`${y} ${t}`, S25)), [], y);
+  for (const y of ["2025", ""]) onlyCode(implied(`${y} ${t}`.trim(), S25), "card", 0);
+  assert.deepEqual(codes(implied(`${t} 2025-26`, { ...S25, year: "2025-2026" })), []);
+  onlyCode(implied(`2025 ${t}`, { ...S25, year: "2025-2026" }), "card", 0);
+  const one = { ...S25, year: "2020" };
+  assert.deepEqual(codes(implied(`2020 ${t}`, one)), []);
+  for (const y of ["2020-21", "2019-20", "2021", ""]) onlyCode(implied(`${y} ${t}`.trim(), one), "card", 0);
+  // Without the flag the year rules are unchanged.
+  assert.deepEqual(codes(implied(`2020-21 ${t} #18`, { ...one, numberImplied: false })), []);
+});
+
+test("PC6 fix 4: set-word synonyms and fillers", () => {
+  const ucc = { ...S25, set: "Topps Fictional UEFA Club Competitions Legends Autographs", isAuto: true };
+  assert.deepEqual(codes(implied("2025-26 Fictional UCC Legends Auto Sam Delavert", ucc)), []);
+  assert.deepEqual(codes(implied("2025-26 Fictional UEFA Club Competitions Legends Signature Sam Delavert", ucc)), []);
+  onlyCode(implied("2025-26 Fictional UEFA Legends Auto Sam Delavert", ucc), "card", 0);
+  const ucl = { ...S25, set: "Fictional Finest UEFA Champions League" };
+  assert.deepEqual(codes(implied("2025-26 Fictional Finest UCL Sam Delavert", ucl)), []);
+  onlyCode(implied("2025-26 Fictional Finest Champions League Sam Delavert", ucl), "card", 0);
+  for (const pl of ["EPL", "PL"]) assert.deepEqual(codes(implied(`2025-26 Fictional Finest ${pl} Sam Delavert`, S25)), [], pl);
+  const filler = { ...S25, set: "Panini The Fictional Road to Glory 26" };
+  assert.deepEqual(codes(implied("2025-26 Fictional Road Glory Sam Delavert", filler)), []);
+});
+
+test("PC6 fix 5: number_implied only on a sale that passes every check", () => {
+  const ok = "2025-26 Fictional Finest Premier League Sam Delavert";
+  assert.ok(warns(implied(ok, S25)).includes("number_implied"));
+  for (const extra of ["Gold", "Auto", "PSA 9", "Lot"]) {
+    const r = compGuard(implied(`${ok} ${extra}`, S25));
+    assert.equal(r.ok, false, extra);
+    assert.ok(!r.warnings.some((w) => w.code === "number_implied"), extra);
+  }
+  const old = implied(ok, S25);
+  old.sales = [sale(20, 100, ok)];
+  assert.ok(!warns(old).includes("number_implied"));
 });
