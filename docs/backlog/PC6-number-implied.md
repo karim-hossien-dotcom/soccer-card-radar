@@ -1,0 +1,58 @@
+# PC6: a sale with no card number counts when the number is implied (and "Prizm" inside an Optic/Prizm parallel)
+
+Id: PC6. Status: proposed. Size: S. Risk: medium (loosens the identity check that keeps other cards out of values).
+Branch: feat/PC6-number-implied (from main 32475d5).
+
+Why: Karim, Dec 9 2026 18:39 ET (AskUserQuestion, relayed by the coordinator). Question: "A sale title has no card
+number but names the same set, insert, player, parallel and print run as your card. Should that sale count?" Answer:
+"Yes, if same card and set". Before that: "it should not if it's a different card or set". Today comp-guard refuses every
+title without the card number (`card`), so cards whose sellers never write the number (one-per-player inserts) have no
+90-day median. Second fix: a Donruss Optic "Argyle" card's sales titled "Argyle Prizm" are refused as `parallel_word`
+because "prizm" is a parallel word.
+
+Scope (no new files besides this ticket and tests; no DB, no UI):
+- packages/shared/src/comp-guard.ts: `GuardCard.numberImplied?: boolean | null`; number check and parallel alias below.
+- packages/shared/src/comp-guard.test.ts: one test per criterion.
+- .claude/skills/card-comps/SKILL.md: sale check step 1, and "Writing a value" step 1 (`card.numberImplied`).
+- docs/decisions.md: Dec 9 row.
+
+## Design
+A. `numberImplied: true` (the job sets it only when the set checklist shows the player has exactly one card in that
+   insert/set; the checker re-checks it against the checklist). Only `=== true` turns it on.
+   - Title shows no card number: kept, warning `number_implied`, instead of error `card`, ONLY IF every word of
+     `card.set` (years excluded, same `setWords` as today) is in the title. Set words missing -> still `card`
+     ("same card and set").
+   - Title shows a DIFFERENT number -> still `card`. Decision on "#7" for card FF-7: with the flag, a "#nnn" in the
+     title that has NO letters and whose digits equal the card number's digits (leading zeros ignored: "#07" = 7) is the
+     same number written without its prefix -> accepted with `number_implied`. Any letters that differ ("#FF-8",
+     "#BG7", "#RC7") or other digits ("#8", "#17", "#70") -> `card`. A card number with no digits (TC-KM) accepts no
+     digits-only "#nnn". Without the flag, "#7" for FF-7 stays `card` (unchanged).
+   - Season/year: unchanged, and the one-year-card adjacent-year allowance still needs the number actually shown
+     (an implied number does not unlock "2018" for a 2019 card).
+   - Parallel, serial, auto/patch, grade, lot, own-sale, age: unchanged.
+B. Parallel alias (narrow). Applies only when the card is Optic/Prizm family (card parallel or set contains "optic" or
+   "prizm"). The parallel's own name = `card.parallel` minus the words optic / prizm / donruss / panini; if that name is
+   non-empty and appears as a phrase in the title, "prizm" in that title is not counted as a parallel word. Every other
+   colour word still counts ("Red Argyle Prizm" for Optic Argyle -> still `parallel_word` for red).
+
+## Acceptance criteria (each is a test)
+1. Flag absent, null or false: a title without the number -> `card` (unchanged); "#7" for FF-7 -> `card` (unchanged).
+2. Flag true, title has all set words, no number -> ok, one warning `number_implied` on that sale, no `card` error.
+3. Flag true, title missing a set word -> `card`.
+4. Flag true, FF-7: "#7" and "#07" -> ok + `number_implied`; "#FF-7" / "FF7" -> ok, no warning; "#8", "#17", "#FF-8",
+   "#BG7" -> `card`. Card TC-KM with "#7" -> `card`. Plain card #7 with "#8" -> `card`.
+5. Flag true, other season (2018-19 for a 2019-20 card; "2021" for a 2019 card; "2018" for a 2019 card with no number)
+   -> `card`.
+6. Flag true, no number: parallel word, serial, auto, patch, other grade, lot, own sale, sale_age each still refused.
+7. Optic Argyle card: "Argyle Prizm" title -> no `parallel_word`; "Red Argyle Prizm" -> `parallel_word` (red); base
+   Optic card with "Prizm" -> `parallel_word`; non-Optic/Prizm card (Topps Chrome) parallel "Argyle" + "Prizm" in title
+   -> `parallel_word`.
+8. All existing shared and dashboard tests pass; `pnpm build --force` green.
+
+## Not in scope (flagged)
+- comp-guard does not check the player name at all (today or after PC6); with the number gone the set words are the only
+  identity anchor besides the job and checker. Possible follow-up: require the player's surname in the title when
+  `numberImplied`.
+- "argyle" is not in PARALLEL_WORDS, so Argyle cards always get `parallel_unconfirmed` and an "Argyle" title on a base
+  Optic card is not refused. Adding it is a one-word follow-up.
+- No CompSale/DB change: `number_implied` is a warning, the sale is stored as kept as today.
