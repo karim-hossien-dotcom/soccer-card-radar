@@ -468,7 +468,10 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
     const pSource = String(prev.source ?? "").trim().toLowerCase();
     const pMethod = String(prev.method ?? "").trim().toLowerCase();
     const pTs = toTime(prev.newestSaleDate);
-    if (RAW_SALE_SOURCES.includes(pSource) && MARKET_METHODS.includes(pMethod) && Number.isFinite(pTs) && Number.isFinite(now) &&
+    if (RAW_SALE_SOURCES.includes(pSource) && MARKET_METHODS.includes(pMethod) && !Number.isFinite(pTs)) {
+      // Fail closed: without the date the 90-day check cannot run.
+      errors.push({ code: "input", message: `previous ${grade} comp is a sale ${pMethod}: previous.newestSaleDate is required (a date)` });
+    } else if (RAW_SALE_SOURCES.includes(pSource) && MARKET_METHODS.includes(pMethod) && Number.isFinite(now) &&
         Math.floor(now / DAY_MS) - Math.floor(pTs / DAY_MS) <= MARKET_DAYS) { // calendar days (newestSaleDate is date-only)
       errors.push({
         code: "previous_market",

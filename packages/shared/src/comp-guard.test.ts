@@ -977,12 +977,21 @@ test("PC4 re-check 3: an estimate is refused while the previous comp of the grad
     assert.ok(!codes(old).includes("previous_market"), make.name);
     for (const p of [
       { source: "owner_set", method: "owner" }, { source: "workbook_import", method: "median" }, { source: "estimate", method: "index_adjusted" },
-      { source: "ebay", method: "median", newestSaleDate: null },
     ]) {
       const inp = make();
       inp.previous = { grade: "PSA 10", price: 110, date: day(5), newestSaleDate: day(30), ...p };
       assert.ok(!codes(inp).includes("previous_market"), JSON.stringify(p));
     }
+    // a sale median/single previous without a usable newestSaleDate is refused (fail closed)
+    for (const d of [null, undefined, "not a date"]) {
+      const inp = make();
+      inp.previous = { grade: "PSA 10", price: 110, date: day(5), source: "ebay_sold", method: "Single", newestSaleDate: d as string };
+      const cs = codes(inp);
+      assert.ok(cs.includes("input") && !cs.includes("previous_market"), `${make.name} ${d}`);
+    }
+    const ownerNoDate = make();
+    ownerNoDate.previous = { grade: "PSA 10", price: 110, date: day(5), source: "owner_set", method: "owner" };
+    assert.ok(!codes(ownerNoDate).includes("input"));
     const otherGrade = make();
     otherGrade.previous = { grade: "PSA 9", price: 50, date: day(5), source: "ebay", method: "median", newestSaleDate: day(10) };
     assert.ok(!codes(otherGrade).includes("previous_market"));

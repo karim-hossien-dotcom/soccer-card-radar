@@ -82,3 +82,4 @@ Mitigations: fail-closed checks, confidence 1, checker re-verifies every comp. S
 5. The 1/3-3 factor range uses the relative 1e-4 tolerance.
 6. checker.md: the multiplier's raw input is a raw sale comp or an owner_set / ratio_to_base value.
 Rerun: shared 134/134, dashboard 123/123, `pnpm build --force` green.
+Follow-up (coordinator): a sale median/single `previous` without a valid newestSaleDate is refused (`input`) for both estimate methods.
