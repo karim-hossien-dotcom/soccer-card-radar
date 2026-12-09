@@ -982,12 +982,27 @@ test("PC4 re-check 3: an estimate is refused while the previous comp of the grad
       inp.previous = { grade: "PSA 10", price: 110, date: day(5), newestSaleDate: day(30), ...p };
       assert.ok(!codes(inp).includes("previous_market"), JSON.stringify(p));
     }
-    // a sale median/single previous without a usable newestSaleDate is refused (fail closed)
+    // re-check 4/2: no newestSaleDate -> the comp's own date bounds its sales
     for (const d of [null, undefined, "not a date"]) {
+      const recentComp = make();
+      recentComp.previous = { grade: "PSA 10", price: 110, date: day(5), source: "ebay_sold", method: "Single", newestSaleDate: d as string };
+      assert.deepEqual([...new Set(codes(recentComp))], ["previous_market"], `${make.name} ${d}`);
+      const oldComp = make();
+      oldComp.previous = { grade: "PSA 10", price: 110, date: day(120), source: "ebay_sold", method: "Single", newestSaleDate: d as string };
+      assert.deepEqual(codes(oldComp), [], `${make.name} ${d}`);
+      const noDates = make();
+      noDates.previous = { grade: "PSA 10", price: 110, date: null, source: "ebay_sold", method: "Single", newestSaleDate: d as string };
+      assert.deepEqual([...new Set(codes(noDates))], ["input"], `${make.name} ${d}`);
+    }
+    // newestSaleDate wins over the comp date when given
+    const bothDates = make();
+    bothDates.previous = { grade: "PSA 10", price: 110, date: day(5), source: "ebay", method: "median", newestSaleDate: day(100) };
+    assert.deepEqual(codes(bothDates), []);
+    // re-check 4/1: an estimate's previous needs source and method
+    for (const p of [{ source: undefined, method: "median" }, { source: "ebay", method: undefined }, { source: " ", method: "median" }, { source: null, method: null }]) {
       const inp = make();
-      inp.previous = { grade: "PSA 10", price: 110, date: day(5), source: "ebay_sold", method: "Single", newestSaleDate: d as string };
-      const cs = codes(inp);
-      assert.ok(cs.includes("input") && !cs.includes("previous_market"), `${make.name} ${d}`);
+      inp.previous = { grade: "PSA 10", price: 110, date: day(200), ...p } as CompGuardInput["previous"];
+      assert.deepEqual([...new Set(codes(inp))], ["input"], `${make.name} ${JSON.stringify(p)}`);
     }
     const ownerNoDate = make();
     ownerNoDate.previous = { grade: "PSA 10", price: 110, date: day(5), source: "owner_set", method: "owner" };

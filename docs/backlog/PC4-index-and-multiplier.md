@@ -83,3 +83,5 @@ Mitigations: fail-closed checks, confidence 1, checker re-verifies every comp. S
 6. checker.md: the multiplier's raw input is a raw sale comp or an owner_set / ratio_to_base value.
 Rerun: shared 134/134, dashboard 123/123, `pnpm build --force` green.
 Follow-up (coordinator): a sale median/single `previous` without a valid newestSaleDate is refused (`input`) for both estimate methods.
+Follow-up 2 (checker Minor x2): an estimate's `previous` needs source and method (`input`); a sale-comp `previous`
+without newestSaleDate falls back to its own date (asOf); refused only with neither date (`input`) or inside 90 days.

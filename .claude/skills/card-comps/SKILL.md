@@ -32,7 +32,7 @@ None of these: no value. Write no CardComp; open item "no market: no sale in 24 
   older comp; only an owner_set / ratio_to_base value stands).
 - index_adjusted: exact sales older than the kept one may be recorded as rejected `sale_age`; a newer one may not.
   Both estimates are refused while the previous comp of the grade is a sale median/single whose newest sale is inside
-  90 days (`previous` carries source, method and newestSaleDate).
+  90 days (`previous` must carry source and method, plus newestSaleDate; without it the comp's own date is used).
 - No other estimates: thin_blend, base-move, parallel or grade ratios and proxies stay withdrawn (Nov 19 2026);
   comp-guard refuses any `estimate` method other than index_adjusted and grade_multiplier.
 - Grades never derive from each other except rule 3 (raw -> PSA 10 / PSA 9). Never a raw value from a graded one, never

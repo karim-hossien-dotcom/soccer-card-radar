@@ -464,19 +464,25 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
   });
 
   // Re-check 3: an estimate is refused while the previous comp of the grade is a real-sale comp with a sale inside 90 days.
-  if (isEstimate && ALLOWED_ESTIMATE_METHODS.includes(method) && prev && typeof prev === "object" && prev.grade === grade) {
+  if (isEstimate && ALLOWED_ESTIMATE_METHODS.includes(method) && prev && typeof prev === "object") {
     const pSource = String(prev.source ?? "").trim().toLowerCase();
     const pMethod = String(prev.method ?? "").trim().toLowerCase();
-    const pTs = toTime(prev.newestSaleDate);
-    if (RAW_SALE_SOURCES.includes(pSource) && MARKET_METHODS.includes(pMethod) && !Number.isFinite(pTs)) {
-      // Fail closed: without the date the 90-day check cannot run.
-      errors.push({ code: "input", message: `previous ${grade} comp is a sale ${pMethod}: previous.newestSaleDate is required (a date)` });
-    } else if (RAW_SALE_SOURCES.includes(pSource) && MARKET_METHODS.includes(pMethod) && Number.isFinite(now) &&
-        Math.floor(now / DAY_MS) - Math.floor(pTs / DAY_MS) <= MARKET_DAYS) { // calendar days (newestSaleDate is date-only)
-      errors.push({
-        code: "previous_market",
-        message: `the previous ${grade} comp (${pSource} ${pMethod}) has a sale from ${prev.newestSaleDate}, inside ${MARKET_DAYS} days: use the 90-day median`,
-      });
+    // Fail closed: an estimate's previous comp must say what it was.
+    if (!pSource || !pMethod) {
+      errors.push({ code: "input", message: "previous.source and previous.method are required when an estimate supplies previous" });
+    } else if (prev.grade === grade && RAW_SALE_SOURCES.includes(pSource) && MARKET_METHODS.includes(pMethod)) {
+      // A comp's sales are never newer than the comp: without newestSaleDate, its own date (asOf) is the bound.
+      const nsTs = toTime(prev.newestSaleDate);
+      const usedDate = Number.isFinite(nsTs) ? prev.newestSaleDate : prev.date;
+      const pTs = Number.isFinite(nsTs) ? nsTs : toTime(prev.date);
+      if (!Number.isFinite(pTs)) {
+        errors.push({ code: "input", message: `previous ${grade} comp is a sale ${pMethod}: previous.newestSaleDate or previous.date is required (a date)` });
+      } else if (Number.isFinite(now) && Math.floor(now / DAY_MS) - Math.floor(pTs / DAY_MS) <= MARKET_DAYS) { // calendar days
+        errors.push({
+          code: "previous_market",
+          message: `the previous ${grade} comp (${pSource} ${pMethod}) has ${usedDate === prev.newestSaleDate ? "a sale from" : "its date"} ${usedDate}, inside ${MARKET_DAYS} days: use the 90-day median`,
+        });
+      }
     }
   }
 
