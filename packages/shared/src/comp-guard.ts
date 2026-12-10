@@ -14,6 +14,17 @@ export interface GuardCard {
   grader?: string | null;
   grade?: string | null;
   status?: string | null;
+  /** PC6: the player's full name; required when `numberImplied` is true (the title must show every name token). */
+  player?: string | null;
+  /**
+   * PC6 (Karim, Dec 9 2026): true only when the set checklist shows the player has exactly one card in that insert or
+   * set (the checker re-checks it). A kept title without the card number is then accepted (warning number_implied) only
+   * if it shows every set word, the player's full name and the card's year / season, and no other insert or edition
+   * word. Other numbers and all other checks still apply.
+   */
+  numberImplied?: boolean | null;
+  /** PC6: other inserts / editions of the set from the checklist; with numberImplied a title naming one is refused. */
+  otherSetWords?: string[] | null;
 }
 
 export interface GuardProposed {
@@ -192,6 +203,8 @@ export const PARALLEL_WORDS = [
   // review(PC1): more parallel names seen on soccer checklists
   "vinyl", "copper", "lime", "magenta", "fuchsia", "sepia", "negative", "ice", "laser", "lazer", "logofractor",
   "glitter", "rainbow", "foil",
+  // PC6: Donruss Optic Argyle
+  "argyle",
 ];
 /**
  * review(PC1): phrases that hold a colour word but are not a parallel: club / national-team nicknames and grader
@@ -220,6 +233,61 @@ const norm = (s: unknown): string =>
     .replace(/[-_]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
+/** PC6: accents folded ("Mbappé" = "mbappe", "Ødegaard" = "odegaard"); used for the surname and set-word checks. */
+const fold = (s: string): string =>
+  s
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/ø/g, "o")
+    .replace(/æ/g, "ae")
+    .replace(/ß/g, "ss")
+    .replace(/ł/g, "l")
+    .replace(/đ/g, "d");
+/** Name suffixes that are not part of the name a title must show. */
+const NAME_SUFFIXES = ["jr", "sr", "ii", "iii", "iv", "junior"];
+/** PC6: the folded tokens of a full name a title must show (suffixes dropped; a one-name player has one token). */
+export function nameTokens(player: unknown): string[] {
+  const words = fold(norm(player)).replace(/[.,']/g, "").split(" ").filter(Boolean);
+  const kept = words.filter((w) => !NAME_SUFFIXES.includes(w));
+  return kept.length ? kept : words;
+}
+/**
+ * PC6: insert / edition words. With numberImplied, a title naming one that is not in the card's own set, item or
+ * parallel is another card (checker finding, Dec 9 2026). `card.otherSetWords` adds the checklist's own.
+ */
+export const INSERT_WORDS = [
+  "japan edition", "sapphire", "swerve", "future stars", "design variation", "variation", "kaboom", "manga", "downtown",
+  "flashback", "prized footballers", "legends", "power players", "road to glory", "black lazer", "renaissance",
+  "sorcerers", "footwork", "8 bit", "mini diamond", "hobby masters", "stadium club", "merlin", "finest", "chrome",
+  "select", "prizm", "mosaic", "optic", "bundesliga", "euro", "world cup",
+  // PC6 re-check (Dec 9 2026)
+  "dual", "triple", "women's", "womens", "signature series", "update", "1st edition", "starball", "hidden gems",
+  "kick off", "fortune 15", "superstar", "knockout", "gilded", "topps now", "deco",
+  // PC6 re-check 2: sibling releases whose name contains the set's name
+  "heritage", "mini", "overtime", "lunar", "midnight", "inception", "museum", "tier one", "pristine",
+];
+/** Grade labels that hold an insert word ("BGS Pristine 10" is a grade, not Topps Pristine); blanked before matching. */
+const GRADE_WORD_RE = /(^|[^a-z0-9])(bgs|beckett)\s+pristine(?=[^a-z0-9]|$)/g;
+/** PC6: plurals folded for insert matching ("flashbacks" = "flashback", "legend" = "legends"); apostrophes dropped. */
+const singular = (text: string): string =>
+  text
+    .replace(/['\u2019]/g, "")
+    .split(" ")
+    .map((w) => (w.length > 3 && w.endsWith("s") && !w.endsWith("ss") && w !== "series" ? w.slice(0, -1) : w))
+    .join(" ");
+/** PC6 set-word synonyms, expanded in titles and set names before the set-word check. */
+const SET_SYNONYMS: [RegExp, string][] = [
+  [/\bucc\b/g, "uefa club competitions"],
+  [/\bucl\b/g, "uefa champions league"],
+  [/\b(epl|pl)\b/g, "premier league"],
+];
+const expandSet = (s: string) => SET_SYNONYMS.reduce((t, [re, to]) => t.replace(re, to), s);
+/** Set words that need not be in a title (fillers and two-digit season numbers). */
+const SET_FILLER = ["panini", "topps", "to", "the"];
+/** Any of these in a title satisfies the set word "autographs" / "autograph" / "auto". */
+const AUTO_SET_WORDS = ["auto", "autos", "autograph", "autographs", "signature", "signatures"];
+/** PC6: words that name the Panini Optic / Prizm family, not a parallel ("Optic Argyle" -> "argyle"). */
+const FAMILY_WORDS = ["optic", "prizm", "donruss", "panini"];
 const canon = (s: string): string => CANON.reduce((t, [re, to]) => t.replace(re, to), s);
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const hasWord = (text: string, word: string) => new RegExp(`(^|[^a-z0-9])${esc(word)}([^a-z0-9]|$)`).test(text);
@@ -537,6 +605,79 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
   // or "2020" alone) only when the title also shows the card number and every word of the set; otherwise it rejects.
   const adjacentYears = !seasonM && cardYears.length === 1 ? new Set([cardYears[0] - 1, cardYears[0] + 1]) : new Set<number>();
   const setWords = canon(norm(card.set)).split(" ").filter((w) => w && !/^(19|20)\d{2}$/.test(w));
+  // PC6: number implied by the checklist (only === true); the number's digits for a prefixless "#7" on card FF-7.
+  const implied = card.numberImplied === true;
+  const numHasLetters = numParts.some((p) => /^[a-z]+$/.test(p));
+  const numDigits = numParts.filter((p) => /^\d+$/.test(p)).map((p) => String(Number(p))).join("");
+  const prefixless = (h: string) => implied && numHasLetters && !!numDigits && !/[a-z]/i.test(h) && numberCore(h) === numDigits;
+  const playerTokens = card.player ? nameTokens(card.player) : [];
+  const impliedSetWords = [...new Set(expandSet(fold(canon(norm(card.set)))).split(" "))].filter(
+    (w) => w && !SET_FILLER.includes(w) && !/^(19|20)\d{2}$/.test(w) && !/^\d{2}$/.test(w),
+  );
+  const ownText = expandSet(fold(canon(norm([card.set, card.item, card.parallel].filter(Boolean).join(" ")))));
+  let extraInserts: string[] = [];
+  if (card.otherSetWords !== undefined && card.otherSetWords !== null) {
+    if (!Array.isArray(card.otherSetWords) || card.otherSetWords.some((w) => typeof w !== "string")) {
+      errors.push({ code: "input", message: "card.otherSetWords must be an array of strings" });
+    } else extraInserts = card.otherSetWords.map((w) => fold(canon(norm(w)))).filter(Boolean);
+  }
+  // PC6 re-check: an implied number needs the checklist's other insert / edition names for the release.
+  if (implied && Array.isArray(card.otherSetWords) && !extraInserts.length) {
+    errors.push({ code: "input", message: "card.otherSetWords is empty: numberImplied needs the checklist's other inserts / editions" });
+  } else if (implied && (card.otherSetWords === undefined || card.otherSetWords === null)) {
+    errors.push({ code: "input", message: "card.otherSetWords is missing: numberImplied needs the checklist's other inserts / editions" });
+  }
+  const ownInsertText = singular(ownText);
+  const insertWords = [...new Set([...INSERT_WORDS.map((w) => fold(norm(w))), ...extraInserts].map(singular))].filter(
+    (w) => w && !hasWord(ownInsertText, w),
+  );
+  const setNameYears = new Set((norm(card.set).match(/(19|20)\d{2}/g) ?? []).map(Number));
+  /** PC6 year check for an implied number: the title must show the card's year or season. "" = ok. */
+  const impliedYearProblem = (title: string): string => {
+    const ty = titleYears(title);
+    if (seasonM) {
+      const first = Number(seasonM[1]);
+      const second = first + 1;
+      const two = (n: number) => String(n % 100).padStart(2, "0");
+      const slashPair = new RegExp(`(^|[^\\d#/])${two(first)}\\s*/\\s*${two(second)}(?![\\d/])`).test(title);
+      if (ty.singles.some((y) => y === first && !setNameYears.has(y))) return `shows ${first} alone (card season ${yearStr})`;
+      if (ty.pairs.some(([a]) => a === first) || slashPair || ty.singles.includes(second)) return "";
+      return `shows no year of season ${yearStr}`;
+    }
+    if (cardYears.length === 1) {
+      if (ty.pairs.length) return `shows a season pair (card year ${yearStr})`;
+      return ty.singles.includes(cardYears[0]) ? "" : `does not show year ${yearStr}`;
+    }
+    return "card has no year to match";
+  };
+  /** PC6: every reason a title without the card number is not this card ([] = same card and set). */
+  const impliedProblems = (title: string, prizmAlias: boolean): string[] => {
+    const folded = expandSet(fold(canon(norm(title))));
+    const out: string[] = [];
+    const missingSet = impliedSetWords.filter(
+      (w) => !hasWord(folded, w) && !(AUTO_SET_WORDS.includes(w) && AUTO_SET_WORDS.some((a) => hasWord(folded, a))),
+    );
+    if (!impliedSetWords.length) out.push("the card has no set to match");
+    else if (missingSet.length) out.push(`misses set word(s) ${missingSet.join(", ")}`);
+    if (!playerTokens.length) out.push("card.player is missing (required with numberImplied)");
+    else {
+      const missingName = playerTokens.filter((w) => !hasWord(folded, w));
+      if (missingName.length) out.push(`misses the player's name ${missingName.join(", ")}`);
+    }
+    const insertTitle = singular(folded.replace(GRADE_WORD_RE, "$1 $2 "));
+    const inserts = insertWords.filter((w) => hasWord(insertTitle, w) && !(w === "prizm" && prizmAlias));
+    if (inserts.length) out.push(`names another insert / edition: ${inserts.join(", ")}`);
+    const y = impliedYearProblem(title);
+    if (y) out.push(y);
+    return out;
+  };
+  // PC6 parallel alias: an Optic / Prizm-family card whose parallel name is in the title: "prizm" there is part of it.
+  const familyText = canon(norm([card.parallel, card.set].filter(Boolean).join(" ")));
+  const isFamily = hasWord(familyText, "optic") || hasWord(familyText, "prizm");
+  const parallelName = canon(norm(card.parallel))
+    .split(" ")
+    .filter((w) => w && !FAMILY_WORDS.includes(w))
+    .join(" ");
 
   const ownSaleCheck = (s: GuardSale, ts: number, at: Partial<GuardIssue>) => {
     if (s.seller && ownIds.includes(norm(s.seller))) {
@@ -592,6 +733,8 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
 
   // Per kept sale (exact-card sales).
   for (const { i, s } of kept) {
+    const errorsBefore = errors.length;
+    let impliedOk = false;
     const title = typeof s.title === "string" ? s.title : "";
     // Team names and grader labels that carry a colour word are not parallels.
     const t = cleanTitle(title);
@@ -606,10 +749,20 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
     // card (PC1b identity): the card's number, no other "#nnn", no other season / year.
     if (title) {
       const numShown = !!numRe && numRe.test(numberText(title));
+      const titleNums = numCore ? hashNumbers(title).filter((h) => numberCore(h) !== numCore) : [];
+      // PC6: with numberImplied, "#7" on card FF-7 is the number without its prefix, not another card.
+      const otherNums = titleNums.filter((h) => !prefixless(h));
       if (numRe && !numShown) {
-        errors.push({ code: "card", sale: i, message: `title does not show card number ${card.number}` });
+        if (!implied) {
+          errors.push({ code: "card", sale: i, message: `title does not show card number ${card.number}` });
+        } else {
+          const alias = isFamily && !!parallelName && hasWord(t, parallelName);
+          const problems = impliedProblems(title, alias);
+          if (problems.length) {
+            errors.push({ code: "card", sale: i, message: `title does not show card number ${card.number} and ${problems.join("; ")}` });
+          } else impliedOk = true;
+        }
       }
-      const otherNums = numCore ? hashNumbers(title).filter((h) => numberCore(h) !== numCore) : [];
       if (otherNums.length) {
         errors.push({ code: "card", sale: i, message: `title shows #${otherNums.join(", #")} (card #${card.number})` });
       }
@@ -627,7 +780,9 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
 
     // parallel_word (phrases in the card's own item/set/parallel are allowed; "Gold" is not "Rose Gold")
     const titlePhrases = parallelPhrases(t);
-    const words = [...titlePhrases].filter((p) => !cardPhrases.has(p));
+    const words = [...titlePhrases].filter(
+      (p) => !cardPhrases.has(p) && !(p === "prizm" && isFamily && parallelName && hasWord(t, parallelName)),
+    );
     if (words.length) {
       errors.push({
         code: "parallel_word",
@@ -675,6 +830,10 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
 
     lotCheck(t, { sale: i });
     ownSaleCheck(s, ts, { sale: i });
+    // PC6: the warning only for a sale that passed every check.
+    if (impliedOk && errors.length === errorsBefore) {
+      warnings.push({ code: "number_implied", sale: i, message: `title does not show card number ${card.number}: accepted as the player's only card in ${card.set} (checklist)` });
+    }
   }
 
   // PC1b signals: ratio / proxy inputs of an estimate. Checked for auto status, grade label, lots, own sales and
@@ -858,6 +1017,10 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
 
   if (!ownIds.length && !ledger.length && (kept.length || signalKept)) {
     warnings.push({ code: "own_check_empty", message: "no ownSellerIds and no ledger: own-sale check had nothing to compare" });
+  }
+  // PC6 re-check: no number_implied warning when the comp itself has an error (one with no sale index).
+  if (errors.some((e) => e.sale === undefined)) {
+    for (let k = warnings.length - 1; k >= 0; k--) if (warnings[k].code === "number_implied") warnings.splice(k, 1);
   }
   return done();
 }
