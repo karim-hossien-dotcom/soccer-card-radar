@@ -1269,3 +1269,20 @@ test("PC6 re-check 2: no number_implied warning when the comp has an error witho
   assert.ok(r.errors.some((e) => e.code === "n_mismatch" && e.sale === undefined));
   assert.ok(!r.warnings.some((w) => w.code === "number_implied"));
 });
+
+test("PC6 re-check 3: sibling releases that extend the set name are other cards", () => {
+  const ok = "2025-26 Fictional Finest Premier League Sam Delavert";
+  for (const w of ["Heritage", "Mini", "Overtime", "Lunar", "Midnight", "Inception", "Museum", "Tier One", "Pristine"]) {
+    onlyCode(implied(`${ok} ${w}`, S25), "card", 0);
+  }
+  onlyCode(implied("2025-26 Fictional Finest Heritage Premier League Sam Delavert", S25), "card", 0);
+  onlyCode(implied("2025-26 Fictional Finest Mini Premier League Sam Delavert", S25), "card", 0);
+  onlyCode(implied("2025-26 Fictional Finest Premier League Overtime Sam Delavert", S25), "card", 0);
+  // The card's own release name is not another release.
+  const heritage = { ...S25, set: "Fictional Finest Heritage Premier League" };
+  assert.deepEqual(codes(implied("2025-26 Fictional Finest Heritage Premier League Sam Delavert", heritage)), []);
+  // "BGS Pristine 10" is a grade label, not Pristine the release.
+  const bgs = implied(`${ok} BGS Pristine 10`, { ...S25, grader: "BGS", grade: "10", status: "graded" }, "BGS 10");
+  assert.deepEqual(codes(bgs), []);
+  assert.ok(warns(bgs).includes("number_implied"));
+});

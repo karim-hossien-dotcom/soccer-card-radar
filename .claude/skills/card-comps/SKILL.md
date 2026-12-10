@@ -88,7 +88,7 @@ for redo, then stay "open" in the report (first line Incomplete: N open). Only v
 
 ## Writing a value (shipped Nov 12 2026: comp-guard, CompSale, OpenItem). Every job, every value, in this order
 1. Build the comp-guard input: `card` (from the Card row: item, year, setName, cardNumber, parallel, printRun, isAuto,
-   grader, grade, status; plus `player`, `numberImplied: true` and `otherSetWords` (required, non-empty: the release's other inserts and editions from the checklist) only when sale check 1's checklist rule applies), `proposed` (grade, price, low, high, sampleSize, source, method, confidence), `sales` (exact-card
+   grader, grade, status; plus `player`, `numberImplied: true` and `otherSetWords` (required, non-empty, from the checklist: the release's other inserts and editions plus the names of sibling releases that extend the set name, e.g. Heritage, Mini, Sapphire, Japan Edition, Knockout) only when sale check 1's checklist rule applies), `proposed` (grade, price, low, high, sampleSize, source, method, confidence), `sales` (exact-card
    sales only, each with kept true/false and rejectReason when false), `signals` (grade_multiplier only: the raw comp and multiplier), `index` (index_adjusted only), `anyGradedSale`
    (grade_multiplier only),
    `ledger` (the card's LedgerEntry rows), `ownSellerIds` (Karim's eBay account), `previous` (newest comp for the same

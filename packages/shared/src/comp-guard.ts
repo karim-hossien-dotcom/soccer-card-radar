@@ -263,7 +263,11 @@ export const INSERT_WORDS = [
   // PC6 re-check (Dec 9 2026)
   "dual", "triple", "women's", "womens", "signature series", "update", "1st edition", "starball", "hidden gems",
   "kick off", "fortune 15", "superstar", "knockout", "gilded", "topps now", "deco",
+  // PC6 re-check 2: sibling releases whose name contains the set's name
+  "heritage", "mini", "overtime", "lunar", "midnight", "inception", "museum", "tier one", "pristine",
 ];
+/** Grade labels that hold an insert word ("BGS Pristine 10" is a grade, not Topps Pristine); blanked before matching. */
+const GRADE_WORD_RE = /(^|[^a-z0-9])(bgs|beckett)\s+pristine(?=[^a-z0-9]|$)/g;
 /** PC6: plurals folded for insert matching ("flashbacks" = "flashback", "legend" = "legends"); apostrophes dropped. */
 const singular = (text: string): string =>
   text
@@ -660,7 +664,7 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
       const missingName = playerTokens.filter((w) => !hasWord(folded, w));
       if (missingName.length) out.push(`misses the player's name ${missingName.join(", ")}`);
     }
-    const insertTitle = singular(folded);
+    const insertTitle = singular(folded.replace(GRADE_WORD_RE, "$1 $2 "));
     const inserts = insertWords.filter((w) => hasWord(insertTitle, w) && !(w === "prizm" && prizmAlias));
     if (inserts.length) out.push(`names another insert / edition: ${inserts.join(", ")}`);
     const y = impliedYearProblem(title);

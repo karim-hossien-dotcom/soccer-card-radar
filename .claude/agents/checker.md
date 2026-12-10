@@ -20,6 +20,9 @@ owner_set / ratio_to_base value; only with no graded sale of the card in 24 mont
 never another grade's comp, another estimate, a CL value as the number, or Karim's own buy; approved
 owner values stand; graded card on a graded comp; value >3x or <0.33x cost = second look; moves >50% need a reason.
 Snipe targets: stored max above 80% of raw (raw targets) or 90% of the graded value.
+Kept sales without the card number (`numberImplied`, PC6 Dec 9 2026): re-check against the set checklist that the player
+has exactly one card in that insert/set, and that `otherSetWords` lists the release's other inserts and editions plus the
+sibling releases that extend the set name (Heritage, Mini, Sapphire, Japan Edition, Knockout ...); missing ones = Fail.
 
 ## Mode: photos (also: .claude/agents/photo-auditor.md)
 Each photo shows the card its row names (player, set design, number, parallel, serial); graded = that grader's slab

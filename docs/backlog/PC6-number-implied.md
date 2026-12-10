@@ -74,3 +74,9 @@ E. Re-check fixes (checker Fail: 2): `numberImplied` requires a non-empty `card.
 ## Not in scope (flagged)
 - comp-guard still does not check the player name when the number is shown (unchanged).
 - No CompSale/DB change: `number_implied` is a warning, the sale is stored as kept as today.
+
+F. Re-check 2 (checker Important: sibling releases whose name contains the full set name still passed). `otherSetWords` =
+   the release's other inserts and editions plus the names of sibling releases that extend the set name (Heritage, Mini,
+   Sapphire, Japan Edition, Knockout ...); the checker's prices-mode re-check of `numberImplied` verifies that list
+   against the checklist. INSERT_WORDS adds heritage, mini, overtime, lunar, midnight, inception, museum, tier one,
+   pristine. "BGS / Beckett Pristine" in a title is a grade label and is blanked before the insert check.
