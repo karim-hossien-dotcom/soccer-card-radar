@@ -18,8 +18,10 @@ Three ways to value a card at a grade, in this order:
    `grade_multiplier`, one signal { kind "grade_multiplier", grade "raw", rawPrice, rawSource, rawMethod, rawCompId, multiplier, sales: [] }
    and input `anyGradedSale: false`. Multipliers are flat and approved by Karim: PSA 10 = raw x 5, PSA 9 = raw x 2
    (`GRADE_MULTIPLIERS` in packages/shared/src/comp-guard.ts; other grades have none and are refused). The raw input is
-   the card's current raw comp, used as is with no index math; comp-guard refuses a raw comp that is itself an
-   index_adjusted or grade_multiplier estimate. As soon as any graded sale exists the multiplier is no longer allowed: value that grade by rule 1 or 2,
+   the card's current raw comp, used as is with no further index math: a raw sale comp (median or single), an owner
+   value (owner_set, ratio_to_base) or, since PC7 (Karim, Dec 9 2026 19:13 ET), a raw `estimate` / `index_adjusted` comp
+   (rawSource "estimate", rawMethod "index_adjusted"). comp-guard refuses every other raw estimate (grade_multiplier,
+   thin_blend, ...), workbook_import and cardladder_value. As soon as any graded sale exists the multiplier is no longer allowed: value that grade by rule 1 or 2,
    and a new rule 1/2 comp for the grade replaces the multiplier comp.
 None of these: no value. Write no CardComp; open item "no market: no sale in 24 months".
 - `asOf` of every CardComp = the run date (the day the job writes it), never the sale date; the sale date is on the

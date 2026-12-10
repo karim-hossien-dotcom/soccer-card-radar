@@ -915,11 +915,35 @@ test("PC4 I4: the raw input is a sale median/single or an owner value; source an
     inp.signals![0] = { ...inp.signals![0], rawSource: src, rawMethod: m };
     assert.deepEqual(codes(inp), [], `${src} ${m}`);
   }
-  for (const [src, m] of [["estimate", "index_adjusted"], ["Estimate", "median"], ["workbook_import", "median"], ["cardladder_value", "median"], ["ebay", "mean"], ["ebay", "thin_blend"], ["cardladder_manual", "median"], [undefined, "median"], ["ebay", undefined]]) {
+  for (const [src, m] of [["Estimate", "median"], ["workbook_import", "median"], ["cardladder_value", "median"], ["ebay", "mean"], ["ebay", "thin_blend"], ["cardladder_manual", "median"], [undefined, "median"], ["ebay", undefined]]) {
     const inp = multiplied();
     inp.signals![0] = { ...inp.signals![0], rawSource: src, rawMethod: m };
     onlyCode(inp, "grade_multiplier");
   }
+});
+
+test("PC7: the raw input may be an index_adjusted raw estimate; other estimate methods, workbook and CL values refused", async () => {
+  const { compGuardPolicy } = await import("./comp-guard.ts");
+  for (const [src, m] of [["estimate", "index_adjusted"], ["Estimate", "Index_Adjusted"]]) {
+    const inp = multiplied();
+    inp.signals![0] = { ...inp.signals![0], rawSource: src, rawMethod: m };
+    assert.deepEqual(codes(inp), [], `${src} ${m}`);
+    assert.equal(compGuardPolicy(inp).ok, true, `${src} ${m}`);
+  }
+  for (const [src, m] of [["estimate", "grade_multiplier"], ["estimate", "thin_blend"], ["estimate", "base_move"], ["estimate", "parallel_ratio"],
+    ["estimate", ""], ["ebay_sold", "index_adjusted"], ["workbook_import", "index_adjusted"], ["cardladder_value", "index_adjusted"],
+    ["workbook_import", "median"], ["cardladder_value", "median"]]) {
+    const inp = multiplied();
+    inp.signals![0] = { ...inp.signals![0], rawSource: src, rawMethod: m };
+    onlyCode(inp, "grade_multiplier");
+  }
+  // The price rule is unchanged: index-adjusted raw $24 x 5 = $120.
+  const ok = multiplied();
+  ok.signals![0] = { ...ok.signals![0], rawSource: "estimate", rawMethod: "index_adjusted", rawPrice: 24 };
+  ok.proposed = { ...ok.proposed, price: 120 };
+  assert.deepEqual(codes(ok), []);
+  ok.proposed = { ...ok.proposed, price: 100 };
+  onlyCode(ok, "grade_multiplier");
 });
 
 test("PC4 M1/M2: grade_multiplier sampleSize 0, confidence 1, no range; index_adjusted no range or low = high = price", () => {
