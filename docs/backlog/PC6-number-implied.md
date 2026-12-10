@@ -1,6 +1,6 @@
 # PC6: a sale with no card number counts when the number is implied (and "Prizm" inside an Optic/Prizm parallel)
 
-Id: PC6. Status: in progress (Karim "Approved", 18:45 ET Dec 9 2026, relayed by the coordinator, with the surname addition). Size: S. Risk: medium (loosens the identity check that keeps other cards out of values).
+Id: PC6. Status: shipped (Dec 9 2026) (Karim "Approved", 18:45 ET Dec 9 2026, relayed by the coordinator, with the surname addition). Size: S. Risk: medium (loosens the identity check that keeps other cards out of values).
 Branch: feat/PC6-number-implied (rebased on main 85c94aa; first cut from 32475d5).
 
 Why: Karim, Dec 9 2026 18:39 ET (AskUserQuestion, relayed by the coordinator). Question: "A sale title has no card
