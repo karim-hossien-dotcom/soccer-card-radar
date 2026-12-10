@@ -16,7 +16,8 @@ Per active card: cost (missing, $0, refunded but counted, purchases with no Vaul
 (Dec 9 2026): exact card 90-day median; else `index_adjusted` (newest exact sale of the grade, 91-730 days old, x player
 index now / then: re-check the sale, both index points and dates, the factor and the price); else `grade_multiplier`
 (PSA 10 x5 / PSA 9 x2 of the card's raw comp: a raw sale comp (ebay/cardladder/psa_apr median or single) or an
-owner_set / ratio_to_base value; only with no graded sale of the card in 24 months: search for one);
+owner_set / ratio_to_base value, or since PC7 (Dec 9 2026) the card's raw `estimate` / `index_adjusted` comp, re-checked
+as rule 2 and used as is with no second index step; never a raw grade_multiplier, thin_blend or other estimate; only with no graded sale of the card in 24 months: search for one);
 never another grade's comp, another estimate, a CL value as the number, or Karim's own buy; approved
 owner values stand; graded card on a graded comp; value >3x or <0.33x cost = second look; moves >50% need a reason.
 Snipe targets: stored max above 80% of raw (raw targets) or 90% of the graded value.

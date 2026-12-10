@@ -189,6 +189,11 @@ export const INDEX_FACTOR_MAX = 3;
 /** grade_multiplier raw input: a comp from real sales (these sources, method median/single) or an approved owner value. */
 export const RAW_SALE_SOURCES = ["ebay", "ebay_sold", "cardladder", "cardladder_sales", "psa_apr"];
 export const RAW_OWNER_SOURCES = ["owner_set", "ratio_to_base"];
+/**
+ * PC7 (Karim, Dec 9 2026): the raw input may also be an index-adjusted raw estimate (source estimate, method
+ * index_adjusted). Every other estimate method (grade_multiplier, thin_blend ...) stays refused.
+ */
+export const RAW_ESTIMATE_METHODS = ["index_adjusted"];
 /** Rejection reasons that say a sale is not this card at all: such a graded sale does not block the multiplier. */
 export const NOT_THIS_CARD_REASONS = ["card", "parallel_word", "auto_mismatch", "lot", "own_sale"];
 const GRADED_LABELS = ["PSA", "BGS", "SGC", "CGC"];
@@ -992,7 +997,8 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
       if (!rawOk) issue("rawPrice missing or not a positive number", at);
       if (!multOk) issue("multiplier missing or not a positive number", at);
       if (g.grade !== undefined && g.grade !== null && g.grade !== "raw") issue(`signal grade must be raw, not ${g.grade}`, at);
-      // I4: the raw comp is from real sales (median / single) or an approved owner value; case-insensitive.
+      // I4: the raw comp is from real sales (median / single), an approved owner value or (PC7) an index_adjusted raw
+      // estimate; case-insensitive.
       const rawMethod = typeof g.rawMethod === "string" ? g.rawMethod.trim().toLowerCase() : "";
       const rawSource = typeof g.rawSource === "string" ? g.rawSource.trim().toLowerCase() : "";
       if (!rawMethod) issue("rawMethod missing (the raw comp's method)", at);
@@ -1000,8 +1006,9 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
       if (rawMethod && rawSource) {
         const fromSales = RAW_SALE_SOURCES.includes(rawSource) && MARKET_METHODS.includes(rawMethod);
         const owner = RAW_OWNER_SOURCES.includes(rawSource);
-        if (!fromSales && !owner) {
-          issue(`raw comp ${rawSource} / ${rawMethod} is not a sale median or an owner value (estimates, workbook and CL values are not raw inputs)`, at);
+        const indexed = rawSource === "estimate" && RAW_ESTIMATE_METHODS.includes(rawMethod);
+        if (!fromSales && !owner && !indexed) {
+          issue(`raw comp ${rawSource} / ${rawMethod} is not a sale median, an owner value or an index_adjusted estimate (other estimates, workbook and CL values are not raw inputs)`, at);
         }
       }
       // M6: the raw CardComp used must be named.
