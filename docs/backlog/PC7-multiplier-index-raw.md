@@ -1,6 +1,6 @@
 # PC7: raw x multiplier may start from an index-adjusted raw value
 
-Id: PC7. Status: in progress (Karim "Yes", 19:13 ET Dec 9 2026, relayed by the coordinator as the rule decision and
+Id: PC7. Status: shipped (Dec 9 2026) (Karim "Yes", 19:13 ET Dec 9 2026, relayed by the coordinator as the rule decision and
 "approved" for this ticket). Size: XS. Risk: low-medium (widens the raw input of grade_multiplier by one method).
 Branch: feat/PC7-multiplier-index-raw (from main 08e92ec).
 
