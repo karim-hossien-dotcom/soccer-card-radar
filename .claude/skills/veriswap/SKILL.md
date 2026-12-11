@@ -14,7 +14,8 @@ set. Base cards are never a target. Every card of Karim's is tradeable for a tra
 
 ## Targets: the VeriswapTarget table (not the snipe list)
 - VeriSwap has its own target list, `VeriswapTarget` (migration 20261211_veriswap_target.sql): one row per card and
-  grade, with our 90-day comp (`compPrice`, `compSampleSize`, `compSales`, `confidence`, `checked`).
+  grade, with our 90-day comp (`compPrice`, `compSampleSize`, `compSales`, `confidence`, `checked`). `compAsOf` is the
+  newest kept sale, so a target drops out 90 days after its last sale unless the researcher finds a newer one.
 - The Vault's SnipeTarget list is the eBay snipe list. It is never a VeriSwap target list, and VeriswapListing."targetId"
   (its SnipeTarget link) is not used for trades. Listings link to targets by `VeriswapListing."veriswapTargetId"`.
 - A target with no sale in 90 days has no comp, so no offer for it can pass. The researcher refreshes target comps
@@ -22,8 +23,9 @@ set. Base cards are never a target. Every card of Karim's is tradeable for a tra
 
 ## Valuing both sides
 - Our cards: `tradeValue` (packages/shared/src/trade-check.ts): the newest ACCEPTED comp for the card's own grade,
-  written within 90 days: a sales median / single, `index_adjusted` or `grade_multiplier` (Dec 9 2026 rule), or an
-  owner_set value. Card Ladder values (`cl_value`), `no_market`, workbook imports and other estimates are refused, so a
+  written within 90 days: a sales median / single (eBay, Card Ladder sales, PSA APR), `index_adjusted` or a
+  `grade_multiplier` not superseded by a newer graded sale comp (Dec 9 2026 rule), or an owner value (owner_set,
+  ratio_to_base). Card Ladder values (`cl_value`, `cardladder_manual`), `no_market`, workbook imports and other estimates are refused, so a
   slab with only those is not offered until the Sunday prices job gives it a rule value. Never another grade's comp.
 - Their cards: our VeriswapTarget comp for that exact card and grade, never their ask.
 - Card.protected = true: never in a bundle or offer unless Karim approves that deal for a bigger card.

@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { RAW_SALE_SOURCES } from "./comp-guard.ts";
 import {
   tradeValue, tradeValueKind, tradeCheck, addBusinessDays, gradeLabel,
-  type TradeComp, type TradeInput, type TradeOurCard, type TradeTheirCard,
+  TRADE_SALE_SOURCES, type TradeComp, type TradeInput, type TradeOurCard, type TradeTheirCard,
 } from "./trade-check.ts";
 
 // Fixture data only (public repo): made-up cards and prices.
@@ -26,6 +27,38 @@ test("refused kinds: Card Ladder value, no_market, workbook import, other estima
   assert.equal(tradeValueKind("estimate", "thin_blend: exact Aug"), null);
   assert.equal(tradeValueKind("estimate", "index_adjustedish"), null);
   assert.equal(tradeValueKind("ebay_sold", "mean"), null);
+  assert.equal(tradeValueKind("cardladder_manual", "median"), null); // a typed Card Ladder value
+  assert.equal(tradeValueKind("market_90d", "median"), null);
+});
+
+test("sale sources are comp-guard's; ebay accepted; ratio_to_base is an owner value", () => {
+  assert.deepEqual(TRADE_SALE_SOURCES, RAW_SALE_SOURCES);
+  assert.equal(tradeValueKind("ebay", "median"), "median");
+  assert.equal(tradeValueKind("ratio_to_base", "ratio_to_base"), "owner_set");
+});
+
+test("a grade_multiplier is dropped once any graded grade has a newer sale comp", () => {
+  const mult = comp({ id: 5, price: 500, source: "estimate", method: "grade_multiplier", asOf: "2026-12-01" });
+  assert.ok(tradeValue([mult], "PSA 10", NOW).ok);
+  const v = tradeValue([mult, comp({ id: 6, grade: "PSA 9", price: 150, asOf: "2026-12-05" })], "PSA 10", NOW);
+  assert.equal(v.ok, false);
+  assert.ok(tradeValue([mult, comp({ id: 7, grade: "raw", price: 90, asOf: "2026-12-05" })], "PSA 10", NOW).ok);
+});
+
+test("same date: owner value, then sale comp, then index_adjusted, then grade_multiplier", () => {
+  const d = "2026-12-01";
+  const v = tradeValue([
+    comp({ id: 9, price: 300, source: "estimate", method: "grade_multiplier", asOf: d }),
+    comp({ id: 8, price: 200, source: "estimate", method: "index_adjusted", asOf: d }),
+    comp({ id: 1, price: 100, asOf: d }),
+  ], "PSA 10", NOW);
+  assert.ok(v.ok && v.price === 100);
+  const o = tradeValue([comp({ id: 1, price: 100, asOf: d }), comp({ id: 2, price: 120, source: "owner_set", method: "Karim", asOf: d })], "PSA 10", NOW);
+  assert.ok(o.ok && o.price === 120);
+});
+
+test("a future-dated comp is refused", () => {
+  assert.equal(tradeValue([comp({ asOf: "2026-12-20" })], "PSA 10", NOW).ok, false);
 });
 
 test("a newer cl_value never wins; the newest accepted comp within 90 days does", () => {
@@ -55,6 +88,7 @@ test("another grade's comp is never used", () => {
   assert.equal(v.ok, false);
   assert.equal(gradeLabel("PSA", "10"), "PSA 10");
   assert.equal(gradeLabel(null, null), "raw");
+  assert.equal(gradeLabel("VGC", "10"), "raw"); // CLAUDE.md: other graders are valued as raw
 });
 
 test("ship-by skips the weekend", () => {
@@ -86,6 +120,10 @@ test("a fair trade passes with fees, label, net, ship-by and penalty", () => {
   assert.equal(r.netPct, -0.045);
   assert.equal(r.shipBy, "2026-12-15");
   assert.equal(r.penaltyUSD, 800);
+  const small = theirs();
+  const lo = tradeCheck(input({ ours: [ours({ value: tradeValue([comp({ price: 100 })], "PSA 10", NOW) })],
+    theirs: [{ ...small, target: { ...small.target!, comp: { ...small.target!.comp!, price: 100 } } }] }));
+  assert.equal(lo.penaltyUSD, 200); // the $200 floor
   assert.deepEqual(r.warnings, []);
 });
 
@@ -138,8 +176,12 @@ test("we give at most 10% over their comps, 15% when they trade down", () => {
   assert.equal(tradeCheck(input({ ours: [big(1160)], tradeDown: true })).verdict, "fail");
 });
 
-test("each side needs about $70", () => {
+test("each side needs about $70, either side alone fails", () => {
   const t = theirs();
+  const cheapOurs = ours({ value: tradeValue([comp({ price: 60 })], "PSA 10", NOW) });
+  const cheapTheirs = { ...t, target: { ...t.target!, comp: { ...t.target!.comp!, price: 60 } } };
+  assert.match(tradeCheck(input({ ours: [cheapOurs], tradeDown: true, theirs: [{ ...t, target: { ...t.target!, comp: { ...t.target!.comp!, price: 65 } } }] })).failures.join(), /\$70/);
+  assert.match(tradeCheck(input({ theirs: [cheapTheirs], ours: [ours({ value: tradeValue([comp({ price: 66 })], "PSA 10", NOW) })] })).failures.join(), /\$70/);
   const small = { ...t, target: { ...t.target!, comp: { ...t.target!.comp!, price: 60 } } };
   assert.equal(tradeCheck(input({ ours: [ours({ value: tradeValue([comp({ price: 60 })], "PSA 10", NOW) })], theirs: [small] })).verdict, "fail");
 });

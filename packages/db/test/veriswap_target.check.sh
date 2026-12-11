@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # V5 check: run the VeriswapTarget migration and seed against a THROWAWAY Postgres (never the Supabase project).
-# Needs JobRun (20261103, 20261112f) and VeriswapListing (20261112b, branch feat/veriswap-trades) in place first.
+# Needs Card, JobRun (20261103, 20261112f) and VeriswapListing (20261112b, branch feat/veriswap-trades) in place first.
 # Usage: PGURL=postgres://postgres@localhost:5433/postgres bash packages/db/test/veriswap_target.check.sh
 set -u
 : "${PGURL:?set PGURL to a throwaway Postgres}"
@@ -19,6 +19,8 @@ q -f "$MIG" -f "$SEED" >/dev/null && ok "migration + seed re-run (idempotent)" |
 refused "base parallel refused" "insert into \"VeriswapTarget\"(key,player,\"cardNumber\",parallel,grade) values ('t1','p','1','Base','PSA 10')"
 refused "PSA 8 refused" "insert into \"VeriswapTarget\"(key,player,\"cardNumber\",parallel,grade) values ('t2','p','1','Refractor','PSA 8')"
 refused "price without sales refused" "insert into \"VeriswapTarget\"(key,player,\"cardNumber\",parallel,grade,\"compPrice\") values ('t3','p','1','Refractor','PSA 9',100)"
+refused "price without a sale date refused" "insert into \"VeriswapTarget\"(key,player,\"cardNumber\",parallel,grade,\"compPrice\",\"compSampleSize\") values ('t4','p','1','Refractor','PSA 9',100,1)"
+[ "$(q -c "select count(*) from information_schema.columns where table_name='Card' and column_name like 'committed%'")" = 3 ] && ok "Card committed columns present" || bad "committed columns"
 refused "unknown JobRun job refused" "insert into \"JobRun\"(job,\"ranAt\",status,summary) values ('nope',now(),'complete','x')"
 q -c "insert into \"JobRun\"(job,\"ranAt\",status,summary) values ('veriswap',now(),'complete','fixture') " >/dev/null && ok "veriswap JobRun accepted" || bad "veriswap JobRun"
 q -c "insert into \"JobRun\"(job,\"ranAt\",status,summary) values ('price-audit',now(),'complete','fixture') " >/dev/null && ok "existing jobs still accepted" || bad "existing jobs"
