@@ -1,6 +1,6 @@
 # V5: VeriSwap trade check, own target list, yes / no cards
 
-Id: V5. Status: in progress (code on branch; migration and seed NOT applied). Approved: Karim, Dec 10 2026 21:41 ET
+Id: V5. Status: in progress (code on branch, not merged or deployed; migration and seed applied to Supabase Dec 10 2026 22:4x ET on Karim's yes "Apply them"). Approved: Karim, Dec 10 2026 21:41 ET
 "Make the six fixes", relayed by the coordinator (code on a branch, no merge or deploy; every database change shown to
 him before it is made). Size: M. Risk: low for code (pure functions, no UI); the DB part is additive.
 Branch: feat/V5-veriswap-trade-check (from main 131c4c7).
