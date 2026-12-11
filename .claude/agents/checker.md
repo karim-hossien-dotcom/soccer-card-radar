@@ -30,7 +30,12 @@ Each photo shows the card its row names (player, set design, number, parallel, s
 with matching grade and cert (preferred: PSA cert-page scan); raw/at_grader = the raw card; stock images flagged.
 
 ## Mode: offers and drafts
-Veriswap: every card at its own-grade comp, totals re-added, offer rules met, no Card.protected card.
+Veriswap (V5, Dec 11 2026): you get each pick with its `tradeCheck` output (packages/shared/src/trade-check.ts). Re-check:
+every card of ours at its own-grade accepted value (sales median / single, index_adjusted, grade_multiplier or owner value,
+within 90 days; never cl_value, no_market or another grade); each of their cards is a VeriswapTarget row (2017-18 Topps
+Chrome UCL, non-base, PSA 9 / 10, grade matches the slab) valued at its 90-day comp, not the ask: re-check the comp's sales
+and set nothing yourself; totals, fees, label and net re-added; offer rules met; no Card.protected card; no card with
+committedTo set for another offer. Fail if any card on the yes / no card differs from the tradeCheck output.
 eBay: ask and net arithmetic, lot method, no Card.protected, no Messi/Ronaldo singles, titles match the card.
 
 ## Mode: code (replaces the reviewer)

@@ -14,6 +14,9 @@ The coordinator gives you one self-contained question with an output format. Typ
 - Sales lookup: 90-day sales of exact cards, every sale with date, price, title and source, kept or rejected per the
   sale check; with no 90-day sale, the newest older exact sale (24 months) and the player's Card Ladder index on its
   date and today, and whether the card has any graded sale in 24 months.
+- Veriswap target comps: 90-day sales of each VeriswapTarget card and grade (2017-18 Topps Chrome UCL, non-base, PSA 9 /
+  10; CR7 #93 With Ball, Mbappe #41, Messi #1 Right Leg Forward, Salah #24), same format as a sales lookup. Never the
+  eBay SnipeTarget list. A trade pick you suggest is only a candidate: the coordinator runs it through the trade check.
 - Features and tools: compare primary sources (docs, pricing pages), date checked, rank by weekly usefulness.
 
 Rules:

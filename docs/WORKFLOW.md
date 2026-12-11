@@ -7,7 +7,7 @@ The coordinator is the only writer. Subagents read (researcher) or check (checke
 |---|---|---|---|
 | My Vault | vault | values, costs, photos, grading picks, snipe targets | approved job rules; anything else Karim's yes |
 | eBay | ebay | listing drafts (card-mcp ebay/), saved snipe candidates | every listing and every bid: Karim's yes |
-| Veriswap | veriswap | ready-to-send offer list (card-mcp veriswap/) | every offer: Karim's "send N" |
+| Veriswap | veriswap | numbered yes / no trade cards, Pass only (card-mcp veriswap/) | every offer: Karim's "yes N" |
 
 | Helper | When | Output |
 |---|---|---|
@@ -24,7 +24,7 @@ UAT environment: local (`pnpm --filter @soccer-card-radar/dashboard dev`, port 3
 |---|---|---|
 | Daily 11:47 UTC | eBay auction scan for the Snipe board (Vercel cron /api/scan) | eBay |
 | Daily 12:17 UTC | Log paid wins (Vercel cron /api/snipe/wins) | eBay |
-| Daily morning | Veriswap check: offers, interests, asks, ready-to-send list (report only) | Veriswap |
+| Daily morning | Veriswap check: offers, interests, asks; every pick through the trade check; yes / no cards (report only; one JobRun row, job 'veriswap') | Veriswap |
 | Sun 7:43pm | Prices: ownership, costs, values (90-day median, else index-adjusted older sale, else raw x grade multiplier), snipe targets and rule max bids | Vault |
 | Sun 11:13pm | Independent price audit (checker, prices mode; report only) | Vault |
 | Mon 1:23pm | Players: form + rookie radar (researcher) | Vault (research) |
