@@ -12,7 +12,7 @@ import { estTileTag, estDrawerText } from "@/lib/value-est";
 import {
   type Scenario, scenarioValue, cardGain, selectionTotals, totalsLabel, missingGradeValue, missingLabel, noGradeValueText, sortKeys, toggleSelection, readStoredSelection, writeStoredSelection,
 } from "@/lib/vault-scenario";
-import { type ShowFilter, matchesShow, sportCount } from "@/lib/vault-filter";
+import { type ShowFilter, matchesShow, sportCount, isSold } from "@/lib/vault-filter";
 
 type SortKey = "value" | "gain" | "upside" | "cost" | "date" | "name";
 
@@ -23,7 +23,10 @@ const signed = (n: number | null | undefined) => (n === null || n === undefined 
 const tone = (n: number | null | undefined) => (n === null || n === undefined ? "" : n >= 0 ? s.pos : s.neg);
 const storage = () => { try { return window.sessionStorage; } catch { return null; } };
 
-export default function CollectionView({ cards, weeks, trends, openId }: CollectionData & { openId?: string }) {
+export default function CollectionView({ cards: allCards, weeks, trends, openId }: CollectionData & { openId?: string }) {
+  // V4: sold cards are out of the collection (counts, totals, players, movers). They are listed only under Show: Sold.
+  const owned = useMemo(() => allCards.filter((c) => !isSold(c)), [allCards]);
+  const soldCount = allCards.length - owned.length;
   const [scen, setScen] = useState<Scenario>("now");
   // V1: checked cards (by id) add up in the totals. Kept for the tab session; loaded after mount (no hydration mismatch).
   const [selected, setSelected] = useState<string[]>([]);
@@ -33,7 +36,8 @@ export default function CollectionView({ cards, weeks, trends, openId }: Collect
   const [player, setPlayer] = useState("");
   const [sort, setSort] = useState<SortKey>("value");
   const [q, setQ] = useState("");
-  const [open, setOpen] = useState<CollectionCard | null>(() => (openId && cards.find((c) => c.id === openId)) || null);
+  const cards = stat === "sold" ? allCards : owned;
+  const [open, setOpen] = useState<CollectionCard | null>(() => (openId && allCards.find((c) => c.id === openId)) || null);
   const [compsOpen, setCompsOpen] = useState(false);
   const [zoom, setZoom] = useState<{ src: string; x: number; y: number } | null>(null);
   // J2: closing drops ?card= (replaceState, no new history entry) so a reload doesn't reopen a closed drawer.
@@ -47,9 +51,9 @@ export default function CollectionView({ cards, weeks, trends, openId }: Collect
 
   const players = useMemo(() => {
     const counts = new Map<string, number>();
-    for (const c of cards) counts.set(c.player, (counts.get(c.player) ?? 0) + 1);
+    for (const c of cards) if (matchesShow(c, stat === "sold" ? "sold" : "all")) counts.set(c.player, (counts.get(c.player) ?? 0) + 1);
     return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([p]) => p);
-  }, [cards]);
+  }, [cards, stat]);
 
   const list = useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -100,19 +104,19 @@ export default function CollectionView({ cards, weeks, trends, openId }: Collect
   }, []);
 
   const movers = useMemo(
-    () => cards.flatMap((c) => { const w = trends[c.id]?.wow; return w ? [{ card: c, wow: w }] : []; }),
-    [cards, trends],
+    () => owned.flatMap((c) => { const w = trends[c.id]?.wow; return w ? [{ card: c, wow: w }] : []; }),
+    [owned, trends],
   );
 
-  const staleCount = useMemo(() => cards.filter((c) => c.stale).length, [cards]);
-  const basketballCount = useMemo(() => sportCount(cards, "basketball"), [cards]);
+  const staleCount = useMemo(() => owned.filter((c) => c.stale).length, [owned]);
+  const basketballCount = useMemo(() => sportCount(owned, "basketball"), [owned]);
 
   return (
     <div className={s.wrap} ref={wrapRef}>
       <section className={s.hero} aria-label="Collection totals">
         <div className={s.heroHead}>
           <h1>Vault</h1>
-          <p>{cards.length} cards. Values from 90-day sales, else Card Ladder.</p>
+          <p>{owned.length} cards. Values from 90-day sales, else Card Ladder.</p>
         </div>
         <div className={s.heroKpis}>
           <div className={s.big}>
@@ -136,7 +140,7 @@ export default function CollectionView({ cards, weeks, trends, openId }: Collect
       </div>
       <div className={s.controls} ref={controlsRef}>
         <Seg label="Price as" value={scen} onChange={(v) => setScen(v as Scenario)} options={[["now", "Now"], ["10", "PSA 10"], ["9", "PSA 9"], ["8", "PSA 8"]]} />
-        <Seg label="Show" value={stat} onChange={(v) => setStat(v as ShowFilter)} options={[["all", "All"], ["graded", "Graded"], ["raw", "Raw"], ["at_grader", "At PSA"], ["stale", `Stale (${staleCount})`], ...(basketballCount ? [["basketball", `Basketball (${basketballCount})`] as [string, string]] : [])]} />
+        <Seg label="Show" value={stat} onChange={(v) => setStat(v as ShowFilter)} options={[["all", "All"], ["graded", "Graded"], ["raw", "Raw"], ["at_grader", "At PSA"], ["stale", `Stale (${staleCount})`], ...(basketballCount ? [["basketball", `Basketball (${basketballCount})`] as [string, string]] : []), ...(soldCount ? [["sold", `Sold (${soldCount})`] as [string, string]] : [])]} />
         <div className={s.row}>
           <select aria-label="Player" value={player} onChange={(e) => setPlayer(e.target.value)}>
             <option value="">All players</option>

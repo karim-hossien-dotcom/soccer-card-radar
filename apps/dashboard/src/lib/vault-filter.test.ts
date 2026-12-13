@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { matchesShow, sportCount, toSport, type FilterCard, type ShowFilter } from "./vault-filter.ts";
+import { matchesShow, sportCount, toSport, isSold, type FilterCard, type ShowFilter } from "./vault-filter.ts";
 
 // Synthetic cards only.
 const c = (id: string, o: Partial<FilterCard>) => ({ id, status: "raw", stale: false, sport: "soccer" as const, ...o });
@@ -33,4 +33,15 @@ test("sport defaults to soccer", () => {
   assert.equal(toSport("soccer"), "soccer");
   assert.equal(toSport("basketball"), "basketball");
   assert.equal(toSport("hockey"), "soccer");
+});
+
+test("sold cards show only under Sold", () => {
+  const withSold = [...CARDS, c("s-sold", { status: "sold", stale: true }), c("b-sold", { sport: "basketball", status: "sold" })];
+  const of = (show: ShowFilter) => withSold.filter((x) => matchesShow(x, show)).map((x) => x.id);
+  assert.deepEqual(of("sold"), ["s-sold", "b-sold"]);
+  for (const show of ["all", "graded", "raw", "at_grader", "stale", "basketball"] as ShowFilter[]) {
+    assert.ok(!of(show).some((id) => id.endsWith("-sold")), `${show} hides sold cards`);
+  }
+  assert.deepEqual(of("all"), CARDS.map((x) => x.id));
+  assert.equal(withSold.filter(isSold).length, 2);
 });
