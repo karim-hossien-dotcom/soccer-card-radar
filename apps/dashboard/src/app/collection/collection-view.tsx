@@ -13,6 +13,7 @@ import {
   type Scenario, scenarioValue, cardGain, selectionTotals, totalsLabel, missingGradeValue, missingLabel, noGradeValueText, sortKeys, toggleSelection, readStoredSelection, writeStoredSelection,
 } from "@/lib/vault-scenario";
 import { type ShowFilter, matchesShow, sportCount, isSold } from "@/lib/vault-filter";
+import { soldProfit, soldTotals } from "@/lib/vault-sold";
 
 type SortKey = "value" | "gain" | "upside" | "cost" | "date" | "name";
 
@@ -81,6 +82,9 @@ export default function CollectionView({ cards: allCards, weeks, trends, openId 
   // V2b: the top bar totals the filter, or the ticked cards in the filter when any are ticked.
   const totals = useMemo(() => selectionTotals(cards, selected, scen, list), [cards, selected, scen, list]);
   const selSet = useMemo(() => new Set(selected), [selected]);
+  // V5: under Show: Sold the top bar and tiles show cost versus sold price.
+  const soldView = stat === "sold";
+  const sold = useMemo(() => soldTotals(list), [list]);
 
   useEffect(() => {
     const close = () => setZoom(null);
@@ -119,6 +123,15 @@ export default function CollectionView({ cards: allCards, weeks, trends, openId 
           <p>{owned.length} cards. Values from 90-day sales, else Card Ladder.</p>
         </div>
         <div className={s.heroKpis}>
+          {soldView ? (<>
+            <div className={s.big}>
+              <span>Sold for</span>
+              <b><CountUp value={sold.soldFor} /></b>
+              {sold.missing > 0 && <span className={s.missing} data-missing>{sold.missing} with no sale price recorded</span>}
+            </div>
+            <div><span>Cost</span><b><CountUp value={sold.cost} /></b></div>
+            <div><span>Profit</span><b className={tone(sold.profit)}><CountUp value={sold.profit} signed /></b></div>
+          </>) : (<>
           <div className={s.big}>
             <span aria-live="polite">
               {totalsLabel(totals, scen)}
@@ -130,6 +143,7 @@ export default function CollectionView({ cards: allCards, weeks, trends, openId 
           </div>
           <div><span>Cost</span><b><CountUp value={totals.cost} /></b></div>
           <div><span>Gain or loss</span><b className={tone(totals.gain)}><CountUp value={totals.gain} signed /></b></div>
+          </>)}
           <div><span>Cards in view</span><b>{list.length}</b></div>
         </div>
       </section>
@@ -161,7 +175,7 @@ export default function CollectionView({ cards: allCards, weeks, trends, openId 
       <section className={s.grid} aria-label="Cards">
         {list.map((c) => {
           const v = scenarioValue(c, scen);
-          const g = cardGain(c, scen);
+          const g = soldView ? soldProfit(c) : cardGain(c, scen);
           const on = selSet.has(c.id);
           // V1: the tile is a wrapper; the open button and the select checkbox are siblings (no control inside a button).
           return (
@@ -182,9 +196,9 @@ export default function CollectionView({ cards: allCards, weeks, trends, openId 
                 {c.imagePath ? <img src={c.imagePath} alt="" loading="lazy" /> : <div className={s.ph}><span>{c.player}</span></div>}
               </div>
               <div className={s.meta}>
-                <div className={s.pl}>{c.player}{c.stale && <span className={s.staleTag}>stale</span>}</div>
+                <div className={s.pl}>{c.player}{c.stale && !soldView && <span className={s.staleTag}>stale</span>}</div>
                 <div className={s.nums}>
-                  <span className={s.val}>{scen !== "now" && missingGradeValue(c, scen) ? <small data-missing>{noGradeValueText(scen)}</small> : usd(v)}{scen === "now" && c.valueEst ? <small>{estTileTag(c.valueEst)}</small> : null}</span>
+                  <span className={s.val}>{soldView ? <>{usd(c.soldFor)}<small>cost {usd(c.cost ?? 0)}</small></> : scen !== "now" && missingGradeValue(c, scen) ? <small data-missing>{noGradeValueText(scen)}</small> : usd(v)}{scen === "now" && c.valueEst ? <small>{estTileTag(c.valueEst)}</small> : null}</span>
                   <span className={tone(g)}>{signed(g)}</span>
                 </div>
                 {trends[c.id]?.wow ? <div className={`${s.sub} ${tone(trends[c.id].wow)}`}>{signed(trends[c.id].wow)} this week</div> : null}
@@ -296,6 +310,8 @@ function Drawer({ card: c, series, onClose }: { card: CollectionCard; series: { 
           <tr><td>Status</td><td>{STATUS_LABEL[c.status]}</td></tr>
           <tr><td>Date added</td><td>{c.dateAdded ?? "—"}</td></tr>
           <tr><td>Cost basis</td><td>{usd(c.cost, 2)}</td></tr>
+          {c.status === "sold" && <tr><td>Sold for</td><td>{usd(c.soldFor, 2)}</td></tr>}
+          {c.status === "sold" && <tr><td>Profit</td><td className={tone(soldProfit(c))}>{soldProfit(c) !== null ? signed(soldProfit(c)!) : "—"}</td></tr>}
           <tr><td>Value now</td><td>{estDrawerText(c.valueNow, c.valueEst)}</td></tr>
           <tr><td>Priced</td><td className={c.stale ? s.warn : undefined}>{c.compAsOf ? `${c.compGrade} comp, ${c.compAsOf}${c.stale ? " (stale)" : ""}` : "no comp yet"}</td></tr>
           {c.pop && <tr><td>PSA pop</td><td>{c.pop.gem10 ?? "—"} PSA 10 of {c.pop.total ?? "—"} graded{c.pop.gemRate !== null ? ` (${Math.round(c.pop.gemRate * 100)}% gem)` : ""}</td></tr>}

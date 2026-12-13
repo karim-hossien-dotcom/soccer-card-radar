@@ -1,4 +1,5 @@
 import { supabase } from "@soccer-card-radar/db";
+import { splitLedger } from "@/lib/vault-sold";
 import { valueCard, configFromAssumptions, snipeMaxBid, snipeConfigFromAssumptions, type CardStatus, type Decision } from "@soccer-card-radar/shared";
 import { weekOf, toSnapshotRows, changedRows, weeklyTotals, cardTrends, type SnapshotRow, type WeekTotal, type CardTrend } from "./snapshot";
 import { byRecency, vaultComp, maxBidInputs, isSaleComp, type VaultComp } from "@/lib/vault-comp";
@@ -24,6 +25,7 @@ export type CollectionCard = {
   notes: string | null;
   submissionId: string | null;
   cost: number | null;
+  soldFor: number | null; // V5: sum of sale ledger rows; null when none
   valueNow: number | null;
   valueEst: ValueEst | null; // TB2: range/confidence/method when valueNow is an estimate
   psa10: number | null;
@@ -144,7 +146,7 @@ export function buildCollection(rows: RawRows, now: Date = new Date()): Collecti
     const nowComp = vaultComp(comps, curGrade);
     const valueNow = nowComp?.price ?? null;
     const compAsOf = nowComp?.asOf ?? null;
-    const cost = ledger.length ? ledger.reduce((s, l) => s + l.amount, 0) : null;
+    const { cost, soldFor } = splitLedger(ledger);
     const sales = { psa10: at("PSA 10"), psa9: at("PSA 9"), psa8: at("PSA 8"), raw: at("raw") };
     const v = valueCard({ status: card.status, item: card.item, cost, valueUsed: valueNow, comps: sales }, cfg);
     const pop = popBy.get(card.id) ?? null;
@@ -170,6 +172,7 @@ export function buildCollection(rows: RawRows, now: Date = new Date()): Collecti
       notes: card.notes,
       submissionId: card.submissionId,
       cost,
+      soldFor,
       valueNow,
       valueEst: valueEst(nowComp),
       ...v,
