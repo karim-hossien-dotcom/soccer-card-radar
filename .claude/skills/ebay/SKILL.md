@@ -19,7 +19,8 @@ Reads the Vault (values, costs, protected flag) and the one snipe list (SnipeTar
 6. Drafts only. Nothing goes live, is repriced or relisted without Karim's yes for that listing.
 Output: card-mcp ebay/listings-<date>.md (draft | cards | ask | expected net | realistic net | basis).
 
-## Buying: find and save snipes
+## Buying (Dec 16 2026: the snipe app is retired; the grade-hunt job finds raw cards to grade, see the vault skill)
+Kept for history:
 1. For each active SnipeTarget, match live eBay listings by mustInclude/exclude words and item condition
    (graded vs ungraded). The Snipe board does this daily (Vercel cron /api/scan).
 2. Raw listings: photo screen (corners, edges, centering) before a listing is saved as a candidate.

@@ -33,12 +33,19 @@ eBay and Veriswap both read). Supabase project zsubyufjenapkgkwpqzv. Values foll
 - Grading screen checks corners and edge whitening/chipping against PSA, Beckett and TAG points, not only centering.
 - PSA grading cost per card = service fee + its share of return shipping.
 
-## Snipe targets (the one list)
-- Targets come from Karim's eBay watch list and saved searches plus researcher picks he approves.
+## Buying: raw cards to grade (Karim, Dec 16 2026)
+- The old snipe app is retired: all 27 SnipeTargets set inactive Dec 16; the daily scan saved nothing after Nov 14.
+- Buys are found by the grade-hunt job (Tue/Fri, card-mcp rules/grade-hunt-test-2026-12-11.md): RAW cards only, to
+  send to PSA; wide net (PSA 10 pop of 10 or fewer, numbered /10 or lower, /25 and gold /50, strong players old and
+  new, players report rookies); strict photo check every run (front, back and angled light or corner close-ups;
+  unclear = fail). Buys are funded from sales cash; every bid is Karim's.
+
+## Snipe targets (retired Dec 16 2026; kept for history)
+- Targets came from Karim's eBay watch list and saved searches plus researcher picks he approves.
 - Raw, PSA 9 and PSA 10 values per the card-comps rules; compsAsOf on every refresh.
 - Max bid: C5 (EV after 13% eBay fee and grading fee / 2, capped at 80% of raw). No PSA 9 + PSA 10 pair = 80% of raw,
   tagged "[max: 80% raw rule]" and recomputed every run. A stored maxBid without that tag is Karim's and never changed.
-- $500 per 14-day cycle (Assumption snipe_budget).
+- $500 per 14-day cycle (Assumption snipe_budget) belonged to the retired app.
 
 ## Writes need Karim's yes
 Except what an approved job rule covers (prices job: comps, costs, ownership sync, rule max bids). Report first.

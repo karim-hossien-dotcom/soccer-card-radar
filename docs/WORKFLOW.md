@@ -23,11 +23,10 @@ UAT environment: local (`pnpm --filter @soccer-card-radar/dashboard dev`, port 3
 ## Scheduled (run on Karim's computer so Card Ladder in Chrome works; reports saved to the card-mcp project)
 | When (ET) | What | Workstream |
 |---|---|---|
-| Daily 11:47 UTC | eBay auction scan for the Snipe board (Vercel cron /api/scan) | eBay |
-| Daily 12:17 UTC | Log paid wins (Vercel cron /api/snipe/wins) | eBay |
+| Tue/Fri 8:41pm | Grade hunt: raw cards to buy and grade (replaces the retired snipe scan, Dec 16) | eBay |
 | Daily 09:47 ET | Instagram daily prep (send_later in the one card chat) | Social |
 | Daily morning | Veriswap check: offers, interests, asks, ready-to-send list (report only) | Veriswap |
-| Sun 7:43pm | Prices: ownership, costs, values (90-day median, else index-adjusted older sale, else raw x grade multiplier), snipe targets and rule max bids | Vault |
+| Sun 7:43pm | Prices: ownership, costs, values (90-day median, else index-adjusted older sale, else raw x grade multiplier), value rules per card-comps (Dec 9, confirmed Dec 16) | Vault |
 | Sun 11:13pm | Independent price audit (checker, prices mode; report only) | Vault |
 | Mon 1:23pm | Players: form + rookie radar (researcher) | Vault (research) |
 | 1st of month 8:19pm | Photos (checker, photos mode) | Vault |
