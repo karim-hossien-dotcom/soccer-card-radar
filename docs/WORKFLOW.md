@@ -1,6 +1,6 @@
-# Workflow (one coordinator, three workstreams, approval gates) — Nov 19 2026
+# Workflow (one coordinator, four workstreams, approval gates) — Nov 19 2026, social added Dec 16 2026
 
-Karim -> coordinator (main Claude session) -> one of three workstream skills -> report -> [Karim's yes] -> applied.
+Karim -> coordinator (main Claude session) -> one of four workstream skills -> report -> [Karim's yes] -> applied.
 The coordinator is the only writer. Subagents read (researcher) or check (checker). App changes go through the builder.
 
 | Workstream | Skill | Typical output | Gate |
@@ -8,6 +8,7 @@ The coordinator is the only writer. Subagents read (researcher) or check (checke
 | My Vault | vault | values, costs, photos, grading picks, snipe targets | approved job rules; anything else Karim's yes |
 | eBay | ebay | listing drafts (card-mcp ebay/), saved snipe candidates | every listing and every bid: Karim's yes |
 | Veriswap | veriswap | ready-to-send offer list (card-mcp veriswap/) | every offer: Karim's "send N" |
+| Social | social | Instagram posts in the Command Center queue | every post: Karim's approval in the Command Center |
 
 | Helper | When | Output |
 |---|---|---|
@@ -24,6 +25,7 @@ UAT environment: local (`pnpm --filter @soccer-card-radar/dashboard dev`, port 3
 |---|---|---|
 | Daily 11:47 UTC | eBay auction scan for the Snipe board (Vercel cron /api/scan) | eBay |
 | Daily 12:17 UTC | Log paid wins (Vercel cron /api/snipe/wins) | eBay |
+| Daily 09:47 ET | Instagram daily prep (send_later in the one card chat) | Social |
 | Daily morning | Veriswap check: offers, interests, asks, ready-to-send list (report only) | Veriswap |
 | Sun 7:43pm | Prices: ownership, costs, values (90-day median, else index-adjusted older sale, else raw x grade multiplier), snipe targets and rule max bids | Vault |
 | Sun 11:13pm | Independent price audit (checker, prices mode; report only) | Vault |

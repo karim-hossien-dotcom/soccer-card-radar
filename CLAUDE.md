@@ -29,8 +29,10 @@ behind a login), Supabase Postgres (project zsubyufjenapkgkwpqzv). The repo is P
 - A job is not done while items are open: retry blocked or conflicting items by another route, then a verifier agent;
   the report's first line says "Complete" or "Incomplete: N items open" with the reason for each.
 
-## How the work is organised (Karim, Nov 19 2026)
-One coordinator (the main Claude session) runs three workstream skills and is the only writer. Subagents only read
+## How the work is organised (Karim, Nov 19 2026; one chat and social added Dec 16 2026)
+One coordinator (the main Claude session) runs four workstream skills and is the only writer. There is ONE card chat
+(Karim, Dec 16 2026): every request, scheduled reminder and handoff lands in it; the old "Cards project restructure"
+chat is retired. Each session starts by reading open owner "Claude" rows in the Command Center (data/cc/asks). Subagents only read
 (research in parallel) or check (clean context). Rules live in one place: .claude/skills/card-comps.
 
 | Workstream skill | Covers |
@@ -38,6 +40,7 @@ One coordinator (the main Claude session) runs three workstream skills and is th
 | vault (.claude/skills/vault) | intake, costs, values, photos and grading checks, the one snipe target list |
 | ebay (.claude/skills/ebay) | listing drafts and posts; finding and saving snipes for the Vault's targets |
 | veriswap (.claude/skills/veriswap) | trade-ups and good deals, bundles, offers for Karim's yes |
+| social (.claude/skills/social) | Instagram @futball_kollection: weekly calendar, post builds, Command Center approval, posting reminders |
 
 | Agent (.claude/agents) | Does | Writes |
 |---|---|---|
