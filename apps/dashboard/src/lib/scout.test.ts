@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  loadScout, topRookies, clubMarkers, findPlayer, allPlayers, markerOf, safeUrl, ebayUrl, flyFrame, dragView, facing,
+  loadScout, topRookies, clubMarkers, findPlayer, allPlayers, markerOf, safeUrl, ebayUrl, flyFrame, dragView, dragIntent, facing,
   fmtCount, fmtRating, fmtDay, fmtGoalsAssists, cardLine, isIsoDay, EBAY_HOSTS, CITY_ZOOM, HOME_ZOOM, TOP_N, DASH,
 } from "./scout.ts";
 
@@ -210,6 +210,17 @@ test("AC4 spin: dragging turns the globe with the finger and never flips over th
   assert.ok(far.lng >= -180 && far.lng <= 180);
   assert.equal(facing({ lng: 7, lat: 51, zoom: 1 }, 51.5, 7.5), true);
   assert.equal(facing({ lng: 7, lat: 51, zoom: 1 }, -51, -173), false);
+});
+
+test("touch drags: a finger spins the globe only once it has moved mostly sideways; a vertical swipe never does", () => {
+  assert.equal(dragIntent(0, 0, true), "wait");
+  assert.equal(dragIntent(5, -7, true), "wait");        // under the slop: nothing moves yet
+  assert.equal(dragIntent(2, 9, true), "scroll");       // the first few pixels of a page scroll
+  assert.equal(dragIntent(0, -120, true), "scroll");
+  assert.equal(dragIntent(20, 20, true), "scroll");     // a diagonal is not "mostly sideways"
+  assert.equal(dragIntent(-12, 3, true), "spin");
+  assert.equal(dragIntent(60, -30, true), "spin");
+  for (const [dx, dy] of [[0, 0], [1, 40], [40, 1]]) assert.equal(dragIntent(dx!, dy!, false), "spin"); // mouse: at once, any direction
 });
 
 test("display text: a missing value is a dash, never a zero or a price", () => {

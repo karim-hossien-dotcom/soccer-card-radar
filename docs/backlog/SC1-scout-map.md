@@ -100,3 +100,22 @@ Fixed in a separate commit on feat/SC1 (local only: not pushed).
   on the fixture 44/44 (1280 and 390); login 2/2. Screenshots regenerated in docs/backlog/uat/SC1/ (scout-volume-* are
   the fixture; all synthetic).
 - Open: checker re-check of the fix commit; Karim's "ship".
+
+## Checker re-check and fixes (relayed by the coordinator Dec 22 2026: the three Important fixes pass; 1 new Important, 2 Minor)
+Fixed in a third builder commit on feat/SC1 (local only: not pushed). `src/data/scout.json` (real data since 7b28519) not touched.
+- Important (UAT hard-wired to the sample in the shipped file): the two-player sample now lives in
+  `test/uat/fixtures/sc1-sample.json` and the flow run needs `SCOUT_FIXTURE` pointing at it (it stops with a message
+  otherwise). New `REAL=1` run on the shipped file names no player: every league in the file listed (10), top 5 per
+  league, every listed rookie opened, every link https and new-tab, no price text, no horizontal overflow, panel fits,
+  at 1280 and 390.
+- Minor (swipe asserted by style only): the 390 flow now sends real touch swipes to the globe (CDP touch events) and
+  checks `window.scrollY`: up and down scroll the page and leave the globe alone; sideways spins it and does not scroll.
+- Minor (a scroll swipe tilted the globe first): a touch moves nothing until it has travelled 8px and is mostly sideways
+  (`dragIntent` in scout.ts, unit-tested); a mostly vertical one never moves the globe; `pointercancel` puts the view
+  back. Mouse drags are unchanged. The swipe UAT fails on the previous globe.tsx (tilt of 3.5 degrees) and passes now.
+- Results: dashboard tests 152/152 (21 in scout.test.ts), shared 152/152, `pnpm build` 5/5 green. UAT (Chrome, port 3100):
+  flow on the sample fixture 88/88; volume fixture 44/44; real data 26/26 (49 rookies, 347 links: 196 eBay, 102 Watch);
+  login 2/2. The loader keeps everything in the real file (196/196 eBay links, 102/102 highlights, 49/49 sources and
+  ratings, 239/239 games; 40 city markers, no rookie without coordinates).
+- Screenshots: docs/backlog/uat/SC1/ (scout-real-* are the shipped data; the rest are synthetic fixtures).
+- Open: checker re-check of this commit; Karim's "ship".

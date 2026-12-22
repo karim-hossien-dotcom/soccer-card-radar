@@ -5,7 +5,7 @@ import { geoGraticule10, geoOrthographic, geoPath } from "d3-geo";
 import { feature, mesh } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import atlas from "world-atlas/countries-110m.json";
-import { CITY_ZOOM, HOME_ZOOM, dragView, facing, flyFrame, type GlobeView, type ScoutMarker } from "@/lib/scout";
+import { CITY_ZOOM, HOME_ZOOM, dragIntent, dragView, facing, flyFrame, type GlobeView, type ScoutMarker } from "@/lib/scout";
 import s from "./scout.module.css";
 
 const SIZE = 600, R = 280, FLY_MS = 1200;
@@ -27,7 +27,7 @@ export default function Globe({ markers, selectedId, target, start, onPick }: {
   viewRef.current = view;
   const svgRef = useRef<SVGSVGElement>(null);
   const raf = useRef(0);
-  const drag = useRef<{ id: number; x: number; y: number; moved: number } | null>(null);
+  const drag = useRef<{ id: number; x: number; y: number; x0: number; y0: number; moved: number; mode: "wait" | "spin" | "scroll"; from: GlobeView } | null>(null);
 
   const fly = (to: GlobeView) => {
     cancelAnimationFrame(raf.current);
@@ -53,11 +53,16 @@ export default function Globe({ markers, selectedId, target, start, onPick }: {
     if (!e.isPrimary || e.button !== 0) return; // a second finger or a side button never starts or steers a spin
     cancelAnimationFrame(raf.current);
     setFlying(false);
-    const id = e.pointerId;
-    drag.current = { id, x: e.clientX, y: e.clientY, moved: 0 };
+    const id = e.pointerId, touch = e.pointerType !== "mouse";
+    drag.current = { id, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, moved: 0, mode: "wait", from: viewRef.current };
     const move = (ev: PointerEvent) => {
       const d = drag.current;
-      if (!d || ev.pointerId !== d.id) return;
+      if (!d || ev.pointerId !== d.id || d.mode === "scroll") return;
+      // A finger that starts a page scroll on the globe must not tilt it: nothing moves until the drag is mostly sideways.
+      if (d.mode === "wait") {
+        d.mode = dragIntent(ev.clientX - d.x0, ev.clientY - d.y0, touch);
+        if (d.mode !== "spin") return;
+      }
       const dx = ev.clientX - d.x, dy = ev.clientY - d.y;
       d.x = ev.clientX; d.y = ev.clientY; d.moved += Math.abs(dx) + Math.abs(dy);
       const px = ((svgRef.current?.clientWidth ?? SIZE) / SIZE) * R * viewRef.current.zoom;
@@ -65,6 +70,8 @@ export default function Globe({ markers, selectedId, target, start, onPick }: {
     };
     const up = (ev: PointerEvent) => {
       if (ev.pointerId !== id) return;
+      // The browser took the gesture for a scroll after all: put the globe back where the finger found it.
+      if (ev.type === "pointercancel" && drag.current) setView(drag.current.from);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", up);

@@ -1,9 +1,11 @@
-// SC1 UAT: Scout rookie travel map (/scout). Sample data only (src/data/scout.json: "Sample Player A/B").
-// Needs: next dev --port 3100 (no AUTH_PASSWORD); then node test/uat/sc1.uat.js
-// Volume check (about 10 leagues x 5 rookies, long names; synthetic): node test/uat/make-sc1-fixture.js $F;
-//   SCOUT_FIXTURE=$F next dev --port 3100; then VOLUME=1 node test/uat/sc1.uat.js
-// Login check (run on its own: two next dev servers share .next and break each other): stop the server above, then
-// AUTH_PASSWORD=<any throwaway> next dev --port 3100, then LOGIN_ONLY=1 LOCKED_BASE=http://localhost:3100 node test/uat/sc1.uat.js
+// SC1 UAT: Scout rookie travel map (/scout). Three runs, one dev server at a time (two share .next and break each other):
+// 1. Flow (synthetic two-player sample, test/uat/fixtures/sc1-sample.json; all flow screenshots come from it):
+//      SCOUT_FIXTURE=$PWD/test/uat/fixtures/sc1-sample.json next dev --port 3100; then node test/uat/sc1.uat.js
+// 2. Volume (synthetic, about 10 leagues x 5 rookies, long names): node test/uat/make-sc1-fixture.js $F;
+//      SCOUT_FIXTURE=$F next dev --port 3100; then VOLUME=1 node test/uat/sc1.uat.js
+// 3. Real data (the shipped src/data/scout.json, whatever it holds; asserts nothing about who is in it):
+//      next dev --port 3100; then REAL=1 node test/uat/sc1.uat.js
+// Login check: AUTH_PASSWORD=<any throwaway> next dev --port 3100, then LOGIN_ONLY=1 LOCKED_BASE=http://localhost:3100 node test/uat/sc1.uat.js
 const fs = require('fs');
 const { chromium } = require('playwright');
 const SHOTS = process.env.SHOTS || 'docs/backlog/uat/SC1';
@@ -36,7 +38,7 @@ const PRICE = /[$€£]\s?\d|\bprice|\bvalue\b|\bbid\b|\bcost\b/i;
 (async () => {
   fs.mkdirSync(SHOTS, { recursive: true });
   const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
-  const FLOW = !process.env.LOGIN_ONLY && !process.env.VOLUME;
+  const FLOW = !process.env.LOGIN_ONLY && !process.env.VOLUME && !process.env.REAL;
   for (const [name, viewport] of FLOW ? [['1280', { width: 1280, height: 900 }], ['390', { width: 390, height: 844 }]] : []) {
     const ctx = await b.newContext({ viewport, hasTouch: name === '390' });
     const p = await ctx.newPage();
@@ -44,6 +46,7 @@ const PRICE = /[$€£]\s?\d|\bprice|\bvalue\b|\bbid\b|\bcost\b/i;
     p.on('console', (m) => { if (m.type() === 'error' && !/favicon|Failed to load resource/.test(m.text())) errs.push(m.text()); });
     const r = await p.goto(`${BASE}/scout`, { waitUntil: 'networkidle' });
     ok(r.status() === 200, `${name}: /scout 200`);
+    if (!/Sample Player A/.test(await p.locator('main').innerText())) { console.error('FAIL the flow run needs the sample: start the server with SCOUT_FIXTURE=test/uat/fixtures/sc1-sample.json (absolute path)'); process.exit(1); }
 
     // AC2 nav: one Scout entry, current.
     const tabs = (await p.locator('nav[aria-label="Sections"] a').allInnerTexts()).map(norm);
@@ -118,6 +121,34 @@ const PRICE = /[$€£]\s?\d|\bprice|\bvalue\b|\bbid\b|\bcost\b/i;
     ok(norm(await ebay.first().innerText()) === 'Numbered parallels', `${name}: eBay button uses the label`);
     ok(await noOverflow(p), `${name}: no horizontal scroll (after)`);
     await shot(p, `scout-after-flyto-${name}`);
+
+    // Checker (re-check) 2 and 3: real touch swipes on the globe. Up/down scrolls the page and leaves the globe alone;
+    // sideways spins the globe and leaves the page alone.
+    if (name === '390') {
+      const cdp = await ctx.newCDPSession(p);
+      const swipe = async (dx, dy) => {
+        await p.locator('[data-globe]').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+        await p.waitForTimeout(150);
+        const g = await p.locator('[data-globe] svg').boundingBox();
+        const x = g.x + g.width / 2, y = g.y + g.height * 0.6, n = 12;
+        const y0 = await p.evaluate(() => window.scrollY), c0 = String(await center(p));
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] });
+        for (let i = 1; i <= n; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + (dx * i) / n, y: y + (dy * i) / n, id: 1 }] }); await p.waitForTimeout(16); }
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await p.waitForTimeout(500);
+        return { scrolled: (await p.evaluate(() => window.scrollY)) - y0, spun: String(await center(p)) !== c0, c0, c1: String(await center(p)) };
+      };
+      const up = await swipe(4, -160);
+      ok(up.scrolled > 60, `${name}: a finger swiping up on the globe scrolls the page (scrollY +${up.scrolled})`);
+      ok(!up.spun, `${name}: that swipe does not move the globe (${up.c0} -> ${up.c1})`);
+      const down = await swipe(-3, 160);
+      ok(down.scrolled < -60 && !down.spun, `${name}: swiping down scrolls back, globe still (${down.scrolled}, ${down.c0} -> ${down.c1})`);
+      const side = await swipe(-120, 6);
+      ok(side.spun && Math.abs(side.scrolled) < 2, `${name}: a sideways finger drag spins the globe and does not scroll (${side.c0} -> ${side.c1}, scrollY ${side.scrolled})`);
+      // back to the city for the next steps
+      await p.locator('[data-leagues] button', { hasText: 'Sample Player A' }).click();
+      await landed(p, 51.51, 7.47);
+    }
 
     // Whole globe, then AC5 fly-to from a marker; AC8 empty states for Player B.
     await p.locator('button', { hasText: 'Whole globe' }).click();
@@ -214,6 +245,59 @@ const PRICE = /[$€£]\s?\d|\bprice|\bvalue\b|\bbid\b|\bcost\b/i;
     ok(/No map location for this club yet\./.test(await panel.innerText()) && String(await center(p)) === String(before), `volume ${name}: no coordinates -> panel opens, globe does not move`);
     ok(!PRICE.test(await p.locator('body').innerText()), `volume ${name}: no price text`);
     ok(errs.length === 0, `volume ${name}: no page errors (${errs.join(' | ')})`);
+    await ctx.close();
+  }
+
+  // Real data: the shipped scout.json. Nothing here names a player: it checks the page holds up on whatever is shipped.
+  if (process.env.REAL) for (const [name, viewport] of [['1280', { width: 1280, height: 900 }], ['390', { width: 390, height: 844 }]]) {
+    const shipped = JSON.parse(fs.readFileSync(require('path').join(__dirname, '../../src/data/scout.json'), 'utf8'));
+    const ctx = await b.newContext({ viewport, hasTouch: name === '390', reducedMotion: 'reduce' });
+    const p = await ctx.newPage();
+    const errs = []; p.on('pageerror', (e) => errs.push(String(e)));
+    const r = await p.goto(`${BASE}/scout`, { waitUntil: 'networkidle' });
+    ok(r.status() === 200, `real ${name}: /scout 200`);
+    const leagues = p.locator('[data-leagues] [data-league]');
+    const listed = await leagues.evaluateAll((ls) => ls.map((l) => l.dataset.league));
+    ok(listed.length === shipped.leagues.length && shipped.leagues.every((l) => listed.includes(l.league)), `real ${name}: every league in the file is listed (${listed.length} of ${shipped.leagues.length})`);
+    ok(listed.length === 10, `real ${name}: 10 leagues listed`);
+    const perLeague = await leagues.evaluateAll((ls) => ls.map((l) => l.querySelectorAll('ol > li').length));
+    ok(perLeague.every((n, i) => n === Math.min(5, shipped.leagues.find((l) => l.league === listed[i]).players.length)), `real ${name}: top 5 (or all, if fewer) per league (${perLeague})`);
+    ok(await noOverflow(p), `real ${name}: no horizontal scroll`);
+    ok(await inView(p, LOGOUT), `real ${name}: Log out is in view`);
+    ok(await fitsWidth(p, '[data-leagues] [data-league]'), `real ${name}: names stay inside the league list`);
+    await shot(p, `scout-real-before-${name}`);
+
+    // Open every listed rookie: links, prices, overflow, panel fit.
+    const rows = p.locator('[data-leagues] ol > li button');
+    const total = await rows.count();
+    const bad = []; let links = 0, watch = 0, ebay = 0, flown = 0, withMarker = 0;
+    for (let i = 0; i < total; i++) {
+      await rows.nth(i).scrollIntoViewIfNeeded();
+      const who = norm(await rows.nth(i).locator('b').innerText());
+      await rows.nth(i).click();
+      await p.waitForFunction((w) => document.querySelector('aside[aria-label="Player"] h2')?.textContent.trim() === w, who, { timeout: 3000 }).catch(() => bad.push(`${who}: panel did not open`));
+      await p.waitForTimeout(60);
+      const as = await p.locator('main a[href]').evaluateAll((els) => els.map((a) => ({ href: a.href, raw: a.getAttribute('href'), target: a.target, rel: a.rel, text: a.textContent.trim() })));
+      for (const a of as) {
+        links += 1; if (a.text === 'Watch') watch += 1; if (/(^|\.)ebay\./.test(new URL(a.href).hostname)) ebay += 1;
+        if (!/^https:\/\//.test(a.raw)) bad.push(`${who}: not https: ${a.raw}`);
+        if (a.target !== '_blank' || !/noopener/.test(a.rel)) bad.push(`${who}: not a safe new-tab link: ${a.raw}`);
+      }
+      if (PRICE.test(await p.locator('main').innerText())) bad.push(`${who}: price text`);
+      if (!(await noOverflow(p))) bad.push(`${who}: horizontal overflow`);
+      if (!(await fitsWidth(p, 'aside[aria-label="Player"]'))) bad.push(`${who}: something pokes out of the panel`);
+      const noPlace = /No map location for this club yet\./.test(await p.locator('aside[aria-label="Player"]').innerText());
+      if (!noPlace) { withMarker += 1; if ((await p.locator('[data-marker][data-on]').count()) === 1 && (await globe(p).getAttribute('data-zoom')) === '2.60') flown += 1; else bad.push(`${who}: globe did not go to the city`); }
+    }
+    const expected = shipped.leagues.reduce((n, l) => n + Math.min(5, l.players.length), 0);
+    ok(total === expected, `real ${name}: ${total} rookies listed (file: ${expected})`);
+    ok(bad.length === 0, `real ${name}: all ${total} rookies open clean: every link https and new-tab, no price text, no overflow, panel fits (${bad.slice(0, 5).join(' | ')})`);
+    ok(links > 0 && ebay > 0, `real ${name}: ${links} links checked (${ebay} eBay, ${watch} Watch)`);
+    ok(flown === withMarker, `real ${name}: ${flown} of ${withMarker} rookies with a place fly to their city (${total - withMarker} without coordinates)`);
+    ok(!PRICE.test(await p.locator('body').innerText()), `real ${name}: no price, value, bid or cost text on the page`);
+    ok(errs.length === 0, `real ${name}: no page errors (${errs.join(' | ')})`);
+    await rows.nth(0).scrollIntoViewIfNeeded(); await rows.nth(0).click(); await p.waitForTimeout(200);
+    await shot(p, `scout-real-panel-${name}`);
     await ctx.close();
   }
 

@@ -226,6 +226,17 @@ export function dragView(v: GlobeView, dx: number, dy: number, radius: number): 
   return { lng: wrapLng(v.lng - dx * perPx), lat: clampLat(v.lat + dy * perPx), zoom: v.zoom };
 }
 
+/** What a touch that has moved (dx, dy) pixels since it went down means. The globe sits in a page that scrolls, so a
+ * finger must travel a little and mostly sideways before it spins the globe; a mostly vertical one is a page scroll and
+ * never moves the globe. A mouse has no such conflict and spins at once. */
+export const DRAG_SLOP_PX = 8;
+export function dragIntent(dx: number, dy: number, touch: boolean): "wait" | "spin" | "scroll" {
+  if (!touch) return "spin";
+  const ax = Math.abs(dx), ay = Math.abs(dy);
+  if (Math.max(ax, ay) < DRAG_SLOP_PX) return "wait";
+  return ax > ay * 1.5 ? "spin" : "scroll";
+}
+
 /** Is this point on the half of the globe facing the viewer? */
 export function facing(v: GlobeView, lat: number, lng: number): boolean {
   const r = Math.PI / 180;
