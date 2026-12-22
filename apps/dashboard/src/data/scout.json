@@ -1,59 +1,5261 @@
 {
-  "updated": "2026-12-22",
-  "leagues": [
+ "updated": "2026-12-22",
+ "leagues": [
+  {
+   "league": "Premier League",
+   "country": "England",
+   "players": [
     {
-      "league": "Sample League One",
-      "country": "Germany",
-      "players": [
-        {
-          "rank": 1,
-          "player": "Sample Player A",
-          "age": 19,
-          "club": "Sample Club A",
-          "city": "Dortmund",
-          "lat": 51.5136,
-          "lng": 7.4653,
-          "cards": [
-            { "set": "Sample Chrome Set", "season": "2025-26", "card_number": "101" },
-            { "set": "Sample Base Set", "season": "2025-26", "card_number": "27" }
-          ],
-          "stats": { "apps": 14, "starts": 11, "goals": 5, "assists": 3, "rating": 7.31 },
-          "games": [
-            { "date": "2026-12-13", "opponent": "Sample Club C", "score": "2-1", "rating": 7.9, "minutes": 90, "goals": 1, "assists": 0, "highlight_url": "https://example.com/sample-highlight" },
-            { "date": "2026-12-06", "opponent": "Sample Club D", "score": "0-0", "rating": 6.8, "minutes": 74, "goals": 0, "assists": 0, "highlight_url": null },
-            { "date": "2026-11-29", "opponent": "Sample Club E", "score": "3-2", "rating": null, "minutes": 21, "goals": 0, "assists": 1, "highlight_url": null }
-          ],
-          "ebay": [
-            { "label": "Numbered parallels", "url": "https://www.ebay.com/sch/i.html?_nkw=sample+player+a+numbered" },
-            { "label": "Autographs", "url": "https://www.ebay.com/sch/i.html?_nkw=sample+player+a+auto" }
-          ],
-          "source_url": "https://example.com/sample-player-a"
-        }
-      ]
+     "rank": 1,
+     "player": "Johan Manzambi",
+     "age": 21,
+     "club": "Aston Villa",
+     "city": "Birmingham",
+     "lat": 52.4862,
+     "lng": -1.8904,
+     "cards": [
+      {
+       "set": "2025-26 Donruss Road to FIFA World Cup 26 (Rated Rookie)",
+       "season": "",
+       "card_number": "250"
+      }
+     ],
+     "stats": {
+      "apps": 13,
+      "starts": 12,
+      "goals": 3,
+      "assists": 6,
+      "rating": 7.59
+     },
+     "games": [
+      {
+       "date": "2026-12-21",
+       "opponent": "Chelsea (away)",
+       "score": "Chelsea 0-2 Aston Villa",
+       "rating": 8.5,
+       "minutes": 78,
+       "goals": 0,
+       "assists": 1,
+       "highlight_url": "https://www.skysports.com/football/chelsea-vs-aston-villa/video/6135949337861911232"
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Coventry City (away)",
+       "score": "Coventry City 0-6 Aston Villa",
+       "rating": 8.7,
+       "minutes": 56,
+       "goals": 1,
+       "assists": 1,
+       "highlight_url": "https://www.skysports.com/football/coventry-vs-aston-villa/report/559586"
+      },
+      {
+       "date": "2026-12-05",
+       "opponent": "Crystal Palace (home)",
+       "score": "Aston Villa 3-3 Crystal Palace",
+       "rating": 7.0,
+       "minutes": 45,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.skysports.com/football/video/13620476/aston-villa-3-3-crystal-palace-premier-league-highlights"
+      },
+      {
+       "date": "2026-12-02",
+       "opponent": "Everton (home)",
+       "score": "Aston Villa 2-1 Everton",
+       "rating": 6.9,
+       "minutes": 85,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.skysports.com/premier-league-highlights/video/13619361/aston-villa-2-1-everton-premier-league-highlights"
+      },
+      {
+       "date": "2026-11-28",
+       "opponent": "Ipswich Town (away)",
+       "score": "Ipswich Town 2-2 Aston Villa",
+       "rating": 8.5,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 1,
+       "highlight_url": "https://www.skysports.com/football/video/13617794/ipswich-town-2-2-aston-villa-premier-league-highlights"
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Johan+Manzambi+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Johan+Manzambi+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Johan+Manzambi+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Johan+Manzambi+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1520063/johan-manzambi"
     },
     {
-      "league": "Sample League Two",
-      "country": "Portugal",
-      "players": [
-        {
-          "rank": 1,
-          "player": "Sample Player B",
-          "age": 18,
-          "club": "Sample Club B",
-          "city": "Lisbon",
-          "lat": 38.7223,
-          "lng": -9.1393,
-          "cards": [
-            { "set": "Sample Chrome Set", "season": "2025-26", "card_number": "88" }
-          ],
-          "stats": { "apps": 3, "starts": 0, "goals": 0, "assists": 0, "rating": null },
-          "games": [],
-          "ebay": [
-            { "label": "Numbered parallels", "url": "https://www.ebay.com/sch/i.html?_nkw=sample+player+b+numbered" }
-          ],
-          "source_url": "https://example.com/sample-player-b"
-        }
-      ]
+     "rank": 2,
+     "player": "Luka Vuskovic",
+     "age": 19,
+     "club": "Brighton & Hove Albion",
+     "city": "Brighton",
+     "lat": 50.8225,
+     "lng": -0.1372,
+     "cards": [
+      {
+       "set": "2025-26 Donruss Road to FIFA World Cup 26 (Rated Rookie)",
+       "season": "",
+       "card_number": "215"
+      },
+      {
+       "set": "Topps Bundesliga International Stars",
+       "season": "2025-26",
+       "card_number": ""
+      },
+      {
+       "set": "Topps Chrome Bundesliga",
+       "season": "2025-26",
+       "card_number": "35"
+      },
+      {
+       "set": "Topps True Football Bundesliga",
+       "season": "2025-26",
+       "card_number": "AOF-LV; ARG-LV; TDA-VG; TJRA-LV; TS-LV; TS-LVU; RA-LV"
+      }
+     ],
+     "stats": {
+      "apps": 16,
+      "starts": 16,
+      "goals": 1,
+      "assists": 0,
+      "rating": 7.41
+     },
+     "games": [
+      {
+       "date": "2026-12-20",
+       "opponent": "Ipswich Town (home)",
+       "score": "Brighton & Hove Albion 4-0 Ipswich Town",
+       "rating": 8.1,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.skysports.com/football/brighton-and-hove-albion-vs-ipswich-town/video/7641190721675258232"
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Everton (home)",
+       "score": "Brighton & Hove Albion 2-1 Everton",
+       "rating": 8.5,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.skysports.com/football/brighton-vs-everton/report/559585"
+      },
+      {
+       "date": "2026-12-05",
+       "opponent": "Nottingham Forest (away)",
+       "score": "Nottingham Forest 0-0 Brighton & Hove Albion",
+       "rating": 8.1,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.skysports.com/football/video/13620556/nottingham-forest-0-0-brighton-premier-league-highlights"
+      },
+      {
+       "date": "2026-12-02",
+       "opponent": "AFC Bournemouth (away)",
+       "score": "AFC Bournemouth 0-0 Brighton & Hove Albion",
+       "rating": 7.6,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.skysports.com/premier-league-highlights/video/13619353/bournemouth-0-0-brighton-premier-league-highlights"
+      },
+      {
+       "date": "2026-11-29",
+       "opponent": "Newcastle United (home)",
+       "score": "Brighton & Hove Albion 0-1 Newcastle United",
+       "rating": 6.1,
+       "minutes": 44,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.skysports.com/football/video/13618031/brighton-0-1-newcastle-premier-league-highlights"
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Luka+Vuskovic+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Luka+Vuskovic+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Luka+Vuskovic+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Luka+Vuskovic+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1413996/luka-vuskovic"
+    },
+    {
+     "rank": 3,
+     "player": "Jérémy Jacquet",
+     "age": 21,
+     "club": "Liverpool",
+     "city": "Liverpool",
+     "lat": 53.4084,
+     "lng": -2.9916,
+     "cards": [
+      {
+       "set": "Topps Premier League (Flagship)",
+       "season": "2026-27",
+       "card_number": "161"
+      },
+      {
+       "set": "Topps Gold Premier League",
+       "season": "2026-27",
+       "card_number": "195"
+      },
+      {
+       "set": "2026-27 Topps FC Collector Tin (11 club tins)",
+       "season": "",
+       "card_number": "4"
+      },
+      {
+       "set": "2025-26 Panini Select Ligue 1",
+       "season": "",
+       "card_number": "74"
+      },
+      {
+       "set": "2025-26 Panini Select Ligue 1",
+       "season": "",
+       "card_number": "Select Future #14"
+      }
+     ],
+     "stats": {
+      "apps": 16,
+      "starts": 16,
+      "goals": 0,
+      "assists": 0,
+      "rating": 7.32
+     },
+     "games": [
+      {
+       "date": "2026-12-19",
+       "opponent": "Tottenham Hotspur (home)",
+       "score": "Liverpool 2-1 Tottenham Hotspur",
+       "rating": 7.6,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.skysports.com/football/liverpool-vs-tottenham-hotspur/report/559600"
+      },
+      {
+       "date": "2026-12-12",
+       "opponent": "Leeds United (home)",
+       "score": "Liverpool 0-0 Leeds United",
+       "rating": 7.6,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.skysports.com/football/video/13623103/liverpool-0-0-leeds-united-premier-league-highlights"
+      },
+      {
+       "date": "2026-12-05",
+       "opponent": "Chelsea (away)",
+       "score": "Chelsea 3-0 Liverpool",
+       "rating": 6.0,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.skysports.com/football/video/13620304/chelsea-3-0-liverpool-premier-league-highlights"
+      },
+      {
+       "date": "2026-12-02",
+       "opponent": "Sunderland (home)",
+       "score": "Liverpool 2-1 Sunderland",
+       "rating": 7.7,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.skysports.com/football/video/13619329/liverpool-2-1-sunderland-premier-league-highlights"
+      },
+      {
+       "date": "2026-11-29",
+       "opponent": "Everton (away)",
+       "score": "Everton 1-1 Liverpool",
+       "rating": 7.4,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.skysports.com/football/video/13617950/everton-1-1-liverpool-premier-league-highlights"
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=J%C3%A9r%C3%A9my+Jacquet+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=J%C3%A9r%C3%A9my+Jacquet+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=J%C3%A9r%C3%A9my+Jacquet+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=J%C3%A9r%C3%A9my+Jacquet+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1473534/jeremy-jacquet"
+    },
+    {
+     "rank": 4,
+     "player": "Alysson Edward",
+     "age": 20,
+     "club": "Aston Villa",
+     "city": "Birmingham",
+     "lat": 52.4862,
+     "lng": -1.8904,
+     "cards": [
+      {
+       "set": "Topps Premier League (Flagship)",
+       "season": "2026-27",
+       "card_number": "45"
+      },
+      {
+       "set": "Topps Gold Premier League",
+       "season": "2026-27",
+       "card_number": "200"
+      }
+     ],
+     "stats": {
+      "apps": 15,
+      "starts": 8,
+      "goals": 8,
+      "assists": 0,
+      "rating": 7.29
+     },
+     "games": [
+      {
+       "date": "2026-12-21",
+       "opponent": "Chelsea (away)",
+       "score": "Chelsea 0-2 Aston Villa",
+       "rating": 8.8,
+       "minutes": 73,
+       "goals": 2,
+       "assists": 0,
+       "highlight_url": "https://www.skysports.com/football/chelsea-vs-aston-villa/video/6135949337861911232"
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Coventry City (away)",
+       "score": "Coventry City 0-6 Aston Villa",
+       "rating": 8.6,
+       "minutes": 15,
+       "goals": 2,
+       "assists": 0,
+       "highlight_url": "https://www.skysports.com/football/coventry-vs-aston-villa/report/559586"
+      },
+      {
+       "date": "2026-12-05",
+       "opponent": "Crystal Palace (home)",
+       "score": "Aston Villa 3-3 Crystal Palace",
+       "rating": 8.0,
+       "minutes": 45,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": "https://www.skysports.com/football/video/13620476/aston-villa-3-3-crystal-palace-premier-league-highlights"
+      },
+      {
+       "date": "2026-12-02",
+       "opponent": "Everton (home)",
+       "score": "Aston Villa 2-1 Everton",
+       "rating": 6.9,
+       "minutes": 45,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.skysports.com/premier-league-highlights/video/13619361/aston-villa-2-1-everton-premier-league-highlights"
+      },
+      {
+       "date": "2026-11-28",
+       "opponent": "Ipswich Town (away)",
+       "score": "Ipswich Town 2-2 Aston Villa",
+       "rating": 7.8,
+       "minutes": 68,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": "https://www.skysports.com/football/video/13617794/ipswich-town-2-2-aston-villa-premier-league-highlights"
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Alysson+Edward+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Alysson+Edward+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Alysson+Edward+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Alysson+Edward+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1656860/alysson-edward"
+    },
+    {
+     "rank": 5,
+     "player": "Archie Gray",
+     "age": 20,
+     "club": "Tottenham Hotspur",
+     "city": "London",
+     "lat": 51.5074,
+     "lng": -0.1278,
+     "cards": [
+      {
+       "set": "Topps Chrome UEFA Club Competitions",
+       "season": "2024-25",
+       "card_number": "170"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2024-25",
+       "card_number": "102"
+      },
+      {
+       "set": "Topps UEFA Club Competitions (flagship)",
+       "season": "2024-25",
+       "card_number": "170"
+      },
+      {
+       "set": "Topps Inception UEFA Club Competitions",
+       "season": "2024-25",
+       "card_number": "23"
+      },
+      {
+       "set": "Panini Prizm Premier League",
+       "season": "2024-25",
+       "card_number": "76"
+      },
+      {
+       "set": "Panini Select Premier League",
+       "season": "2024-25",
+       "card_number": "8"
+      },
+      {
+       "set": "Panini Select Premier League",
+       "season": "2024-25",
+       "card_number": "236"
+      },
+      {
+       "set": "Panini Impeccable Premier League (Rookie Metal insert)",
+       "season": "2024-25",
+       "card_number": "Rookie Metal 1"
+      },
+      {
+       "set": "Topps Merlin UEFA Club Competitions",
+       "season": "2024-25",
+       "card_number": "65"
+      },
+      {
+       "set": "2024-25 Panini Select FIFA (RC)",
+       "season": "",
+       "card_number": "128 (Mezzanine; card team Tottenham Hotspur)"
+      },
+      {
+       "set": "2024-25 Panini Select FIFA (RC)",
+       "season": "",
+       "card_number": "230 (Field Level; card team Tottenham Hotspur)"
+      }
+     ],
+     "stats": {
+      "apps": 14,
+      "starts": 11,
+      "goals": 1,
+      "assists": 0,
+      "rating": 7.11
+     },
+     "games": [
+      {
+       "date": "2026-12-14",
+       "opponent": "Hull City (away)",
+       "score": "Hull City 2-0 Tottenham Hotspur",
+       "rating": 6.5,
+       "minutes": 80,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.skysports.com/football/hull-city-vs-spurs/report/559589"
+      },
+      {
+       "date": "2026-12-06",
+       "opponent": "Arsenal (home)",
+       "score": "Tottenham Hotspur 1-1 Arsenal",
+       "rating": null,
+       "minutes": 1,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.skysports.com/football/video/13620940/spurs-1-1-arsenal-premier-league-highlights"
+      },
+      {
+       "date": "2026-12-03",
+       "opponent": "Fulham (home)",
+       "score": "Tottenham Hotspur 1-1 Fulham",
+       "rating": 7.4,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.skysports.com/football/video/13619769/spurs-1-1-fulham-premier-league-highlights"
+      },
+      {
+       "date": "2026-11-29",
+       "opponent": "Sunderland (away)",
+       "score": "Sunderland 0-2 Tottenham Hotspur",
+       "rating": 7.7,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.skysports.com/football/video/13618024/sunderland-0-2-spurs-premier-league-highlights"
+      },
+      {
+       "date": "2026-11-21",
+       "opponent": "Ipswich Town (home)",
+       "score": "Tottenham Hotspur 2-0 Ipswich Town",
+       "rating": null,
+       "minutes": 1,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Archie+Gray+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Archie+Gray+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Archie+Gray+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Archie+Gray+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1323305/archie-gray"
     }
-  ]
+   ]
+  },
+  {
+   "league": "LaLiga",
+   "country": "Spain",
+   "players": [
+    {
+     "rank": 1,
+     "player": "Yassir Zabiri",
+     "age": 21,
+     "club": "Racing Santander (on loan from Rennes)",
+     "city": "Santander",
+     "lat": 43.4623,
+     "lng": -3.81,
+     "cards": [
+      {
+       "set": "2026-27 Panini Megacracks",
+       "season": "",
+       "card_number": "284BIS"
+      }
+     ],
+     "stats": {
+      "apps": 17,
+      "starts": 14,
+      "goals": 13,
+      "assists": 0,
+      "rating": 7.27
+     },
+     "games": [
+      {
+       "date": "2026-12-19",
+       "opponent": "Sevilla (away)",
+       "score": "Sevilla 4-0 Racing Santander",
+       "rating": 6.6,
+       "minutes": 85,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.beinsports.com/en-mena/football/la-liga/articles-video/sevilla-vs-racing-de-santander-match-highlights-2026-12-19"
+      },
+      {
+       "date": "2026-12-12",
+       "opponent": "Real Betis (away)",
+       "score": "Real Betis 1-1 Racing Santander",
+       "rating": 8.1,
+       "minutes": 89,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": "https://www.espn.com/video/clip/_/id/50763967/real-betis-vs-racing-santander-game-highlights"
+      },
+      {
+       "date": "2026-12-05",
+       "opponent": "Deportivo La Coruna (home)",
+       "score": "Racing Santander 1-2 Deportivo La Coruna",
+       "rating": 6.2,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.espn.com/video/clip/_/id/50692195/racing-santander-vs-deportivo-la-coruna-game-highlights"
+      },
+      {
+       "date": "2026-11-27",
+       "opponent": "Levante (away)",
+       "score": "Levante 1-3 Racing Santander",
+       "rating": 8.2,
+       "minutes": 89,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-22",
+       "opponent": "Real Sociedad (home)",
+       "score": "Racing Santander 3-2 Real Sociedad",
+       "rating": 9.1,
+       "minutes": 86,
+       "goals": 2,
+       "assists": 0,
+       "highlight_url": "https://www.espn.com/video/clip/_/id/50563056/racing-santander-vs-real-sociedad-game-highlights"
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Yassir+Zabiri+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Yassir+Zabiri+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Yassir+Zabiri+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Yassir+Zabiri+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1640985/yassir-zabiri"
+    },
+    {
+     "rank": 2,
+     "player": "Marc Bernal",
+     "age": 19,
+     "club": "FC Barcelona",
+     "city": "Barcelona",
+     "lat": 41.3851,
+     "lng": 2.1734,
+     "cards": [
+      {
+       "set": "Topps Chrome UEFA Club Competitions",
+       "season": "2024-25",
+       "card_number": "39"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2024-25",
+       "card_number": "93"
+      },
+      {
+       "set": "2024-25 Panini Select La Liga",
+       "season": "",
+       "card_number": "156"
+      },
+      {
+       "set": "2024-25 Panini Megacracks",
+       "season": "",
+       "card_number": "84 BIS"
+      },
+      {
+       "set": "Topps Merlin UEFA Club Competitions",
+       "season": "2024-25",
+       "card_number": "28"
+      },
+      {
+       "set": "2024-25 Panini Select FIFA (RC)",
+       "season": "",
+       "card_number": "108 (Mezzanine; card team FC Barcelona)"
+      },
+      {
+       "set": "2024-25 Topps FC Barcelona Team Set",
+       "season": "",
+       "card_number": "17"
+      },
+      {
+       "set": "2024-25 Topps FC Barcelona 125 Years Anniversary",
+       "season": "",
+       "card_number": "11"
+      }
+     ],
+     "stats": {
+      "apps": 12,
+      "starts": 5,
+      "goals": 0,
+      "assists": 2,
+      "rating": 7.13
+     },
+     "games": [
+      {
+       "date": "2026-12-12",
+       "opponent": "Málaga (away)",
+       "score": "Málaga 0-6 Barcelona",
+       "rating": 6.6,
+       "minutes": 45,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.beinsports.com/en-us/soccer/la-liga/articles/all-goals-m%C3%A1laga-vs-barcelona-laliga-2026-12-12"
+      },
+      {
+       "date": "2026-11-22",
+       "opponent": "Villarreal (home)",
+       "score": "Barcelona 3-2 Villarreal",
+       "rating": 7.4,
+       "minutes": 89,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.beinsports.com/en-us/soccer/la-liga/articles/all-goals-barcelona-vs-villarreal-laliga-2026-11-22"
+      },
+      {
+       "date": "2026-11-08",
+       "opponent": "Atlético Madrid (away)",
+       "score": "Atlético Madrid 1-2 Barcelona",
+       "rating": 7.6,
+       "minutes": 74,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-31",
+       "opponent": "Deportivo Alavés (home)",
+       "score": "Barcelona 6-1 Alavés",
+       "rating": 6.8,
+       "minutes": 45,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.beinsports.com/en-us/soccer/la-liga/articles/all-goals-barcelona-vs-alav%C3%A9s-laliga-2026-10-31"
+      },
+      {
+       "date": "2026-10-10",
+       "opponent": "Getafe (home)",
+       "score": "Barcelona 3-0 Getafe",
+       "rating": 6.2,
+       "minutes": 19,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.beinsports.com/en-us/soccer/la-liga/articles/all-goals-barcelona-vs-getafe-laliga-2026-10-10"
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Marc+Bernal+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Marc+Bernal+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Marc+Bernal+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Marc+Bernal+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1573126/marc-bernal"
+    },
+    {
+     "rank": 3,
+     "player": "Jon Martín",
+     "age": 20,
+     "club": "Real Sociedad",
+     "city": "San Sebastián",
+     "lat": 43.3183,
+     "lng": -1.9812,
+     "cards": [
+      {
+       "set": "2025-26 Panini Select La Liga",
+       "season": "",
+       "card_number": "51"
+      },
+      {
+       "set": "2025-26 Panini Pitch Kings La Liga",
+       "season": "",
+       "card_number": "55"
+      },
+      {
+       "set": "2025-26 Panini Pitch Kings La Liga",
+       "season": "",
+       "card_number": "Rookies II #3"
+      }
+     ],
+     "stats": {
+      "apps": 16,
+      "starts": 15,
+      "goals": 1,
+      "assists": 1,
+      "rating": 6.87
+     },
+     "games": [
+      {
+       "date": "2026-12-19",
+       "opponent": "Barcelona (away)",
+       "score": "Barcelona 3-0 Real Sociedad",
+       "rating": 6.1,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.beinsports.com/en-us/soccer/la-liga/articles/all-goals-barcelona-vs-real-sociedad-laliga-2026-12-19"
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Getafe (home)",
+       "score": "Real Sociedad 2-0 Getafe",
+       "rating": 7.4,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.beinsports.com/en-mena/football/la-liga/articles-video/real-sociedad-vs-getafe-match-highlights-2026-12-13"
+      },
+      {
+       "date": "2026-12-05",
+       "opponent": "Villarreal (away)",
+       "score": "Villarreal 3-1 Real Sociedad",
+       "rating": 6.2,
+       "minutes": 62,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.beinsports.com/en-mena/football/la-liga/articles-video/villarreal-vs-real-sociedad-match-highlights-2026-12-05"
+      },
+      {
+       "date": "2026-12-02",
+       "opponent": "Real Madrid (home)",
+       "score": "Real Sociedad 0-4 Real Madrid",
+       "rating": 5.7,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.beinsports.com/en-mena/football/la-liga/articles-video/real-sociedad-vs-real-madrid-match-highlights-2026-12-02"
+      },
+      {
+       "date": "2026-11-29",
+       "opponent": "Sevilla (home)",
+       "score": "Real Sociedad 2-4 Sevilla",
+       "rating": 6.9,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.beinsports.com/en-mena/football/la-liga/articles-video/real-sociedad-vs-sevilla-match-highlights-2026-11-30"
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Jon+Mart%C3%ADn+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Jon+Mart%C3%ADn+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Jon+Mart%C3%ADn+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Jon+Mart%C3%ADn+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1523234/-"
+    },
+    {
+     "rank": 4,
+     "player": "Carlos Maciá",
+     "age": 18,
+     "club": "Villarreal CF",
+     "city": "Vila-real",
+     "lat": 39.9383,
+     "lng": -0.1009,
+     "cards": [
+      {
+       "set": "2025-26 Panini Pitch Kings La Liga",
+       "season": "",
+       "card_number": "25"
+      },
+      {
+       "set": "2025-26 Panini Pitch Kings La Liga",
+       "season": "",
+       "card_number": "Rookies I #2"
+      }
+     ],
+     "stats": {
+      "apps": 13,
+      "starts": 7,
+      "goals": 0,
+      "assists": 0,
+      "rating": 6.86
+     },
+     "games": [
+      {
+       "date": "2026-12-19",
+       "opponent": "Osasuna (away)",
+       "score": "Osasuna 1-3 Villarreal",
+       "rating": 6.2,
+       "minutes": null,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.beinsports.com/en-mena/football/la-liga/articles-video/osasuna-vs-villarreal-match-highlights-2026-12-19"
+      },
+      {
+       "date": "2026-12-12",
+       "opponent": "Rayo Vallecano (home)",
+       "score": "Villarreal 2-0 Rayo Vallecano",
+       "rating": 7.7,
+       "minutes": null,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.espn.com/video/clip/_/id/50761401/villarreal-vs-rayo-vallecano-game-highlights"
+      },
+      {
+       "date": "2026-12-05",
+       "opponent": "Real Sociedad (home)",
+       "score": "Villarreal 3-1 Real Sociedad",
+       "rating": 6.8,
+       "minutes": 68,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.beinsports.com/en-mena/football/la-liga/articles-video/villarreal-vs-real-sociedad-match-highlights-2026-12-05"
+      },
+      {
+       "date": "2026-11-29",
+       "opponent": "Celta Vigo (away)",
+       "score": "Celta Vigo 1-2 Villarreal",
+       "rating": 6.9,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.espn.com/video/clip/_/id/50635888/celta-vigo-vs-villarreal-game-highlights"
+      },
+      {
+       "date": "2026-11-22",
+       "opponent": "Barcelona (away)",
+       "score": "Barcelona 3-2 Villarreal",
+       "rating": 5.9,
+       "minutes": 25,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.beinsports.com/en-us/soccer/la-liga/articles/all-goals-barcelona-vs-villarreal-laliga-2026-11-22"
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Carlos+Maci%C3%A1+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Carlos+Maci%C3%A1+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Carlos+Maci%C3%A1+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Carlos+Maci%C3%A1+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1841906/carlos-macia"
+    },
+    {
+     "rank": 5,
+     "player": "Pablo García",
+     "age": 20,
+     "club": "Racing Santander",
+     "city": "Santander",
+     "lat": 43.4623,
+     "lng": -3.81,
+     "cards": [
+      {
+       "set": "Topps Chrome UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "174"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "164"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "369"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "552"
+      },
+      {
+       "set": "Topps UEFA Club Competitions (flagship)",
+       "season": "2025-26",
+       "card_number": "174"
+      },
+      {
+       "set": "2025-26 Panini Pitch Kings La Liga",
+       "season": "",
+       "card_number": "26"
+      },
+      {
+       "set": "2025-26 Panini Pitch Kings La Liga",
+       "season": "",
+       "card_number": "Rookies IV #4"
+      }
+     ],
+     "stats": {
+      "apps": 13,
+      "starts": 3,
+      "goals": 4,
+      "assists": 0,
+      "rating": 6.66
+     },
+     "games": [
+      {
+       "date": "2026-11-27",
+       "opponent": "Levante (away)",
+       "score": "Levante 1-3 Racing Santander",
+       "rating": 8.6,
+       "minutes": 29,
+       "goals": 2,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-22",
+       "opponent": "Real Sociedad (home)",
+       "score": "Racing Santander 3-2 Real Sociedad",
+       "rating": 6.6,
+       "minutes": 14,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.espn.com/video/clip/_/id/50563056/racing-santander-vs-real-sociedad-game-highlights"
+      },
+      {
+       "date": "2026-11-07",
+       "opponent": "Málaga (away)",
+       "score": "Málaga 1-2 Racing Santander",
+       "rating": 6.6,
+       "minutes": 45,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-01",
+       "opponent": "Real Madrid (home)",
+       "score": "Racing Santander 0-3 Real Madrid",
+       "rating": 6.5,
+       "minutes": 30,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.beinsports.com/en-us/soccer/la-liga/articles/live-blog-racing-santander-vs-real-madrid-laliga-2026-11-01-todos_los_goles_racing_de_santander_vs_real_madri"
+      },
+      {
+       "date": "2026-10-24",
+       "opponent": "Espanyol",
+       "score": "2-1 (FotMob row; home side and winner not confirmed)",
+       "rating": 6.4,
+       "minutes": 23,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Pablo+Garc%C3%ADa+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Pablo+Garc%C3%ADa+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Pablo+Garc%C3%ADa+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Pablo+Garc%C3%ADa+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1662379/pablo-garcia"
+    }
+   ]
+  },
+  {
+   "league": "Serie A",
+   "country": "Italy",
+   "players": [
+    {
+     "rank": 1,
+     "player": "Francesco Pio Esposito",
+     "age": 21,
+     "club": "Inter",
+     "city": "Milan",
+     "lat": 45.4642,
+     "lng": 9.19,
+     "cards": [
+      {
+       "set": "Topps Chrome UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "163"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "94"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "270"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "422"
+      },
+      {
+       "set": "Topps Stadium Club Chrome UEFA Champions League",
+       "season": "2025-26",
+       "card_number": "38"
+      },
+      {
+       "set": "Topps Inception UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "16"
+      },
+      {
+       "set": "Topps Merlin UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "78"
+      },
+      {
+       "set": "Topps UEFA Club Competitions (flagship)",
+       "season": "2025-26",
+       "card_number": "163"
+      }
+     ],
+     "stats": {
+      "apps": 16,
+      "starts": 11,
+      "goals": 9,
+      "assists": 2,
+      "rating": 7.45
+     },
+     "games": [
+      {
+       "date": "2026-12-18",
+       "opponent": "Lecce",
+       "score": "Lecce 1-5 Inter",
+       "rating": 8.4,
+       "minutes": 76,
+       "goals": 1,
+       "assists": 1,
+       "highlight_url": "https://www.inter.it/en/inter-tv/3d2535b0-c2ea-4b5d-b818-5f0f3274b275"
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Torino",
+       "score": "Inter 3-3 Torino",
+       "rating": 6.6,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-12-05",
+       "opponent": "Frosinone",
+       "score": "Frosinone 4-4 Inter",
+       "rating": 8.7,
+       "minutes": 34,
+       "goals": 2,
+       "assists": 0,
+       "highlight_url": "https://www.inter.it/zh/inter-tv/86037522-fb14-419a-ba2c-1a11a50e9544"
+      },
+      {
+       "date": "2026-11-28",
+       "opponent": "Genoa",
+       "score": "Inter 4-0 Genoa",
+       "rating": 6.5,
+       "minutes": 31,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.inter.it/it/inter-tv/0_rm9kvths"
+      },
+      {
+       "date": "2026-11-22",
+       "opponent": "Atalanta",
+       "score": "Atalanta 4-4 Inter",
+       "rating": 9.6,
+       "minutes": 77,
+       "goals": 3,
+       "assists": 0,
+       "highlight_url": "https://www.inter.it/it/inter-tv/0_1ofw04ei"
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Francesco+Pio+Esposito+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Francesco+Pio+Esposito+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Francesco+Pio+Esposito+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Francesco+Pio+Esposito+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1367618/francesco-pio-esposito"
+    },
+    {
+     "rank": 2,
+     "player": "Samuel Mbangula",
+     "age": 22,
+     "club": "Bologna (on loan from Werder Bremen)",
+     "city": "Bologna",
+     "lat": 44.4949,
+     "lng": 11.3426,
+     "cards": [
+      {
+       "set": "Topps Chrome UEFA Club Competitions",
+       "season": "2024-25",
+       "card_number": "12"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2024-25",
+       "card_number": "117"
+      },
+      {
+       "set": "2024-25 Panini Select Serie A",
+       "season": "",
+       "card_number": "95"
+      },
+      {
+       "set": "Topps Merlin UEFA Club Competitions",
+       "season": "2024-25",
+       "card_number": "51"
+      },
+      {
+       "set": "2024-25 Panini Select FIFA (RC)",
+       "season": "",
+       "card_number": "38 (Terrace; card team Juventus)"
+      },
+      {
+       "set": "2024-25 Topps Juventus Team Set",
+       "season": "",
+       "card_number": "19"
+      },
+      {
+       "set": "2024-25 Topps Juventus Team Set",
+       "season": "",
+       "card_number": "32"
+      }
+     ],
+     "stats": {
+      "apps": 9,
+      "starts": 3,
+      "goals": 3,
+      "assists": 1,
+      "rating": 7.34
+     },
+     "games": [
+      {
+       "date": "2026-12-20",
+       "opponent": "Fiorentina",
+       "score": "Fiorentina 1-3 Bologna",
+       "rating": 8.2,
+       "minutes": 88,
+       "goals": 0,
+       "assists": 1,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-27",
+       "opponent": "Venezia",
+       "score": "0-0 (venue not confirmed)",
+       "rating": 6.6,
+       "minutes": 56,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-22",
+       "opponent": "Udinese",
+       "score": "1-1 (venue not confirmed)",
+       "rating": 6.1,
+       "minutes": 11,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-07",
+       "opponent": "Parma",
+       "score": "Parma 1-2 Bologna",
+       "rating": 7.2,
+       "minutes": 64,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-31",
+       "opponent": "Monza",
+       "score": "Bologna 2-1 Monza",
+       "rating": 6.3,
+       "minutes": 26,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Samuel+Mbangula+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Samuel+Mbangula+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Samuel+Mbangula+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Samuel+Mbangula+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/en-GB/players/1402900/samuel-mbangula"
+    },
+    {
+     "rank": 3,
+     "player": "Alex Jimenez",
+     "age": 21,
+     "club": "Fiorentina (on loan from Bournemouth)",
+     "city": "Florence",
+     "lat": 43.7696,
+     "lng": 11.2558,
+     "cards": [
+      {
+       "set": "Topps Chrome UEFA Club Competitions",
+       "season": "2024-25",
+       "card_number": "73"
+      },
+      {
+       "set": "2024-25 Panini Select Serie A",
+       "season": "",
+       "card_number": "55"
+      },
+      {
+       "set": "2024-25 Panini Select FIFA (RC)",
+       "season": "",
+       "card_number": "43 (Terrace; card team AC Milan)"
+      }
+     ],
+     "stats": {
+      "apps": 15,
+      "starts": 14,
+      "goals": 2,
+      "assists": 4,
+      "rating": 7.28
+     },
+     "games": [
+      {
+       "date": "2026-12-20",
+       "opponent": "Bologna",
+       "score": "Fiorentina 1-3 Bologna",
+       "rating": 7.4,
+       "minutes": 73,
+       "goals": 0,
+       "assists": 1,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Parma",
+       "score": "Parma 1-0 Fiorentina",
+       "rating": 7.4,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-12-07",
+       "opponent": "Cagliari",
+       "score": "Fiorentina 3-1 Cagliari",
+       "rating": 8.3,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 1,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-29",
+       "opponent": "Udinese",
+       "score": "Udinese 1-0 Fiorentina",
+       "rating": 6.7,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-23",
+       "opponent": "Monza",
+       "score": "Monza 3-0 Fiorentina",
+       "rating": 8.3,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Alex+Jimenez+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Alex+Jimenez+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Alex+Jimenez+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Alex+Jimenez+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1526689/alex-jimenez"
+    },
+    {
+     "rank": 4,
+     "player": "Antonio Raimondo",
+     "age": 22,
+     "club": "Frosinone (on loan from Bologna)",
+     "city": "Frosinone",
+     "lat": 41.6396,
+     "lng": 13.3426,
+     "cards": [
+      {
+       "set": "2024-25 Panini Select Serie A",
+       "season": "",
+       "card_number": "89"
+      }
+     ],
+     "stats": {
+      "apps": 12,
+      "starts": 10,
+      "goals": 8,
+      "assists": 0,
+      "rating": 7.04
+     },
+     "games": [
+      {
+       "date": "2026-12-11",
+       "opponent": "Udinese",
+       "score": "Udinese 2-3 Frosinone",
+       "rating": 5.9,
+       "minutes": 19,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-12-05",
+       "opponent": "Inter",
+       "score": "Frosinone 4-4 Inter",
+       "rating": 5.9,
+       "minutes": 21,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.inter.it/zh/inter-tv/86037522-fb14-419a-ba2c-1a11a50e9544"
+      },
+      {
+       "date": "2026-11-01",
+       "opponent": "Torino",
+       "score": "Frosinone 2-0 Torino",
+       "rating": 6.2,
+       "minutes": 30,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-29",
+       "opponent": "Lecce",
+       "score": "Frosinone 5-1 Lecce",
+       "rating": 7.8,
+       "minutes": 70,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-25",
+       "opponent": "Atalanta",
+       "score": "Atalanta 4-4 Frosinone",
+       "rating": 6.3,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Antonio+Raimondo+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Antonio+Raimondo+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Antonio+Raimondo+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Antonio+Raimondo+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1256534/antonio-raimondo"
+    },
+    {
+     "rank": 5,
+     "player": "Alphadjo Cisse",
+     "age": 20,
+     "club": "Milan",
+     "city": "Milan",
+     "lat": 45.4642,
+     "lng": 9.19,
+     "cards": [
+      {
+       "set": "2024-25 Panini Select Serie A",
+       "season": "",
+       "card_number": "99"
+      }
+     ],
+     "stats": {
+      "apps": 14,
+      "starts": 6,
+      "goals": 6,
+      "assists": 0,
+      "rating": 6.95
+     },
+     "games": [
+      {
+       "date": "2026-12-19",
+       "opponent": "Como",
+       "score": "Milan 1-1 Como",
+       "rating": 6.8,
+       "minutes": 85,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.acmilan.com/en/news/videos/highlights/2026-12-19/ac-milan-vs-como-serie-a-2026-27-the-highlights"
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Napoli",
+       "score": "Napoli 1-1 Milan",
+       "rating": 6.6,
+       "minutes": 24,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.acmilan.com/en/news/videos/highlights/2026-12-13/napoli-vs-ac-milan-serie-a-2026-27-the-highlights"
+      },
+      {
+       "date": "2026-12-06",
+       "opponent": "Parma",
+       "score": "Milan 1-0 Parma",
+       "rating": 6.7,
+       "minutes": 34,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.acmilan.com/en/news/videos/highlights/2026-12-06/ac-milan-vs-parma-serie-a-2026-27-the-highlights"
+      },
+      {
+       "date": "2026-11-30",
+       "opponent": "Cagliari",
+       "score": "Cagliari 0-1 Milan",
+       "rating": 6.8,
+       "minutes": 18,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.acmilan.com/en/news/videos/highlights/2026-11-30/cagliari-vs-ac-milan-serie-a-2026-27-the-highlights"
+      },
+      {
+       "date": "2026-11-22",
+       "opponent": "Frosinone",
+       "score": "Milan 5-1 Frosinone",
+       "rating": 6.9,
+       "minutes": 39,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": "https://www.acmilan.com/en/news/videos/highlights/2026-11-22/ac-milan-vs-frosinone-serie-a-2026-27-the-highlights"
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Alphadjo+Cisse+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Alphadjo+Cisse+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Alphadjo+Cisse+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Alphadjo+Cisse+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1445650/alphadjo-cisse"
+    }
+   ]
+  },
+  {
+   "league": "Bundesliga",
+   "country": "Germany",
+   "players": [
+    {
+     "rank": 1,
+     "player": "Saïd El Mala",
+     "age": 20,
+     "club": "1. FC Köln",
+     "city": "Cologne",
+     "lat": 50.9375,
+     "lng": 6.9603,
+     "cards": [
+      {
+       "set": "Topps Chrome Bundesliga",
+       "season": "2025-26",
+       "card_number": "50"
+      },
+      {
+       "set": "Topps True Football Bundesliga",
+       "season": "2025-26",
+       "card_number": "AOF-SEM; TR-SEM; ARG-SEM; TDA-DEM; TJRA-SEM; TS-SEM; TS-SMA; TTA-KED; RA-SEM"
+      }
+     ],
+     "stats": {
+      "apps": 13,
+      "starts": 12,
+      "goals": 7,
+      "assists": 3,
+      "rating": 7.37
+     },
+     "games": [
+      {
+       "date": "2026-12-19",
+       "opponent": "Mainz 05 (away)",
+       "score": "Mainz 05 2-2 1. FC Köln",
+       "rating": 7.8,
+       "minutes": 90,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": "https://www.bundesliga.com/en/bundesliga/news/mainz-cologne-match-report-highlights-matchday-14-el-mala-40493"
+      },
+      {
+       "date": "2026-12-12",
+       "opponent": "RB Leipzig (home)",
+       "score": "1. FC Köln 4-1 RB Leipzig",
+       "rating": 9.2,
+       "minutes": 76,
+       "goals": 1,
+       "assists": 2,
+       "highlight_url": "https://www.bundesliga.com/en/bundesliga/news/cologne-rb-leipzig-match-report-highlights-matchday-13-moore-el-mala-gruda-40390"
+      },
+      {
+       "date": "2026-12-05",
+       "opponent": "Augsburg (away)",
+       "score": "Augsburg 2-0 1. FC Köln",
+       "rating": 6.8,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.bundesliga.com/en/bundesliga/news/augsburg-cologne-match-report-highlights-matchday-12-40296"
+      },
+      {
+       "date": "2026-11-28",
+       "opponent": "Elversberg (home)",
+       "score": "1. FC Köln 5-0 Elversberg",
+       "rating": 9.1,
+       "minutes": 78,
+       "goals": 2,
+       "assists": 0,
+       "highlight_url": "https://www.bundesliga.com/en/bundesliga/news/cologne-elversberg-match-report-highlights-matchday-11-marius-bulter-40187"
+      },
+      {
+       "date": "2026-11-20",
+       "opponent": "Bayern München (away)",
+       "score": "Bayern München 1-1 1. FC Köln",
+       "rating": 7.3,
+       "minutes": 85,
+       "goals": 0,
+       "assists": 1,
+       "highlight_url": "https://www.bundesliga.com/en/bundesliga/news/bayern-munich-cologne-match-report-highlights-matchday-10-40058"
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Sa%C3%AFd+El+Mala+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Sa%C3%AFd+El+Mala+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Sa%C3%AFd+El+Mala+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Sa%C3%AFd+El+Mala+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1613676/said-el-mala"
+    },
+    {
+     "rank": 2,
+     "player": "Can Uzun",
+     "age": 21,
+     "club": "Eintracht Frankfurt",
+     "city": "Frankfurt am Main",
+     "lat": 50.1109,
+     "lng": 8.6821,
+     "cards": [
+      {
+       "set": "Topps Bundesliga Summer Signings",
+       "season": "2024-25",
+       "card_number": ""
+      },
+      {
+       "set": "Topps Bundesliga International Stars",
+       "season": "2024-25",
+       "card_number": ""
+      },
+      {
+       "set": "Topps Midnight Bundesliga",
+       "season": "2024-25",
+       "card_number": "27"
+      },
+      {
+       "set": "Topps Chrome Bundesliga",
+       "season": "2024-25",
+       "card_number": "32"
+      },
+      {
+       "set": "2024-25 Panini Select FIFA (RC)",
+       "season": "",
+       "card_number": "34 (Terrace; card team Eintracht Frankfurt)"
+      }
+     ],
+     "stats": {
+      "apps": 11,
+      "starts": 10,
+      "goals": 2,
+      "assists": 3,
+      "rating": 7.33
+     },
+     "games": [
+      {
+       "date": "2026-12-19",
+       "opponent": "Bayer Leverkusen (away)",
+       "score": "Bayer Leverkusen 4-1 Eintracht Frankfurt",
+       "rating": 7.9,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 1,
+       "highlight_url": "https://www.bundesliga.com/en/bundesliga/news/bayer-leverkusen-eintracht-frankfurt-match-report-highlights-matchday-14-moreira-schick-40492"
+      },
+      {
+       "date": "2026-12-12",
+       "opponent": "Borussia Mönchengladbach (away)",
+       "score": "Borussia Mönchengladbach 2-2 Eintracht Frankfurt",
+       "rating": 8.1,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 1,
+       "highlight_url": "https://www.bundesliga.com/en/bundesliga/news/borussia-monchengladbach-eintracht-frankfurt-match-report-highlights-matchday-13-40398"
+      },
+      {
+       "date": "2026-12-05",
+       "opponent": "Werder Bremen (home)",
+       "score": "Eintracht Frankfurt 2-1 Werder Bremen",
+       "rating": 7.2,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.bundesliga.com/en/bundesliga/news/eintracht-frankfurt-werder-bremen-match-report-highlights-matchday-12-40307"
+      },
+      {
+       "date": "2026-11-07",
+       "opponent": "Paderborn (away)",
+       "score": "Paderborn 2-2 Eintracht Frankfurt",
+       "rating": 6.6,
+       "minutes": 64,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.bundesliga.com/en/bundesliga/news/paderborn-eintracht-frankfurt-match-report-highlights-matchday-9-39920"
+      },
+      {
+       "date": "2026-11-01",
+       "opponent": "Hamburger SV (home)",
+       "score": "Eintracht Frankfurt 3-1 Hamburger SV",
+       "rating": 7.8,
+       "minutes": 89,
+       "goals": 0,
+       "assists": 1,
+       "highlight_url": "https://www.bundesliga.com/en/bundesliga/news/eintracht-frankfurt-hamburg-match-report-highlights-matchday-8-39837"
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Can+Uzun+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Can+Uzun+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Can+Uzun+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Can+Uzun+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1367924/can-uzun"
+    },
+    {
+     "rank": 3,
+     "player": "Jobe Bellingham",
+     "age": 21,
+     "club": "Borussia Dortmund",
+     "city": "Dortmund",
+     "lat": 51.5136,
+     "lng": 7.4653,
+     "cards": [
+      {
+       "set": "Topps Chrome UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "5"
+      },
+      {
+       "set": "Topps Bundesliga International Stars",
+       "season": "2025-26",
+       "card_number": ""
+      },
+      {
+       "set": "Topps Chrome Bundesliga",
+       "season": "2025-26",
+       "card_number": "18"
+      },
+      {
+       "set": "Topps True Football Bundesliga",
+       "season": "2025-26",
+       "card_number": "AOF-JB; ARG-JB; TDA-BB; TJRA-JBE; TS-JBE; TS-JOB; RA-JB"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "92"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "263"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "421"
+      },
+      {
+       "set": "Topps UEFA Club Competitions (flagship)",
+       "season": "2025-26",
+       "card_number": "5"
+      },
+      {
+       "set": "Topps Stadium Club Chrome UEFA Champions League",
+       "season": "2025-26",
+       "card_number": "14"
+      },
+      {
+       "set": "Topps Inception UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "12"
+      },
+      {
+       "set": "Topps Merlin UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "29"
+      },
+      {
+       "set": "2025-26 Topps Focus Borussia Dortmund",
+       "season": "",
+       "card_number": "SN-JOB"
+      },
+      {
+       "set": "2025-26 Topps Focus Borussia Dortmund",
+       "season": "",
+       "card_number": "TF-JOB"
+      },
+      {
+       "set": "Topps Premier League",
+       "season": "2025-26",
+       "card_number": "352"
+      }
+     ],
+     "stats": {
+      "apps": 14,
+      "starts": 12,
+      "goals": 0,
+      "assists": 2,
+      "rating": 7.28
+     },
+     "games": [
+      {
+       "date": "2026-12-19",
+       "opponent": "RB Leipzig (away)",
+       "score": "RB Leipzig 2-0 Borussia Dortmund",
+       "rating": 6.9,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.bundesliga.com/en/bundesliga/news/rb-leipzig-borussia-dortmund-match-report-highlights-matchday-14-40498"
+      },
+      {
+       "date": "2026-12-12",
+       "opponent": "Augsburg (home)",
+       "score": "Borussia Dortmund 4-2 Augsburg",
+       "rating": 7.2,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.bundesliga.com/en/bundesliga/news/borussia-dortmund-augsburg-match-report-highlights-matchday-13-veerman-guirassy-nmecha-40391"
+      },
+      {
+       "date": "2026-12-06",
+       "opponent": "Schalke 04 (away)",
+       "score": "Schalke 04 0-1 Borussia Dortmund",
+       "rating": 6.7,
+       "minutes": 69,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.bundesliga.com/en/bundesliga/news/schalke-borussia-dortmund-match-report-highlights-matchday-12-40318"
+      },
+      {
+       "date": "2026-11-29",
+       "opponent": "Bayer Leverkusen (home)",
+       "score": "Borussia Dortmund 1-2 Bayer Leverkusen",
+       "rating": 7.2,
+       "minutes": 70,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.bundesliga.com/en/bundesliga/news/borussia-dortmund-bayer-leverkusen-match-report-highlights-matchday-11-40220"
+      },
+      {
+       "date": "2026-11-21",
+       "opponent": "Borussia Mönchengladbach (away)",
+       "score": "Borussia Mönchengladbach 0-1 Borussia Dortmund",
+       "rating": 7.0,
+       "minutes": 60,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.bundesliga.com/en/bundesliga/news/borussia-monchengladbach-borussia-dortmund-match-report-highlights-matchday-10-40073"
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Jobe+Bellingham+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Jobe+Bellingham+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Jobe+Bellingham+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Jobe+Bellingham+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/en-GB/players/1287373/jobe-bellingham"
+    },
+    {
+     "rank": 4,
+     "player": "Lennart Karl",
+     "age": 18,
+     "club": "FC Bayern München",
+     "city": "Munich",
+     "lat": 48.1351,
+     "lng": 11.582,
+     "cards": [
+      {
+       "set": "Topps Chrome UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "187"
+      },
+      {
+       "set": "Topps Chrome Bundesliga",
+       "season": "2025-26",
+       "card_number": "82"
+      },
+      {
+       "set": "Topps True Football Bundesliga",
+       "season": "2025-26",
+       "card_number": "AOF-LK; TJR-LK; ARG-LK; TDA-KB; TJRA-LK; TS-LK; TS-LKA; TTA-KED; RA-LK"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "64"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "229"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "413"
+      },
+      {
+       "set": "Topps UEFA Club Competitions (flagship)",
+       "season": "2025-26",
+       "card_number": "187"
+      },
+      {
+       "set": "Topps Stadium Club Chrome UEFA Champions League",
+       "season": "2025-26",
+       "card_number": "31"
+      },
+      {
+       "set": "Topps Inception UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "15"
+      },
+      {
+       "set": "Topps Merlin UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "62"
+      },
+      {
+       "set": "2025-26 Topps Lineage Bayern Munchen",
+       "season": "",
+       "card_number": "17"
+      }
+     ],
+     "stats": {
+      "apps": 13,
+      "starts": 9,
+      "goals": 2,
+      "assists": 2,
+      "rating": 7.24
+     },
+     "games": [
+      {
+       "date": "2026-12-18",
+       "opponent": "Werder Bremen (home)",
+       "score": "Bayern München 2-0 Werder Bremen",
+       "rating": 7.2,
+       "minutes": 81,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.bundesliga.com/en/bundesliga/news/bayern-munich-werder-bremen-match-report-highlights-matchday-14-olise-diaz-40476"
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Hoffenheim (away)",
+       "score": "Hoffenheim 3-1 Bayern München",
+       "rating": 7.5,
+       "minutes": 84,
+       "goals": 0,
+       "assists": 1,
+       "highlight_url": "https://www.bundesliga.com/en/bundesliga/news/hoffenheim-bayern-munich-match-report-highlights-matchday-13-40410"
+      },
+      {
+       "date": "2026-12-04",
+       "opponent": "Paderborn (home)",
+       "score": "Bayern München 1-0 Paderborn",
+       "rating": 7.8,
+       "minutes": 59,
+       "goals": 0,
+       "assists": 1,
+       "highlight_url": "https://www.bundesliga.com/en/bundesliga/news/bayern-munich-paderborn-match-report-highlights-matchday-12-40281"
+      },
+      {
+       "date": "2026-11-28",
+       "opponent": "Hamburger SV (away)",
+       "score": "Hamburger SV 0-0 Bayern München",
+       "rating": 6.6,
+       "minutes": 52,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.bundesliga.com/en/bundesliga/news/hamburg-bayern-munich-match-report-highlights-matchday-11-40184"
+      },
+      {
+       "date": "2026-11-20",
+       "opponent": "1. FC Köln (home)",
+       "score": "Bayern München 1-1 1. FC Köln",
+       "rating": 6.9,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.bundesliga.com/en/bundesliga/news/bayern-munich-cologne-match-report-highlights-matchday-10-40058"
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Lennart+Karl+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Lennart+Karl+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Lennart+Karl+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Lennart+Karl+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1737700/lennart-karl"
+    },
+    {
+     "rank": 5,
+     "player": "Ezechiel Banzuzi",
+     "age": 21,
+     "club": "RB Leipzig",
+     "city": "Leipzig",
+     "lat": 51.3397,
+     "lng": 12.3731,
+     "cards": [
+      {
+       "set": "Topps Chrome Bundesliga",
+       "season": "2025-26",
+       "card_number": "56"
+      },
+      {
+       "set": "Topps True Football Bundesliga",
+       "season": "2025-26",
+       "card_number": "AOF-EB; ARG-EB; TS-EB; TS-EBA; TRA-EB"
+      }
+     ],
+     "stats": {
+      "apps": 12,
+      "starts": 12,
+      "goals": 2,
+      "assists": 2,
+      "rating": 7.22
+     },
+     "games": [
+      {
+       "date": "2026-12-19",
+       "opponent": "Borussia Dortmund (home)",
+       "score": "RB Leipzig 2-0 Borussia Dortmund",
+       "rating": null,
+       "minutes": null,
+       "goals": 0,
+       "assists": null,
+       "highlight_url": "https://www.bundesliga.com/en/bundesliga/news/rb-leipzig-borussia-dortmund-match-report-highlights-matchday-14-40498"
+      },
+      {
+       "date": "2026-12-12",
+       "opponent": "1. FC Köln (away)",
+       "score": "1. FC Köln 4-1 RB Leipzig",
+       "rating": 7.4,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.bundesliga.com/en/bundesliga/news/cologne-rb-leipzig-match-report-highlights-matchday-13-moore-el-mala-gruda-40390"
+      },
+      {
+       "date": "2026-11-29",
+       "opponent": "Freiburg (away)",
+       "score": "Freiburg 2-2 RB Leipzig",
+       "rating": 6.7,
+       "minutes": 66,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.bundesliga.com/en/bundesliga/news/sport-club-freiburg-rb-leipzig-match-report-highlights-matchday-11-40213"
+      },
+      {
+       "date": "2026-11-21",
+       "opponent": "Union Berlin (away)",
+       "score": "Union Berlin 1-5 RB Leipzig",
+       "rating": 7.1,
+       "minutes": 61,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.bundesliga.com/en/bundesliga/news/union-berlin-rb-leipzig-match-report-highlights-matchday-10-gruda-nusa-40080"
+      },
+      {
+       "date": "2026-11-07",
+       "opponent": "Augsburg (home)",
+       "score": "RB Leipzig 5-2 Augsburg",
+       "rating": 8.0,
+       "minutes": 90,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": "https://www.bundesliga.com/en/bundesliga/news/rb-leipzig-augsburg-match-report-highlights-matchday-9-39921"
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Ezechiel+Banzuzi+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Ezechiel+Banzuzi+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Ezechiel+Banzuzi+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Ezechiel+Banzuzi+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1310001/ezechiel-banzuzi"
+    }
+   ]
+  },
+  {
+   "league": "Ligue 1",
+   "country": "France",
+   "players": [
+    {
+     "rank": 1,
+     "player": "Senny Mayulu",
+     "age": 20,
+     "club": "Paris Saint-Germain",
+     "city": "Paris",
+     "lat": 48.8566,
+     "lng": 2.3522,
+     "cards": [
+      {
+       "set": "Topps Chrome UEFA Club Competitions",
+       "season": "2024-25",
+       "card_number": "173"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2024-25",
+       "card_number": "54"
+      },
+      {
+       "set": "Topps UEFA Club Competitions (flagship)",
+       "season": "2024-25",
+       "card_number": "173"
+      },
+      {
+       "set": "Topps Inception UEFA Club Competitions",
+       "season": "2024-25",
+       "card_number": "70"
+      },
+      {
+       "set": "Topps Merlin UEFA Club Competitions",
+       "season": "2024-25",
+       "card_number": "24"
+      },
+      {
+       "set": "2024-25 Topps Paris Saint-Germain Team Set",
+       "season": "",
+       "card_number": "19"
+      },
+      {
+       "set": "2024-25 Topps Paris Saint-Germain Team Set",
+       "season": "",
+       "card_number": "45"
+      },
+      {
+       "set": "2024-25 Topps Exhibition Paris Saint-Germain",
+       "season": "",
+       "card_number": "19"
+      }
+     ],
+     "stats": {
+      "apps": 7,
+      "starts": 5,
+      "goals": 4,
+      "assists": 2,
+      "rating": 7.6
+     },
+     "games": [
+      {
+       "date": "2026-12-04",
+       "opponent": "Toulouse FC",
+       "score": "Toulouse 0-2 Paris Saint-Germain",
+       "rating": 6.4,
+       "minutes": 64,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.beinsports.com/en-us/soccer/ligue-1/articles-video/toulouse-vs-psg-highlights-ligue-1-2026-12-04"
+      },
+      {
+       "date": "2026-11-28",
+       "opponent": "FC Lorient",
+       "score": "Paris Saint-Germain 2-0 Lorient",
+       "rating": 8.4,
+       "minutes": 75,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": "https://www.beinsports.com/en-us/soccer/ligue-1/articles-video/paris-saint-germain-vs-lorient-highlights-ligue-1-2026-11-28"
+      },
+      {
+       "date": "2026-11-21",
+       "opponent": "OGC Nice",
+       "score": "Nice 2-3 Paris Saint-Germain",
+       "rating": 7.9,
+       "minutes": 61,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": "https://www.beinsports.com/en-us/soccer/ligue-1/articles-video/nice-vs-psg-highlights-ligue-1-2026-11-21"
+      },
+      {
+       "date": "2026-11-07",
+       "opponent": "ESTAC Troyes",
+       "score": "Paris Saint-Germain 1-0 Troyes",
+       "rating": 8.3,
+       "minutes": 86,
+       "goals": 0,
+       "assists": 1,
+       "highlight_url": "https://www.beinsports.com/en-us/soccer/ligue-1/articles-video/psg-vs-troyes-highlights-ligue-1-2026-11-07"
+      },
+      {
+       "date": "2026-10-26",
+       "opponent": "Olympique Lyonnais",
+       "score": "Paris Saint-Germain 2-0 Lyon",
+       "rating": null,
+       "minutes": null,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Senny+Mayulu+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Senny+Mayulu+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Senny+Mayulu+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Senny+Mayulu+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1574189/senny-mayulu"
+    },
+    {
+     "rank": 2,
+     "player": "Gessime Yassine",
+     "age": 21,
+     "club": "RC Strasbourg Alsace",
+     "city": "Strasbourg",
+     "lat": 48.5734,
+     "lng": 7.7521,
+     "cards": [
+      {
+       "set": "Topps Merlin UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "149"
+      }
+     ],
+     "stats": {
+      "apps": 14,
+      "starts": 14,
+      "goals": 4,
+      "assists": 4,
+      "rating": 7.38
+     },
+     "games": [
+      {
+       "date": "2026-12-12",
+       "opponent": "Angers SCO",
+       "score": "Angers 1-0 Strasbourg",
+       "rating": 7.5,
+       "minutes": 87,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.beinsports.com/en-mena/football/ligue-1/articles-video/angers-vs-strasbourg-match-highlights-2026-12-13"
+      },
+      {
+       "date": "2026-12-05",
+       "opponent": "FC Lorient",
+       "score": "Strasbourg 0-2 Lorient",
+       "rating": 6.8,
+       "minutes": 69,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://ligue1.com/en/videos/l1_video_content_MH2640673"
+      },
+      {
+       "date": "2026-11-28",
+       "opponent": "Le Havre AC",
+       "score": "Le Havre 1-3 Strasbourg",
+       "rating": 7.9,
+       "minutes": 79,
+       "goals": 0,
+       "assists": 1,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-21",
+       "opponent": "Stade Brestois 29",
+       "score": "Strasbourg 0-1 Brest",
+       "rating": 6.4,
+       "minutes": 66,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.youtube.com/watch?v=viyfHXZvj_4"
+      },
+      {
+       "date": "2026-11-06",
+       "opponent": "Toulouse FC",
+       "score": "Toulouse 3-1 Strasbourg",
+       "rating": 6.6,
+       "minutes": 62,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.beinsports.com/en-us/soccer/ligue-1/articles-video/toulouse-vs-strasbourg-highlights-ligue-1-2026-11-06"
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Gessime+Yassine+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Gessime+Yassine+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Gessime+Yassine+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Gessime+Yassine+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1603755/gessime-yassine"
+    },
+    {
+     "rank": 3,
+     "player": "Arthur Avom",
+     "age": 22,
+     "club": "FC Lorient",
+     "city": "Lorient",
+     "lat": 47.7483,
+     "lng": -3.3702,
+     "cards": [
+      {
+       "set": "2025-26 Panini Select Ligue 1",
+       "season": "",
+       "card_number": "92"
+      },
+      {
+       "set": "2025-26 Panini Select Ligue 1",
+       "season": "",
+       "card_number": "Select Future #16"
+      }
+     ],
+     "stats": {
+      "apps": 14,
+      "starts": 11,
+      "goals": 0,
+      "assists": 1,
+      "rating": 7.34
+     },
+     "games": [
+      {
+       "date": "2026-12-13",
+       "opponent": "Lille OSC",
+       "score": "Lorient 2-0 Lille",
+       "rating": 8.4,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.beinsports.com/en-mena/football/ligue-1/articles-video/lorient-vs-lille-match-highlights-2026-12-13"
+      },
+      {
+       "date": "2026-12-05",
+       "opponent": "RC Strasbourg Alsace",
+       "score": "Strasbourg 0-2 Lorient",
+       "rating": 7.8,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://ligue1.com/en/videos/l1_video_content_MH2640673"
+      },
+      {
+       "date": "2026-11-28",
+       "opponent": "Paris Saint-Germain",
+       "score": "Paris Saint-Germain 2-0 Lorient",
+       "rating": 7.3,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.beinsports.com/en-us/soccer/ligue-1/articles-video/paris-saint-germain-vs-lorient-highlights-ligue-1-2026-11-28"
+      },
+      {
+       "date": "2026-11-22",
+       "opponent": "Stade Rennais FC",
+       "score": "Lorient 1-1 Rennes",
+       "rating": 8.1,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 1,
+       "highlight_url": "https://www.youtube.com/watch?v=pAlOf6pUjzw"
+      },
+      {
+       "date": "2026-11-08",
+       "opponent": "Le Havre AC",
+       "score": "Le Havre 0-2 Lorient",
+       "rating": 7.0,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://ligue1.com/en/match-sheet/l1_championship_match_73905/summary"
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Arthur+Avom+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Arthur+Avom+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Arthur+Avom+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Arthur+Avom+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1565010/arthur-avom"
+    },
+    {
+     "rank": 4,
+     "player": "Stanis Idumbo",
+     "age": 21,
+     "club": "AS Monaco",
+     "city": "Monaco",
+     "lat": 43.7384,
+     "lng": 7.4246,
+     "cards": [
+      {
+       "set": "2025-26 Panini Select Ligue 1",
+       "season": "",
+       "card_number": "22"
+      },
+      {
+       "set": "2025-26 Panini Select Ligue 1",
+       "season": "",
+       "card_number": "Select Swatches #9"
+      },
+      {
+       "set": "Topps Merlin UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "148"
+      }
+     ],
+     "stats": {
+      "apps": 7,
+      "starts": 4,
+      "goals": 1,
+      "assists": 1,
+      "rating": 7.25
+     },
+     "games": [
+      {
+       "date": "2026-12-13",
+       "opponent": "Stade Rennais FC",
+       "score": "Rennes 4-2 Monaco",
+       "rating": 6.3,
+       "minutes": 34,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.beinsports.com/en-mena/football/ligue-1/articles-video/rennes-vs-monaco-match-highlights-2026-12-13"
+      },
+      {
+       "date": "2026-12-05",
+       "opponent": "Angers SCO",
+       "score": "Monaco 2-1 Angers",
+       "rating": 7.9,
+       "minutes": 27,
+       "goals": 0,
+       "assists": 1,
+       "highlight_url": "https://www.beinsports.com/en-us/soccer/ligue-1/articles-video/as-monaco-vs-angers-highlights-ligue-1-2026-12-05"
+      },
+      {
+       "date": "2026-10-10",
+       "opponent": "Toulouse FC",
+       "score": "Monaco 2-2 Toulouse",
+       "rating": 6.9,
+       "minutes": 32,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://ligue1.com/en/videos/l1_video_content_MH2640608"
+      },
+      {
+       "date": "2026-09-12",
+       "opponent": "RC Strasbourg Alsace",
+       "score": "Strasbourg 1-1 Monaco",
+       "rating": 7.5,
+       "minutes": 72,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://prod.beinsports.com/en-us/soccer/ligue-1/articles-video/-video-strasbourg-put-as-monaco-under-pressure-in-ligue-1-draw-2026-09-12"
+      },
+      {
+       "date": "2026-09-04",
+       "opponent": "Paris Saint-Germain",
+       "score": "Paris Saint-Germain 1-2 Monaco",
+       "rating": 8.2,
+       "minutes": 87,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": "https://www.beinsports.com/en-us/soccer/ligue-1/articles-video/psg-vs-monaco-highlights-hradecky-denies-paris-as-league-leaders-make-chances-count-2026-09-04"
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Stanis+Idumbo+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Stanis+Idumbo+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Stanis+Idumbo+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Stanis+Idumbo+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1366936/stanis-idumbo"
+    },
+    {
+     "rank": 5,
+     "player": "Sadibou Sané",
+     "age": 22,
+     "club": "AS Monaco",
+     "city": "Monaco",
+     "lat": 43.7384,
+     "lng": 7.4246,
+     "cards": [
+      {
+       "set": "2025-26 Panini Select Ligue 1",
+       "season": "",
+       "card_number": "200"
+      },
+      {
+       "set": "2025-26 Panini Select Ligue 1",
+       "season": "",
+       "card_number": "Select Swatches #25"
+      }
+     ],
+     "stats": {
+      "apps": 14,
+      "starts": 14,
+      "goals": 0,
+      "assists": 0,
+      "rating": 7.17
+     },
+     "games": [
+      {
+       "date": "2026-12-13",
+       "opponent": "Stade Rennais FC",
+       "score": "Rennes 4-2 Monaco",
+       "rating": 6.2,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.beinsports.com/en-mena/football/ligue-1/articles-video/rennes-vs-monaco-match-highlights-2026-12-13"
+      },
+      {
+       "date": "2026-12-05",
+       "opponent": "Angers SCO",
+       "score": "Monaco 2-1 Angers",
+       "rating": 7.5,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.beinsports.com/en-us/soccer/ligue-1/articles-video/as-monaco-vs-angers-highlights-ligue-1-2026-12-05"
+      },
+      {
+       "date": "2026-11-29",
+       "opponent": "Olympique Lyonnais",
+       "score": "Lyon 1-3 Monaco",
+       "rating": 7.4,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.beinsports.com/en-us/soccer/ligue-1/articles-video/lyon-vs-as-monaco-highlights-ligue-1-2026-11-29"
+      },
+      {
+       "date": "2026-11-21",
+       "opponent": "AJ Auxerre",
+       "score": "Monaco 1-1 Auxerre",
+       "rating": 8.4,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.youtube.com/watch?v=bi9ZmAQt3Zo"
+      },
+      {
+       "date": "2026-11-08",
+       "opponent": "Le Mans FC",
+       "score": "Le Mans 1-1 Monaco",
+       "rating": 6.8,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": "https://www.beinsports.com/en-us/soccer/ligue-1/articles-video/le-mans-vs-as-monaco-highlights-ligue-1-2026-11-08"
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Sadibou+San%C3%A9+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Sadibou+San%C3%A9+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Sadibou+San%C3%A9+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Sadibou+San%C3%A9+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1523208/sadibou-sane"
+    }
+   ]
+  },
+  {
+   "league": "Liga Portugal",
+   "country": "Portugal",
+   "players": [
+    {
+     "rank": 1,
+     "player": "Gianluca Prestianni",
+     "age": 20,
+     "club": "Benfica",
+     "city": "Lisbon",
+     "lat": 38.7223,
+     "lng": -9.1393,
+     "cards": [
+      {
+       "set": "Topps Chrome UEFA Club Competitions",
+       "season": "2024-25",
+       "card_number": "36"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2024-25",
+       "card_number": "26"
+      },
+      {
+       "set": "Topps UEFA Club Competitions (flagship)",
+       "season": "2024-25",
+       "card_number": "36"
+      },
+      {
+       "set": "Topps Inception UEFA Club Competitions",
+       "season": "2024-25",
+       "card_number": "41"
+      },
+      {
+       "set": "Topps Merlin UEFA Club Competitions",
+       "season": "2024-25",
+       "card_number": "90"
+      }
+     ],
+     "stats": {
+      "apps": 14,
+      "starts": 14,
+      "goals": 8,
+      "assists": 4,
+      "rating": 8.29
+     },
+     "games": [
+      {
+       "date": "2026-12-21",
+       "opponent": "Rio Ave",
+       "score": "Rio Ave 2-5 Benfica",
+       "rating": 7.2,
+       "minutes": 77,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-12-14",
+       "opponent": "Braga",
+       "score": "Benfica 3-2 Braga",
+       "rating": 8.1,
+       "minutes": 89,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-12-05",
+       "opponent": "Nacional",
+       "score": "Nacional 0-4 Benfica",
+       "rating": 8.2,
+       "minutes": 75,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-30",
+       "opponent": "Famalicão",
+       "score": "Benfica 4-0 Famalicão",
+       "rating": 7.3,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-08",
+       "opponent": "Estrela da Amadora",
+       "score": "2-3 (home-away order as shown; venue not confirmed)",
+       "rating": 8.6,
+       "minutes": 90,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Gianluca+Prestianni+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Gianluca+Prestianni+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Gianluca+Prestianni+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Gianluca+Prestianni+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1363660/gianluca-prestianni"
+    },
+    {
+     "rank": 2,
+     "player": "Victor Froholdt",
+     "age": 20,
+     "club": "FC Porto",
+     "city": "Porto",
+     "lat": 41.1579,
+     "lng": -8.6291,
+     "cards": [
+      {
+       "set": "Topps Chrome UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "91"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "167"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "387"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "597"
+      }
+     ],
+     "stats": {
+      "apps": 13,
+      "starts": 13,
+      "goals": 5,
+      "assists": 2,
+      "rating": 7.46
+     },
+     "games": [
+      {
+       "date": "2026-12-21",
+       "opponent": "Famalicão",
+       "score": "Famalicão 3-4 FC Porto",
+       "rating": 6.4,
+       "minutes": null,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Estrela da Amadora",
+       "score": "FC Porto 3-2 Estrela da Amadora",
+       "rating": 9.0,
+       "minutes": 90,
+       "goals": 2,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-12-05",
+       "opponent": "Santa Clara",
+       "score": "Santa Clara 2-2 FC Porto",
+       "rating": 8.0,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 1,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-29",
+       "opponent": "Sporting CP",
+       "score": "FC Porto 2-0 Sporting CP",
+       "rating": 7.8,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 1,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-08",
+       "opponent": "Vitória de Guimarães",
+       "score": "1-2 (home-away order as shown; venue not confirmed)",
+       "rating": 6.6,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Victor+Froholdt+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Victor+Froholdt+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Victor+Froholdt+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Victor+Froholdt+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1436856/victor-froholdt"
+    },
+    {
+     "rank": 3,
+     "player": "João Rego",
+     "age": 21,
+     "club": "Casa Pia AC (on loan from Benfica)",
+     "city": "Lisbon (home games at Estádio Municipal de Rio Maior per the FotMob match page)",
+     "lat": 38.7223,
+     "lng": -9.1393,
+     "cards": [
+      {
+       "set": "Topps Chrome UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "168"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "150"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "393"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "537"
+      },
+      {
+       "set": "Topps UEFA Club Competitions (flagship)",
+       "season": "2025-26",
+       "card_number": "168"
+      },
+      {
+       "set": "2025-26 Topps SL Benfica Team Set",
+       "season": "",
+       "card_number": "15"
+      },
+      {
+       "set": "2025-26 Topps SL Benfica Team Set",
+       "season": "",
+       "card_number": "28"
+      },
+      {
+       "set": "2025-26 Topps SL Benfica Team Set",
+       "season": "",
+       "card_number": "46"
+      }
+     ],
+     "stats": {
+      "apps": 12,
+      "starts": 12,
+      "goals": 1,
+      "assists": 0,
+      "rating": 7.35
+     },
+     "games": [
+      {
+       "date": "2026-12-19",
+       "opponent": "Arouca",
+       "score": "Arouca 1-1 Casa Pia AC",
+       "rating": 7.0,
+       "minutes": null,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Nacional",
+       "score": "Casa Pia AC 0-1 Nacional",
+       "rating": 6.7,
+       "minutes": null,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-12-06",
+       "opponent": "Rio Ave",
+       "score": "Rio Ave 2-2 Casa Pia AC",
+       "rating": 7.6,
+       "minutes": null,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-30",
+       "opponent": "Braga",
+       "score": "Casa Pia AC 1-1 Braga",
+       "rating": 8.0,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-07",
+       "opponent": "Alverca",
+       "score": "Alverca 1-1 Casa Pia AC",
+       "rating": 7.9,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Jo%C3%A3o+Rego+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Jo%C3%A3o+Rego+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Jo%C3%A3o+Rego+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Jo%C3%A3o+Rego+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1418747/joao-rego"
+    },
+    {
+     "rank": 4,
+     "player": "Mario Dorgeles",
+     "age": 22,
+     "club": "Braga",
+     "city": "Braga",
+     "lat": 41.5454,
+     "lng": -8.4265,
+     "cards": [
+      {
+       "set": "Topps Merlin UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "110"
+      }
+     ],
+     "stats": {
+      "apps": 10,
+      "starts": 6,
+      "goals": 0,
+      "assists": 0,
+      "rating": 6.8
+     },
+     "games": [
+      {
+       "date": "2026-12-05",
+       "opponent": "Arouca",
+       "score": "Braga 3-2 Arouca",
+       "rating": 6.8,
+       "minutes": 86,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-30",
+       "opponent": "Casa Pia AC",
+       "score": "Casa Pia AC 1-1 Braga",
+       "rating": 6.3,
+       "minutes": 30,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-08",
+       "opponent": "Rio Ave",
+       "score": "0-1 (home-away order as shown; venue not confirmed)",
+       "rating": 6.7,
+       "minutes": 30,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-01",
+       "opponent": "Famalicão",
+       "score": null,
+       "rating": 7.4,
+       "minutes": 89,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-25",
+       "opponent": "Nacional",
+       "score": "1-0 (home-away order as shown; venue not confirmed)",
+       "rating": 6.2,
+       "minutes": 45,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Mario+Dorgeles+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Mario+Dorgeles+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Mario+Dorgeles+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Mario+Dorgeles+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1395939/assist-mario-dorgeles"
+    },
+    {
+     "rank": 5,
+     "player": "Martim Fernandes",
+     "age": 20,
+     "club": "FC Porto",
+     "city": "Porto",
+     "lat": 41.1579,
+     "lng": -8.6291,
+     "cards": [
+      {
+       "set": "Topps Chrome UEFA Club Competitions",
+       "season": "2024-25",
+       "card_number": "187"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2024-25",
+       "card_number": "42"
+      }
+     ],
+     "stats": {
+      "apps": 9,
+      "starts": 4,
+      "goals": 1,
+      "assists": 0,
+      "rating": 6.55
+     },
+     "games": [
+      {
+       "date": "2026-12-13",
+       "opponent": "Estrela da Amadora",
+       "score": "FC Porto 3-2 Estrela da Amadora",
+       "rating": 6.8,
+       "minutes": 80,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-12-05",
+       "opponent": "Santa Clara",
+       "score": "Santa Clara 2-2 FC Porto",
+       "rating": 7.3,
+       "minutes": 76,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-29",
+       "opponent": "Sporting CP",
+       "score": "FC Porto 2-0 Sporting CP",
+       "rating": 6.0,
+       "minutes": 15,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-08",
+       "opponent": "Vitória de Guimarães",
+       "score": "1-2 (home-away order as shown; venue not confirmed)",
+       "rating": 7.5,
+       "minutes": 32,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Martim+Fernandes+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Martim+Fernandes+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Martim+Fernandes+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Martim+Fernandes+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1404949/martim-fernandes"
+    }
+   ]
+  },
+  {
+   "league": "Eredivisie",
+   "country": "Netherlands",
+   "players": [
+    {
+     "rank": 1,
+     "player": "Givairo Read",
+     "age": 20,
+     "club": "Feyenoord",
+     "city": "Rotterdam",
+     "lat": 51.9244,
+     "lng": 4.4777,
+     "cards": [
+      {
+       "set": "Topps Chrome UEFA Club Competitions",
+       "season": "2024-25",
+       "card_number": "138"
+      },
+      {
+       "set": "Topps UEFA Club Competitions (flagship)",
+       "season": "2024-25",
+       "card_number": "138"
+      }
+     ],
+     "stats": {
+      "apps": 17,
+      "starts": 17,
+      "goals": 1,
+      "assists": 6,
+      "rating": 7.33
+     },
+     "games": [
+      {
+       "date": "2026-12-20",
+       "opponent": "FC Twente",
+       "score": "Feyenoord 1-4 FC Twente",
+       "rating": 5.3,
+       "minutes": 74,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "FC Groningen",
+       "score": "FC Groningen 6-5 Feyenoord",
+       "rating": 6.4,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 1,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-12-05",
+       "opponent": "Willem II",
+       "score": "Willem II 1-0 Feyenoord",
+       "rating": 7.7,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-29",
+       "opponent": "Ajax",
+       "score": "Feyenoord 1-1 Ajax",
+       "rating": 7.1,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-21",
+       "opponent": "Excelsior",
+       "score": "Feyenoord 2-3 Excelsior",
+       "rating": 8.3,
+       "minutes": 90,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Givairo+Read+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Givairo+Read+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Givairo+Read+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Givairo+Read+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1351133/givairo-read"
+    },
+    {
+     "rank": 2,
+     "player": "Aaron Bouwman",
+     "age": 19,
+     "club": "Ajax",
+     "city": "Amsterdam",
+     "lat": 52.3676,
+     "lng": 4.9041,
+     "cards": [
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "218"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "480"
+      }
+     ],
+     "stats": {
+      "apps": 12,
+      "starts": 11,
+      "goals": 1,
+      "assists": 0,
+      "rating": 7.29
+     },
+     "games": [
+      {
+       "date": "2026-12-13",
+       "opponent": "Cambuur",
+       "score": "Ajax 2-1 Cambuur",
+       "rating": 7.0,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-12-06",
+       "opponent": "FC Utrecht",
+       "score": "Ajax 4-0 FC Utrecht",
+       "rating": 8.0,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-29",
+       "opponent": "Feyenoord",
+       "score": "Feyenoord 1-1 Ajax",
+       "rating": 6.4,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-22",
+       "opponent": "ADO Den Haag",
+       "score": "Ajax won 3-0 (venue not confirmed)",
+       "rating": 8.0,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Aaron+Bouwman+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Aaron+Bouwman+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Aaron+Bouwman+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Aaron+Bouwman+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1640681/aaron-bouwman"
+    },
+    {
+     "rank": 3,
+     "player": "Tygo Land",
+     "age": 20,
+     "club": "FC Groningen (on loan from PSV Eindhoven)",
+     "city": "Groningen",
+     "lat": 53.2194,
+     "lng": 6.5665,
+     "cards": [
+      {
+       "set": "Topps Chrome UEFA Club Competitions",
+       "season": "2024-25",
+       "card_number": "120"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2024-25",
+       "card_number": "28"
+      },
+      {
+       "set": "Topps UEFA Club Competitions (flagship)",
+       "season": "2024-25",
+       "card_number": "120"
+      },
+      {
+       "set": "Topps Merlin UEFA Club Competitions",
+       "season": "2024-25",
+       "card_number": "88"
+      }
+     ],
+     "stats": {
+      "apps": 17,
+      "starts": 9,
+      "goals": 2,
+      "assists": 1,
+      "rating": 6.96
+     },
+     "games": [
+      {
+       "date": "2026-12-20",
+       "opponent": "Cambuur",
+       "score": "Cambuur 1-2 FC Groningen",
+       "rating": 6.8,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Feyenoord",
+       "score": "FC Groningen 6-5 Feyenoord",
+       "rating": 7.2,
+       "minutes": 77,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-12-04",
+       "opponent": "Telstar",
+       "score": "Telstar 1-1 FC Groningen",
+       "rating": 7.6,
+       "minutes": 79,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-27",
+       "opponent": "Willem II",
+       "score": "FC Groningen 1-1 Willem II",
+       "rating": 6.8,
+       "minutes": 24,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-21",
+       "opponent": "SC Heerenveen",
+       "score": "FC Groningen 1-3 SC Heerenveen",
+       "rating": null,
+       "minutes": 4,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Tygo+Land+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Tygo+Land+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Tygo+Land+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Tygo+Land+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1426704/assist-tygo-land"
+    },
+    {
+     "rank": 4,
+     "player": "Jaden Slory",
+     "age": 21,
+     "club": "Willem II (on loan from Feyenoord)",
+     "city": "Tilburg",
+     "lat": 51.5555,
+     "lng": 5.0913,
+     "cards": [
+      {
+       "set": "Topps UEFA Club Competitions (flagship)",
+       "season": "2024-25",
+       "card_number": "160"
+      }
+     ],
+     "stats": {
+      "apps": 10,
+      "starts": 10,
+      "goals": 1,
+      "assists": 0,
+      "rating": 6.57
+     },
+     "games": [
+      {
+       "date": "2026-10-24",
+       "opponent": "Cambuur",
+       "score": "Willem II 1-6 Cambuur",
+       "rating": 6.5,
+       "minutes": 68,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-17",
+       "opponent": "Sparta Rotterdam",
+       "score": "Sparta Rotterdam 3-2 Willem II",
+       "rating": 6.7,
+       "minutes": 81,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-11",
+       "opponent": "FC Utrecht",
+       "score": "FC Utrecht 3-1 Willem II",
+       "rating": 6.9,
+       "minutes": 72,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-09-19",
+       "opponent": "Fortuna Sittard",
+       "score": "Willem II 0-1 Fortuna Sittard",
+       "rating": 6.9,
+       "minutes": 82,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-09-15",
+       "opponent": "Ajax",
+       "score": "Ajax 5-1 Willem II",
+       "rating": 6.4,
+       "minutes": 70,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Jaden+Slory+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Jaden+Slory+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Jaden+Slory+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Jaden+Slory+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1370583/jaden-slory"
+    }
+   ]
+  },
+  {
+   "league": "Belgian Pro League",
+   "country": "Belgium",
+   "players": [
+    {
+     "rank": 1,
+     "player": "Mario Stroeykens",
+     "age": 22,
+     "club": "Anderlecht",
+     "city": "Anderlecht (Brussels)",
+     "lat": 50.8343,
+     "lng": 4.2984,
+     "cards": [
+      {
+       "set": "Topps Merlin UEFA Club Competitions",
+       "season": "2024-25",
+       "card_number": "121"
+      }
+     ],
+     "stats": {
+      "apps": 8,
+      "starts": 7,
+      "goals": 1,
+      "assists": 1,
+      "rating": 7.32
+     },
+     "games": [
+      {
+       "date": "2026-12-20",
+       "opponent": "Standard Liège",
+       "score": "Standard Liège 0-2 Anderlecht",
+       "rating": 8.3,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 1,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Sporting Charleroi",
+       "score": "Anderlecht 3-0 Sporting Charleroi",
+       "rating": 7.4,
+       "minutes": 89,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-29",
+       "opponent": "Royal Antwerp",
+       "score": "Royal Antwerp 0-1 Anderlecht",
+       "rating": 7.3,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-22",
+       "opponent": "OH Leuven",
+       "score": "Anderlecht 1-0 OH Leuven",
+       "rating": 7.7,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-08",
+       "opponent": "Club Brugge",
+       "score": "Club Brugge 1-1 Anderlecht",
+       "rating": 6.5,
+       "minutes": 58,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Mario+Stroeykens+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Mario+Stroeykens+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Mario+Stroeykens+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Mario+Stroeykens+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1219672/mario-stroeykens"
+    },
+    {
+     "rank": 2,
+     "player": "Mamadou Diakhon",
+     "age": 21,
+     "club": "Club Brugge",
+     "city": "Bruges",
+     "lat": 51.2093,
+     "lng": 3.2247,
+     "cards": [
+      {
+       "set": "Topps Merlin UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "175"
+      }
+     ],
+     "stats": {
+      "apps": 10,
+      "starts": 5,
+      "goals": 1,
+      "assists": 2,
+      "rating": 7.23
+     },
+     "games": [
+      {
+       "date": "2026-11-21",
+       "opponent": "KV Mechelen",
+       "score": "KV Mechelen 1-5 Club Brugge",
+       "rating": 6.0,
+       "minutes": 13,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-30",
+       "opponent": "Zulte Waregem",
+       "score": "Zulte Waregem 2-4 Club Brugge",
+       "rating": 6.4,
+       "minutes": 20,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-25",
+       "opponent": "St.Truiden",
+       "score": "Club Brugge 3-2 St.Truiden",
+       "rating": 6.7,
+       "minutes": 45,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Mamadou+Diakhon+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Mamadou+Diakhon+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Mamadou+Diakhon+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Mamadou+Diakhon+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1484998/mamadou-diakhon"
+    },
+    {
+     "rank": 3,
+     "player": "Robin Mirisola",
+     "age": 20,
+     "club": "OH Leuven (on loan from Genk)",
+     "city": "Leuven",
+     "lat": 50.8798,
+     "lng": 4.7005,
+     "cards": [
+      {
+       "set": "Topps Chrome UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "26"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "101"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "364"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "548"
+      },
+      {
+       "set": "Topps UEFA Club Competitions (flagship)",
+       "season": "2025-26",
+       "card_number": "26"
+      }
+     ],
+     "stats": {
+      "apps": 10,
+      "starts": 8,
+      "goals": 3,
+      "assists": 1,
+      "rating": 7.06
+     },
+     "games": [
+      {
+       "date": "2026-12-18",
+       "opponent": "Royal Antwerp",
+       "score": "Royal Antwerp 1-0 OH Leuven",
+       "rating": 6.4,
+       "minutes": 60,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-12-11",
+       "opponent": "Genk",
+       "score": "Genk 0-2 OH Leuven",
+       "rating": 6.6,
+       "minutes": null,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-27",
+       "opponent": "Kortrijk",
+       "score": "OH Leuven 2-2 Kortrijk",
+       "rating": 7.8,
+       "minutes": 90,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-22",
+       "opponent": "Anderlecht",
+       "score": "Anderlecht 1-0 OH Leuven",
+       "rating": 6.2,
+       "minutes": 87,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-07",
+       "opponent": "KV Mechelen",
+       "score": "OH Leuven 2-0 KV Mechelen",
+       "rating": 8.0,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 1,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Robin+Mirisola+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Robin+Mirisola+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Robin+Mirisola+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Robin+Mirisola+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1560046/robin-mirisola"
+    },
+    {
+     "rank": 4,
+     "player": "Noah Adedeji-Sternberg",
+     "age": 21,
+     "club": "Genk",
+     "city": "Genk",
+     "lat": 50.965,
+     "lng": 5.5008,
+     "cards": [
+      {
+       "set": "Topps Chrome UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "122"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "184"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "307"
+      },
+      {
+       "set": "Topps Finest UEFA Club Competitions",
+       "season": "2025-26",
+       "card_number": "585"
+      },
+      {
+       "set": "Topps UEFA Club Competitions (flagship)",
+       "season": "2025-26",
+       "card_number": "122"
+      }
+     ],
+     "stats": {
+      "apps": 12,
+      "starts": 8,
+      "goals": 0,
+      "assists": 2,
+      "rating": 6.96
+     },
+     "games": [
+      {
+       "date": "2026-12-19",
+       "opponent": "Sporting Charleroi",
+       "score": "Sporting Charleroi 2-3 Genk",
+       "rating": 7.1,
+       "minutes": 45,
+       "goals": 0,
+       "assists": 1,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-12-11",
+       "opponent": "OH Leuven",
+       "score": "Genk 0-2 OH Leuven",
+       "rating": 6.9,
+       "minutes": 75,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-29",
+       "opponent": "St.Truiden",
+       "score": "St.Truiden 3-3 Genk",
+       "rating": 7.0,
+       "minutes": 89,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-21",
+       "opponent": "RAAL La Louvière",
+       "score": "Genk 3-0 RAAL La Louvière",
+       "rating": 7.0,
+       "minutes": 60,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-08",
+       "opponent": "Union St.Gilloise",
+       "score": "Union St.Gilloise 1-0 Genk",
+       "rating": null,
+       "minutes": 6,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Noah+Adedeji-Sternberg+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Noah+Adedeji-Sternberg+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Noah+Adedeji-Sternberg+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Noah+Adedeji-Sternberg+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1577582/noah-adedeji-sternberg"
+    },
+    {
+     "rank": 5,
+     "player": "Mihajlo Cvetkovic",
+     "age": 19,
+     "club": "Anderlecht",
+     "city": "Anderlecht (Brussels)",
+     "lat": 50.8343,
+     "lng": 4.2984,
+     "cards": [
+      {
+       "set": "2025-26 Donruss Road to FIFA World Cup 26 (Rated Rookie)",
+       "season": "",
+       "card_number": "240"
+      }
+     ],
+     "stats": {
+      "apps": 14,
+      "starts": 10,
+      "goals": 4,
+      "assists": 1,
+      "rating": 6.87
+     },
+     "games": [
+      {
+       "date": "2026-12-20",
+       "opponent": "Standard Liège",
+       "score": "Standard Liège 0-2 Anderlecht",
+       "rating": 7.4,
+       "minutes": 82,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Sporting Charleroi",
+       "score": "Anderlecht 3-0 Sporting Charleroi",
+       "rating": 8.1,
+       "minutes": 90,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-29",
+       "opponent": "Royal Antwerp",
+       "score": "Royal Antwerp 0-1 Anderlecht",
+       "rating": 7.8,
+       "minutes": 90,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-22",
+       "opponent": "OH Leuven",
+       "score": "Anderlecht 1-0 OH Leuven",
+       "rating": 6.7,
+       "minutes": 81,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-08",
+       "opponent": "Club Brugge",
+       "score": "Club Brugge 1-1 Anderlecht",
+       "rating": 8.0,
+       "minutes": 90,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Mihajlo+Cvetkovic+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Mihajlo+Cvetkovic+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Mihajlo+Cvetkovic+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Mihajlo+Cvetkovic+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/en-GB/players/1480699/assist-mihajlo-cvetkovic"
+    }
+   ]
+  },
+  {
+   "league": "MLS",
+   "country": "USA/Canada",
+   "players": [
+    {
+     "rank": 1,
+     "player": "Cavan Sullivan",
+     "age": 17,
+     "club": "Philadelphia Union",
+     "city": "Chester, Pennsylvania",
+     "lat": 39.8496,
+     "lng": -75.3557,
+     "cards": [
+      {
+       "set": "2025 Topps Chrome MLS",
+       "season": "",
+       "card_number": "6"
+      },
+      {
+       "set": "2025 Topps Chrome MLS",
+       "season": "",
+       "card_number": "176"
+      },
+      {
+       "set": "2025 Topps Chrome Sapphire MLS",
+       "season": "",
+       "card_number": "6"
+      },
+      {
+       "set": "2025 Topps Chrome Sapphire MLS",
+       "season": "",
+       "card_number": "176-200 (Pitch Prodigies; exact number not read)"
+      },
+      {
+       "set": "2024-25 Donruss Soccer / Donruss FIFA (Rated Rookie)",
+       "season": "",
+       "card_number": "184"
+      },
+      {
+       "set": "2024-25 Panini Select FIFA (RC)",
+       "season": "",
+       "card_number": "98 (Terrace)"
+      },
+      {
+       "set": "2024-25 Panini Select FIFA (RC)",
+       "season": "",
+       "card_number": "232 (Field Level)"
+      }
+     ],
+     "stats": {
+      "apps": 32,
+      "starts": 24,
+      "goals": 9,
+      "assists": 8,
+      "rating": 7.46
+     },
+     "games": [
+      {
+       "date": "2026-11-07",
+       "opponent": "Toronto FC",
+       "score": "4-1 (home win)",
+       "rating": 9.3,
+       "minutes": 89,
+       "goals": 2,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-31",
+       "opponent": "FC Cincinnati",
+       "score": "1-0 (FotMob row 'Cincinnati 1-0 Philadelphia Union'; venue/result not confirmed)",
+       "rating": 6.7,
+       "minutes": 30,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-17",
+       "opponent": "Charlotte FC",
+       "score": "2-2",
+       "rating": 7.6,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-15",
+       "opponent": "Chicago Fire FC",
+       "score": "1-3 (FotMob row 'Chicago 1-3 Philadelphia Union'; venue/result not confirmed)",
+       "rating": 8.1,
+       "minutes": 80,
+       "goals": 0,
+       "assists": 1,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Cavan+Sullivan+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Cavan+Sullivan+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Cavan+Sullivan+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Cavan+Sullivan+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1630736/cavan-sullivan"
+    },
+    {
+     "rank": 2,
+     "player": "Francis Westfield",
+     "age": 21,
+     "club": "Philadelphia Union",
+     "city": "Chester, Pennsylvania",
+     "lat": 39.8496,
+     "lng": -75.3557,
+     "cards": [
+      {
+       "set": "2025 Topps Chrome MLS",
+       "season": "",
+       "card_number": "39"
+      },
+      {
+       "set": "2025 Topps Chrome Sapphire MLS",
+       "season": "",
+       "card_number": "39"
+      }
+     ],
+     "stats": {
+      "apps": 31,
+      "starts": 30,
+      "goals": 0,
+      "assists": 8,
+      "rating": 7.3
+     },
+     "games": [
+      {
+       "date": "2026-11-07",
+       "opponent": "Toronto FC",
+       "score": "4-1 (home win)",
+       "rating": 7.5,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-31",
+       "opponent": "FC Cincinnati",
+       "score": "1-0 (FotMob row 'Cincinnati 1-0 Philadelphia Union'; venue/result not confirmed)",
+       "rating": 6.1,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-29",
+       "opponent": "Nashville SC",
+       "score": "0-0",
+       "rating": 6.5,
+       "minutes": 21,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-24",
+       "opponent": "New England Revolution",
+       "score": "1-2 (home loss; New England won 2-1 at Philadelphia)",
+       "rating": 7.5,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-17",
+       "opponent": "Charlotte FC",
+       "score": "2-2",
+       "rating": 7.0,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Francis+Westfield+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Francis+Westfield+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Francis+Westfield+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Francis+Westfield+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1474341/francis-westfield"
+    },
+    {
+     "rank": 3,
+     "player": "Adri Mehmeti",
+     "age": 17,
+     "club": "Red Bull New York",
+     "city": "Harrison, New Jersey",
+     "lat": 40.7465,
+     "lng": -74.1563,
+     "cards": [
+      {
+       "set": "2026 Topps Chrome MLS",
+       "season": "",
+       "card_number": "87"
+      },
+      {
+       "set": "2026 Topps Chrome Sapphire MLS",
+       "season": "",
+       "card_number": "87"
+      },
+      {
+       "set": "2026 Topps Black & White MLS",
+       "season": "",
+       "card_number": "50"
+      }
+     ],
+     "stats": {
+      "apps": 32,
+      "starts": 32,
+      "goals": 2,
+      "assists": 4,
+      "rating": 7.27
+     },
+     "games": [
+      {
+       "date": "2026-11-07",
+       "opponent": "Atlanta United",
+       "score": "3-0 (home win)",
+       "rating": 8.3,
+       "minutes": 84,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-01",
+       "opponent": "Nashville SC",
+       "score": "2-3 (away loss)",
+       "rating": 7.6,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 1,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-28",
+       "opponent": "New England Revolution",
+       "score": "2-3 (away loss)",
+       "rating": 7.3,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-24",
+       "opponent": "Inter Miami CF",
+       "score": "2-0 (home win)",
+       "rating": 7.9,
+       "minutes": 85,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-17",
+       "opponent": "Toronto FC",
+       "score": "0-2 (home loss)",
+       "rating": 6.7,
+       "minutes": 45,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Adri+Mehmeti+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Adri+Mehmeti+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Adri+Mehmeti+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Adri+Mehmeti+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1715268"
+    },
+    {
+     "rank": 4,
+     "player": "Peyton Miller",
+     "age": 19,
+     "club": "New England Revolution",
+     "city": "Foxborough, Massachusetts",
+     "lat": 42.0654,
+     "lng": -71.2478,
+     "cards": [
+      {
+       "set": "2025 Topps Chrome MLS",
+       "season": "",
+       "card_number": "15"
+      },
+      {
+       "set": "2025 Topps Chrome MLS",
+       "season": "",
+       "card_number": "185"
+      },
+      {
+       "set": "2025 Topps Chrome Sapphire MLS",
+       "season": "",
+       "card_number": "15"
+      },
+      {
+       "set": "2025 Topps Chrome Sapphire MLS",
+       "season": "",
+       "card_number": "176-200 (Pitch Prodigies; exact number not read)"
+      }
+     ],
+     "stats": {
+      "apps": 36,
+      "starts": 29,
+      "goals": 9,
+      "assists": 7,
+      "rating": 7.24
+     },
+     "games": [
+      {
+       "date": "2026-11-02",
+       "opponent": "Inter Miami CF",
+       "score": "1-2 (home loss)",
+       "rating": 7.0,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-28",
+       "opponent": "Red Bull New York",
+       "score": "3-2 (home win)",
+       "rating": 7.1,
+       "minutes": 28,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-24",
+       "opponent": "Philadelphia Union",
+       "score": "2-1 (away win)",
+       "rating": 8.1,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 1,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-17",
+       "opponent": "Chicago Fire FC",
+       "score": "1-0 (win; FotMob prose says home, match URL suggests away: venue not confirmed)",
+       "rating": 7.6,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Peyton+Miller+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Peyton+Miller+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Peyton+Miller+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Peyton+Miller+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1473789/peyton-miller"
+    },
+    {
+     "rank": 5,
+     "player": "Taha Habroune",
+     "age": 20,
+     "club": "Columbus Crew",
+     "city": "Columbus, Ohio",
+     "lat": 39.9612,
+     "lng": -82.9988,
+     "cards": [
+      {
+       "set": "2025 Topps Chrome MLS",
+       "season": "",
+       "card_number": "104"
+      },
+      {
+       "set": "2025 Topps Chrome Sapphire MLS",
+       "season": "",
+       "card_number": "104"
+      }
+     ],
+     "stats": {
+      "apps": 36,
+      "starts": 31,
+      "goals": 6,
+      "assists": 4,
+      "rating": 7.24
+     },
+     "games": [
+      {
+       "date": "2026-11-07",
+       "opponent": "Chicago Fire FC",
+       "score": "3-4 (FotMob row 'Chicago 3-4 Columbus Crew'; Columbus won away per Chicago Sun-Times headline)",
+       "rating": 8.3,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 1,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-31",
+       "opponent": "D.C. United",
+       "score": "3-0 (FotMob row 'DC United 3-0 Columbus Crew'; venue/result not confirmed)",
+       "rating": 7.1,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-29",
+       "opponent": "FC Dallas",
+       "score": "0-2 (FotMob row 'Dallas 0-2 Columbus Crew'; venue/result not confirmed)",
+       "rating": 6.9,
+       "minutes": 89,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-24",
+       "opponent": "Toronto FC",
+       "score": "4-2 (FotMob row 'Toronto 4-2 Columbus Crew'; venue/result not confirmed)",
+       "rating": 7.5,
+       "minutes": 68,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-18",
+       "opponent": "FC Cincinnati",
+       "score": "0-2 (FotMob row 'Cincinnati 0-2 Columbus Crew'; venue/result not confirmed)",
+       "rating": 7.6,
+       "minutes": 66,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Taha+Habroune+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Taha+Habroune+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Taha+Habroune+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Taha+Habroune+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1482266/taha-habroune"
+    }
+   ]
+  },
+  {
+   "league": "K League 1",
+   "country": "South Korea",
+   "players": [
+    {
+     "rank": 1,
+     "player": "Sang-Yoon Kang",
+     "age": 22,
+     "club": "Jeonbuk Hyundai Motors",
+     "city": "Jeonju",
+     "lat": 35.8242,
+     "lng": 127.148,
+     "cards": [
+      {
+       "set": "2025 Panini Absolute K League",
+       "season": "",
+       "card_number": "95"
+      }
+     ],
+     "stats": {
+      "apps": 30,
+      "starts": 28,
+      "goals": 1,
+      "assists": 2,
+      "rating": 7.07
+     },
+     "games": [
+      {
+       "date": "2026-12-06",
+       "opponent": "Incheon United",
+       "score": "2-1 (home win)",
+       "rating": 7.2,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-29",
+       "opponent": "Ulsan HD FC",
+       "score": "2-1 (away win)",
+       "rating": 7.1,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-21",
+       "opponent": "FC Seoul",
+       "score": "0-1 (home loss)",
+       "rating": 7.0,
+       "minutes": 86,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-08",
+       "opponent": "Gangwon FC",
+       "score": "2-3 (away loss)",
+       "rating": 6.9,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-31",
+       "opponent": "Daejeon Hana Citizen",
+       "score": "0-0 (home draw)",
+       "rating": 7.6,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Sang-Yoon+Kang+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Sang-Yoon+Kang+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Sang-Yoon+Kang+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Sang-Yoon+Kang+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1364202/sang-yun-kang"
+    },
+    {
+     "rank": 2,
+     "player": "Min-ha Shin",
+     "age": 21,
+     "club": "Gangwon FC",
+     "city": "Chuncheon",
+     "lat": 37.8813,
+     "lng": 127.7298,
+     "cards": [
+      {
+       "set": "2025 Panini Absolute K League",
+       "season": "",
+       "card_number": "78"
+      }
+     ],
+     "stats": {
+      "apps": 25,
+      "starts": 17,
+      "goals": 1,
+      "assists": 0,
+      "rating": 6.83
+     },
+     "games": [
+      {
+       "date": "2026-12-06",
+       "opponent": "FC Seoul",
+       "score": "1-1 (draw)",
+       "rating": 7.1,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-29",
+       "opponent": "Incheon United",
+       "score": "4-1 (away win)",
+       "rating": 8.4,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-08",
+       "opponent": "Jeonbuk Hyundai Motors",
+       "score": "3-2 (home win)",
+       "rating": 7.9,
+       "minutes": 90,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-01",
+       "opponent": "Ulsan HD FC",
+       "score": "1-2 (away loss)",
+       "rating": 5.2,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-24",
+       "opponent": "FC Seoul",
+       "score": "1-1 (draw)",
+       "rating": 7.2,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Min-ha+Shin+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Min-ha+Shin+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Min-ha+Shin+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Min-ha+Shin+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1613224/min-ha-shin"
+    },
+    {
+     "rank": 3,
+     "player": "Woo-Jin Choi",
+     "age": 22,
+     "club": "Jeonbuk Hyundai Motors",
+     "city": "Jeonju",
+     "lat": 35.8242,
+     "lng": 127.148,
+     "cards": [
+      {
+       "set": "2025 Panini Absolute K League",
+       "season": "",
+       "card_number": "96"
+      }
+     ],
+     "stats": {
+      "apps": 31,
+      "starts": 23,
+      "goals": 1,
+      "assists": 0,
+      "rating": 6.81
+     },
+     "games": [
+      {
+       "date": "2026-12-06",
+       "opponent": "Incheon United",
+       "score": "2-1 (home win)",
+       "rating": 7.5,
+       "minutes": 83,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-29",
+       "opponent": "Ulsan HD FC",
+       "score": "2-1 (away win)",
+       "rating": 6.9,
+       "minutes": 89,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-21",
+       "opponent": "FC Seoul",
+       "score": "0-1 (home loss)",
+       "rating": 6.9,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-08",
+       "opponent": "Gangwon FC",
+       "score": "2-3 (away loss)",
+       "rating": 5.5,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-31",
+       "opponent": "Daejeon Hana Citizen",
+       "score": "0-0 (home draw)",
+       "rating": 7.0,
+       "minutes": 90,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Woo-Jin+Choi+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Woo-Jin+Choi+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Woo-Jin+Choi+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Woo-Jin+Choi+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/en-GB/players/1440173/choi-woo-jin"
+    },
+    {
+     "rank": 4,
+     "player": "Min-Seo Moon",
+     "age": 22,
+     "club": "Gwangju FC",
+     "city": "Gwangju",
+     "lat": 35.1595,
+     "lng": 126.8526,
+     "cards": [
+      {
+       "set": "2025 Panini Absolute K League",
+       "season": "",
+       "card_number": "94"
+      }
+     ],
+     "stats": {
+      "apps": 32,
+      "starts": 24,
+      "goals": 6,
+      "assists": 1,
+      "rating": 6.73
+     },
+     "games": [
+      {
+       "date": "2026-11-07",
+       "opponent": "Jeju SK",
+       "score": "1-1 (away draw)",
+       "rating": 6.4,
+       "minutes": 18,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-31",
+       "opponent": "Gimcheon Sangmu",
+       "score": "1-1 (draw)",
+       "rating": 6.2,
+       "minutes": 53,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-24",
+       "opponent": "Bucheon FC 1995",
+       "score": "3-0 (win; venue not confirmed)",
+       "rating": 6.5,
+       "minutes": 13,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-18",
+       "opponent": "Daejeon Hana Citizen",
+       "score": "2-3 (away loss)",
+       "rating": 5.4,
+       "minutes": 29,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-11",
+       "opponent": "Ulsan HD FC",
+       "score": "4-3 (win per FotMob prose; venue not confirmed)",
+       "rating": 6.6,
+       "minutes": 26,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Min-Seo+Moon+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Min-Seo+Moon+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Min-Seo+Moon+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Min-Seo+Moon+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/players/1613276/moon-min-seo"
+    },
+    {
+     "rank": 5,
+     "player": "Jeong-Beom Son",
+     "age": 19,
+     "club": "FC Seoul",
+     "city": "Seoul",
+     "lat": 37.5665,
+     "lng": 126.978,
+     "cards": [
+      {
+       "set": "2026 Panini Revolution K League",
+       "season": "",
+       "card_number": "92"
+      }
+     ],
+     "stats": {
+      "apps": 34,
+      "starts": 24,
+      "goals": 4,
+      "assists": 3,
+      "rating": 6.63
+     },
+     "games": [
+      {
+       "date": "2026-12-06",
+       "opponent": "Gangwon FC",
+       "score": "1-1 (draw)",
+       "rating": 6.7,
+       "minutes": 77,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-28",
+       "opponent": "Daejeon Hana Citizen",
+       "score": "4-1 (home win)",
+       "rating": 8.8,
+       "minutes": 90,
+       "goals": 2,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-21",
+       "opponent": "Jeonbuk Hyundai Motors",
+       "score": "1-0 (away win)",
+       "rating": 6.4,
+       "minutes": 45,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-11-01",
+       "opponent": "Incheon United",
+       "score": "0-1 (home loss)",
+       "rating": 6.6,
+       "minutes": 82,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      },
+      {
+       "date": "2026-10-24",
+       "opponent": "Gangwon FC",
+       "score": "1-1 (draw)",
+       "rating": 6.0,
+       "minutes": 45,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Auctions ending soonest",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Jeong-Beom+Son+rookie&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Jeong-Beom+Son+%28%2F5%2C%2F10%2C%2F25%2C%2F50%2C%2F75%2C%2F99%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Short prints and case hits",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Jeong-Beom+Son+%28SP%2CSSP%2C%22case+hit%22%2C%22short+print%22%29&_sacat=0&_sop=1&LH_Auction=1"
+      },
+      {
+       "label": "Rookie autographs",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=Jeong-Beom+Son+%28auto%2Cautograph%29+%28RC%2Crookie%29&_sacat=0&_sop=1&LH_Auction=1"
+      }
+     ],
+     "source_url": "https://www.fotmob.com/en-GB/players/1902396"
+    }
+   ]
+  }
+ ]
 }
