@@ -677,6 +677,18 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["WatchTarget"]["Insert"]>;
         Relationships: [];
       };
+      PostQueue: {
+        Row: {
+          id: string; kind: string; whenText: string | null; whenAt: string | null; title: string; card: string | null; cert: string | null;
+          cardId: string | null; status: string; use: string | null; syncedAt: string;
+        };
+        Insert: {
+          id: string; kind: string; whenText?: string | null; whenAt?: string | null; title: string; card?: string | null; cert?: string | null;
+          cardId?: string | null; status: string; use?: string | null; syncedAt?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["PostQueue"]["Insert"]>;
+        Relationships: [];
+      };
       AlertSent: {
         Row: {
           id: string;

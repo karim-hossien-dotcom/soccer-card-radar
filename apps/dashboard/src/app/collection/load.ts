@@ -7,6 +7,7 @@ import { valueEst, toCompRow, isMissingColumn, COMP_COLS, COMP_COLS_LEGACY, type
 import { toSport, type Sport } from "@/lib/vault-filter";
 import { isMissingTable, type CompSaleRow } from "@/lib/comp-evidence";
 import { fetchAll } from "@/lib/fetch-all";
+import { postsByCard, readPostRows, toPostRows, POST_COLS, POST_STATUSES, type PostLine, type PostRow } from "@/lib/post-queue";
 
 export type CompRow = VaultComp;
 
@@ -47,6 +48,7 @@ export type CollectionCard = {
   committedTo: string | null; // R2: Card.committedTo ("ebay" | "veriswap") when the row has it, else null
   committedRef: string | null;
   soldOn: string | null; // R2: date of the newest sale ledger row
+  posts: PostLine[]; // R3: queued Instagram posts for this card ("PostQueue" mirror); [] when none or the table is missing
   ledger: { kind: string; amount: number; occurredOn: string | null; source: string | null }[];
 };
 
@@ -69,6 +71,7 @@ export type RawRows = {
   snapshots: SnapshotRow[];
   pops?: ({ cardId: string } & PopRow)[];
   compSales?: CompSaleRow[]; // V3a fixture only; the live app reads CompSale per card (fetchCompSales)
+  posts?: PostRow[]; // R3: "PostQueue" rows (approved, scheduled, pending); absent = none
 };
 
 export type CollectionData = { cards: CollectionCard[]; weeks: WeekTotal[]; trends: Record<string, CardTrend>; thisWeek: string };
@@ -80,25 +83,35 @@ export async function fetchRows(): Promise<RawRows> {
   if (fixtureMode()) {
     const { readFile } = await import("node:fs/promises");
     const rows = JSON.parse(await readFile(process.env.COLLECTION_FIXTURE!, "utf8")) as RawRows;
-    return { ...rows, snapshots: rows.snapshots ?? [], pops: rows.pops ?? [] };
+    return { ...rows, snapshots: rows.snapshots ?? [], pops: rows.pops ?? [], posts: toPostRows(rows.posts) };
   }
   const since = new Date(Date.now() - 13 * 7 * 86400_000).toISOString().slice(0, 10);
-  const [cards, comps, ledger, assumptions, snapshots, pops] = await Promise.all([
+  const [cards, comps, ledger, assumptions, snapshots, pops, posts] = await Promise.all([
     fetchAll((a, b) => supabase.from("Card").select("*").order("id").range(a, b)),
     fetchComps(),
     fetchAll((a, b) => supabase.from("LedgerEntry").select('"cardId", kind, amount, "occurredOn", source').order("id").range(a, b)),
     supabase.from("Assumption").select("key, value"),
     fetchAll((a, b) => supabase.from("CardValueSnapshot").select('"cardId", week, status, "valueNow", psa10, psa9, psa8, cost').gte("week", since).order("cardId").order("week").range(a, b)),
     supabase.from("CardPop").select('"cardId", "asOf", total, gem10, pop9, "gemRate", source'),
+    fetchPosts(),
   ]);
   for (const r of [cards, comps, ledger, assumptions, snapshots, pops]) if (r.error) throw new Error(r.error.message);
   const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
   return {
-    cards: cards.data ?? [], comps: comps.data ?? [], ledger: ledger.data ?? [], assumptions: assumptions.data ?? [],
+    cards: cards.data ?? [], comps: comps.data ?? [], ledger: ledger.data ?? [], assumptions: assumptions.data ?? [], posts,
     pops: (pops.data ?? []).map((r) => ({ ...r, gemRate: num(r.gemRate) })),
     snapshots: (snapshots.data ?? []).map((r) => ({ ...r, valueNow: num(r.valueNow), psa10: num(r.psa10), psa9: num(r.psa9), psa8: num(r.psa8), cost: num(r.cost) })),
   } as RawRows;
 }
+
+/**
+ * R3: the posting schedule mirror. Read only, and never fatal: before 20261222_post_queue.sql is applied, or on any
+ * read error, the cards simply have no post lines.
+ */
+const fetchPosts = () => readPostRows(
+  () => supabase.from("PostQueue").select(POST_COLS).in("status", POST_STATUSES).limit(1000),
+  (m) => console.error(m),
+);
 
 /** TB2: tolerant read. Until 20261103b_card_comp_range.sql is applied the range columns are missing: read without them. */
 async function fetchComps() {
@@ -129,6 +142,7 @@ export function buildCollection(rows: RawRows, now: Date = new Date()): Collecti
   const assumptions = Object.fromEntries(rows.assumptions.map((a) => [a.key, Number(a.value)]));
   const cfg = configFromAssumptions(assumptions);
   const snipeCfg = snipeConfigFromAssumptions(assumptions);
+  const posts = postsByCard(rows.cards, rows.posts ?? [], now);
 
   const compsBy = new Map<string, CompRow[]>();
   for (const c of rows.comps) {
@@ -196,6 +210,7 @@ export function buildCollection(rows: RawRows, now: Date = new Date()): Collecti
       committedTo: typeof card.committedTo === "string" ? card.committedTo : null,
       committedRef: typeof card.committedRef === "string" ? card.committedRef : null,
       soldOn: ledger.filter((l) => l.kind === "sale" && l.occurredOn).map((l) => l.occurredOn!).sort().pop() ?? null,
+      posts: posts[card.id] ?? [],
       ledger,
     };
   });

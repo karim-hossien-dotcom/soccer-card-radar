@@ -143,7 +143,7 @@ its data exists and is simply absent when it does not. No placeholder text, noth
 - Delete the Dips page and its dead daily-scan wording.
 - Checker notes left open: the estimate text appears twice in the card detail (value block and Price records);
   other tabs keep their old panels; the older Vault UAT scripts assert the old layout.
-- Instagram posting schedule in "On the board": needs a mirror table = schema change Karim has not approved.
+- Instagram posting schedule in "On the board": now ticket `R3-posts-board.md` (approved Dec 22).
 - Per-tab pass for Targets, Scout, Grading room, Form and the home page (square corners, chips, tables).
 - Remove the unused `@fontsource-variable/*` packages (lockfile change).
 - Dark theme.

@@ -14,6 +14,7 @@ import {
 import { type ShowFilter, matchesShow, sportCount, isSold } from "@/lib/vault-filter";
 import { soldProfit, soldTotals } from "@/lib/vault-sold";
 import { serialOf, autoGradeText, popView, boardLines } from "@/lib/squad";
+import { postText } from "@/lib/post-queue";
 import { fmtDay, matchdayFor, matchdayView, nowChip, type Matchday, type MatchdayPlayer, type MatchLine } from "@/lib/matchday";
 
 type SortKey = "value" | "gain" | "upside" | "cost" | "date" | "name";
@@ -351,11 +352,12 @@ function Drawer({ card: c, series, md, mdUpdated, onClose }: { card: CollectionC
             {match.caption && <p className={s.cap}>{match.caption}</p>}
           </article>
         )}
-        {board.length > 0 && (
+        {(board.length > 0 || c.posts.length > 0) && (
           <article className={`${s.block} ${s.board}`} data-block="board">
             <h3>On the board</h3>
             <ul>
               {board.map((b, i) => <li key={i}>{b.label}{b.ref && <>{" · "}{b.href ? <a href={b.href} target="_blank" rel="noopener noreferrer">{b.ref}</a> : b.ref}</>}</li>)}
+              {c.posts.map((l) => <li key={l.id} className={s.post} data-post={l.status}><span>{postText(l)}</span> <span className="chip" data-chip>{l.chip}</span></li>)}
             </ul>
           </article>
         )}

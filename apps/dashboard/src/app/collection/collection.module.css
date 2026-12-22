@@ -147,6 +147,10 @@
 .board a { color: #E3BE4A; display: inline-flex; align-items: center; min-height: var(--hit); }
 .board a:hover { color: var(--panel); }
 .board a:focus-visible { outline-color: #E3BE4A; }
+/* R3: a queued post = the time as written, the kind, and a status chip (gold = waiting for an OK) */
+.post { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.post :global(.chip) { background: var(--paper); border-color: var(--paper); color: var(--ink); }
+.post[data-post="pending"] :global(.chip) { background: #E3BE4A; border-color: #E3BE4A; }
 
 .tbl { width: 100%; border-collapse: collapse; font-size: 15px; }
 .tbl td, .tbl th { padding: 9px 8px 9px 0; border-bottom: 2px dashed #B9A66F; text-align: left; vertical-align: baseline; }

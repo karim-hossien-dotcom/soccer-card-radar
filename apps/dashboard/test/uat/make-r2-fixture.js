@@ -9,6 +9,9 @@
 //   E Synthetic Sold    sold: listed only under Show: Sold; "On the board" says Sold; no share card
 //   F Synthetic Longname-Surname Of Many Letters  BGS 9.5, very long card line (wrap at 390), pop with a PSA 10 count only, stale comp, a last match 8 months old (shows its year)
 // Usage: node test/uat/make-r2-fixture.js [collection.json] [matchday.json]
+//   R3: POSTS=1 adds synthetic "PostQueue" rows (`posts`) for the card page's "On the board" block. Their times are
+//   relative to the day the file is made (the page drops posts more than a day old), so write that file to a scratch
+//   path and make it again on the day of the run; the committed r2-collection.json has no posts. See r3.uat.js.
 //   defaults: test/uat/fixtures/r2-collection.json and test/uat/fixtures/r2-matchday.json (both committed)
 //   also writes r2-empty-deals.json and r2-empty-snipe.json beside the collection file; the full env line is in r2.uat.js
 const fs = require('fs');
@@ -75,6 +78,30 @@ const collection = {
     snap(4, '2026-12-14', 'at_grader', 150), snap(6, '2026-12-14', 'graded', 300),
   ],
 };
+// R3 posts (POSTS=1). Made-up queue ids, kinds and times; title and card text are there only to prove the page never
+// shows them. Nine: 3 dated lines + 1 with no parsed time shown (a 5th is cut by the limit of four), found by cardId
+// and by cert; hidden: an idea kind, use = idea, posted, declined, a post three days old. Eleven: one post from
+// yesterday evening and nothing else on the board. Keeper: an idea only, so still no block.
+if (process.env.POSTS) {
+  const at = (days, h, m = 0) => { const d = new Date(Date.now() + days * 86400_000); d.setUTCHours(h, m, 0, 0); return d; };
+  const et = (d) => { const f = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).formatToParts(d).map((x) => [x.type, x.value])); return `${f.weekday} ${f.month} ${f.day}, ${f.hour}:${f.minute} ${f.dayPeriod} ET`; };
+  const post = (n, o) => { const d = o.when ?? null; const { when, ...rest } = o; return { id: `syn-post-${String(n).padStart(2, '0')}`, kind: 'Instagram · Story', whenText: d ? et(d) : null, whenAt: d ? d.toISOString() : null, title: 'SYNTHETIC title (must not show)', card: 'SYNTHETIC card text (must not show)', cert: null, cardId: null, status: 'approved', use: 'post', syncedAt: new Date().toISOString(), ...rest }; };
+  collection.posts = [
+    post(3, { cardId: id(1), kind: 'Carousel', status: 'scheduled', when: at(5, 17) }),
+    post(1, { cardId: id(1), when: at(1, 23) }),
+    post(4, { cardId: id(1), status: 'pending', whenText: 'After the next match (no time set)' }),
+    post(2, { cert: '00005101', kind: 'Instagram · Reel', status: 'pending', when: at(3, 17, 30) }),
+    post(5, { cardId: id(1), whenText: 'SYNTHETIC fifth line (must not show)' }),
+    post(6, { cardId: id(1), kind: 'Idea · Reel', when: at(2, 17) }),
+    post(7, { cardId: id(1), use: 'idea', when: at(2, 18) }),
+    post(8, { cardId: id(1), status: 'posted', when: at(2, 19) }),
+    post(9, { cardId: id(1), status: 'declined', when: at(2, 20) }),
+    post(10, { cardId: id(1), whenText: 'SYNTHETIC old post (must not show)', whenAt: new Date(Date.now() - 3 * 86400_000).toISOString() }),
+    post(11, { cardId: id(4), status: 'scheduled', when: new Date(Date.now() - 10 * 3600_000) }),
+    post(12, { cardId: id(3), kind: 'Idea', whenText: 'SYNTHETIC idea (must not show)' }),
+    post(13, { cardId: id(99), cert: '00009999', whenText: 'SYNTHETIC other card (must not show)' }),
+  ];
+}
 const matchday = {
   updated: '2026-12-21',
   players: {
