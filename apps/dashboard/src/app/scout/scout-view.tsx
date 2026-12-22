@@ -2,13 +2,57 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  HOME_ZOOM, cardLine, findPlayer, fmtCount, fmtDay, fmtGoalsAssists, fmtRating, markerOf, topRookies,
-  type GlobeView, type ScoutData, type ScoutMarker, type ScoutPlayer,
+  CLASS_FILTERS, CLASS_TAG, FILTER_LABEL, HOME_ZOOM, MARKET_NOTE, NO_MARKET, READ_LABEL, READ_SHORT, cardLine, clubMarkers, findPlayer, fmtCount, fmtDay, fmtGoalsAssists,
+  fmtRating, leagueGroups, marketLine, marketRead, markerOf, shownPlayers,
+  type ClassFilter, type GlobeView, type MarketRead, type ScoutData, type ScoutMarker, type ScoutPlayer,
 } from "@/lib/scout";
 import Globe, { cityTarget, type FlyTarget } from "./globe";
 import s from "./scout.module.css";
 
-export default function ScoutView({ data, markers }: { data: ScoutData; markers: ScoutMarker[] }) {
+/** The gold /50 read. The panel shows the full phrase. The list shows the short word to sighted users and gives screen
+ * readers the full phrase as real text (the short word is hidden from them), so nothing depends on aria-label on a span. */
+function ReadChip({ read, short }: { read: MarketRead; short?: boolean }) {
+  if (!short) return <span className={s.read} data-read={read}>{READ_LABEL[read]}</span>;
+  return (
+    <span className={s.read} data-read={read} data-short="1">
+      <span aria-hidden="true">{READ_SHORT[read]}</span>
+      <span className={s.srOnly}>{READ_LABEL[read]}</span>
+    </span>
+  );
+}
+
+/** One league in the list. On a phone in All view the card is capped and scrolls inside (CSS); while rows are still
+ * out of sight below, a pinned cue says how many. The cue is visual only: screen readers have the whole list. */
+function LeagueCard({ league, view, children }: { league: string; view: ClassFilter; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [below, setBelow] = useState(0);
+  useEffect(() => { if (ref.current) ref.current.scrollTop = 0; }, [view]); // a new filter is a new list: start at its top
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      if (el.scrollHeight <= el.clientHeight + 1) { setBelow(0); return; }
+      const edge = el.getBoundingClientRect().bottom;
+      setBelow([...el.querySelectorAll("ol > li")].filter((li) => { const r = li.getBoundingClientRect(); return r.top + r.height / 2 > edge; }).length);
+    };
+    measure();
+    el.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => { el.removeEventListener("scroll", measure); window.removeEventListener("resize", measure); };
+  }, [view, children]);
+  return (
+    <div ref={ref} className={s.league} data-league={league}>
+      {children}
+      {below > 0 && <div className={s.more} data-more={below} aria-hidden="true"><span>{below} more below</span></div>}
+    </div>
+  );
+}
+
+export default function ScoutView({ data }: { data: ScoutData }) {
+  const [filter, setFilter] = useState<ClassFilter>("all");
+  // The globe shows the cities of the players the list shows under the filter, and no others.
+  const shown = useMemo(() => shownPlayers(data, filter), [data, filter]);
+  const markers = useMemo(() => clubMarkers(data, shown), [data, shown]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [target, setTarget] = useState<FlyTarget | null>(null);
   const [reveal, setReveal] = useState(0);
@@ -33,38 +77,57 @@ export default function ScoutView({ data, markers }: { data: ScoutData; markers:
     stageRef.current?.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
   }, [reveal]);
 
+  /** A player the new filter does not show cannot stay open: his city is no longer on the globe. */
+  const pickFilter = (f: ClassFilter) => {
+    setFilter(f);
+    if (selectedId && !shownPlayers(data, f).some((p) => p.id === selectedId)) setSelectedId(null);
+  };
+
   return (
     <div className={s.layout}>
-      <section className={s.leagues} aria-label="Leagues" data-leagues>
-        {data.leagues.map((l) => {
-          const top = topRookies(l);
-          return (
-            <div key={l.league} className={s.league} data-league={l.league}>
-              <button type="button" className={s.leagueHead} disabled={top.length === 0} onClick={() => top[0] && select(top[0].id, true)} aria-label={`${l.league}${l.country ? `, ${l.country}` : ""}: fly to the top rookie`}>
-                <b>{l.league}</b>
-                {l.country && <span>{l.country}</span>}
-              </button>
-              {top.length === 0 ? <p className={s.none}>No rookies listed.</p> : (
-                <ol className={s.rookies}>
-                  {top.map((p) => (
-                    <li key={p.id}>
-                      <button type="button" className={s.rookie} aria-pressed={p.id === selectedId} onClick={() => select(p.id, true)}>
-                        <span className={s.rank}>{p.rank}</span>
-                        <span className={s.who}><b>{p.player}</b><span>{p.club || "Club not listed"}</span></span>
-                        <span className={s.rating} title="Season average rating">{fmtRating(p.stats.rating)}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </div>
-          );
-        })}
-      </section>
+      <div className={s.side}>
+        <div className={s.seg} role="group" aria-label="Card class">
+          {CLASS_FILTERS.map((f) => <button key={f} type="button" aria-pressed={f === filter} data-filter={f} onClick={() => pickFilter(f)}>{FILTER_LABEL[f]}</button>)}
+        </div>
+        <section className={s.leagues} aria-label="Leagues" data-leagues data-view={filter}>
+          {data.leagues.map((l) => {
+            const groups = leagueGroups(l, filter);
+            const first = groups.find((g) => g.players.length > 0)?.players[0];
+            return (
+              <LeagueCard key={l.league} league={l.league} view={filter}>
+                <button type="button" className={s.leagueHead} disabled={!first} onClick={() => first && select(first.id, true)} aria-label={`${l.league}${l.country ? `, ${l.country}` : ""}: fly to the top player`}>
+                  <b>{l.league}</b>
+                  {l.country && <span>{l.country}</span>}
+                </button>
+                {!first ? <p className={s.none} data-none>none yet</p> : groups.map((g) => (
+                  <div key={g.cls} data-class={g.cls}>
+                    {filter === "all" && <h3 className={s.groupHead}>{FILTER_LABEL[g.cls]}</h3>}
+                    <ol className={s.rookies} aria-label={`${l.league}: ${FILTER_LABEL[g.cls]}`}>
+                      {g.players.map((p) => {
+                        const read = marketRead(p.market);
+                        return (
+                          <li key={p.id}>
+                            <button type="button" className={s.rookie} aria-pressed={p.id === selectedId} onClick={() => select(p.id, true)}>
+                              <span className={s.rank}>{p.rank}</span>
+                              <span className={s.who}><b>{p.player}</b><span>{p.club || "Club not listed"}</span></span>
+                              {read && <ReadChip read={read} short />}
+                              <span className={s.rating} title="Season average rating">{fmtRating(p.stats.rating)}</span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  </div>
+                ))}
+              </LeagueCard>
+            );
+          })}
+        </section>
+      </div>
 
       <div className={s.stage} ref={stageRef}>
         <Globe markers={markers} selectedId={marker?.id ?? null} target={target} start={start} onPick={(id) => { const m = markers.find((x) => x.id === id); if (m?.playerIds[0]) select(m.playerIds[0]); }} />
-        {markers.length === 0 && <p className={s.none}>No club cities with coordinates yet.</p>}
+        {markers.length === 0 && <p className={s.none}>{filter === "all" ? "No club cities with coordinates yet." : `No ${FILTER_LABEL[filter].toLowerCase()} players on the map yet.`}</p>}
       </div>
 
       <aside className={s.panel} aria-label="Player">
@@ -72,7 +135,7 @@ export default function ScoutView({ data, markers }: { data: ScoutData; markers:
         <p className={s.srOnly} aria-live="polite" data-announce>{player ? `${player.player}${player.club ? `, ${player.club}` : ""}` : ""}</p>
         {player
           ? <PlayerPanel player={player} marker={marker} data={data} onSelect={(id) => select(id)} />
-          : <p className={s.none}>Pick a league, a rookie or a marker on the globe.</p>}
+          : <p className={s.none}>Pick a league, a player or a marker on the globe.</p>}
       </aside>
     </div>
   );
@@ -81,11 +144,12 @@ export default function ScoutView({ data, markers }: { data: ScoutData; markers:
 function PlayerPanel({ player: p, marker, data, onSelect }: { player: ScoutPlayer; marker: ScoutMarker | null; data: ScoutData; onSelect: (id: string) => void }) {
   const here = (marker?.playerIds ?? []).map((id) => findPlayer(data, id)).filter((x): x is ScoutPlayer => !!x);
   const st = p.stats;
+  const read = marketRead(p.market);
   const line: [string, string][] = [["Apps", fmtCount(st.apps)], ["Starts", fmtCount(st.starts)], ["Goals", fmtCount(st.goals)], ["Assists", fmtCount(st.assists)], ["Avg rating", fmtRating(st.rating)]];
   return (
     <div data-player={p.id}>
       {here.length > 1 && (
-        <div className={s.switch} role="group" aria-label="Rookies in this city">
+        <div className={s.switch} role="group" aria-label="Players in this city">
           {here.map((x) => <button key={x.id} type="button" className={s.chip} aria-pressed={x.id === p.id} onClick={() => onSelect(x.id)}>{x.player}</button>)}
         </div>
       )}
@@ -93,13 +157,24 @@ function PlayerPanel({ player: p, marker, data, onSelect }: { player: ScoutPlaye
       <p className={s.meta}>
         {[p.age === null ? null : `Age ${p.age}`, p.club || null, p.city || null].filter(Boolean).join(" · ") || "Club not listed"}
       </p>
-      <p className={s.sub}>{[p.league, p.country].filter(Boolean).join(", ")} · ranked {p.rank} by season rating</p>
+      <p className={s.sub}>{[p.league, p.country].filter(Boolean).join(", ")} · ranked {p.rank} in his class by season rating</p>
+      <p className={s.tags}><span className={s.classTag} data-class-tag={p.cls}>{CLASS_TAG[p.cls]}</span></p>
       {!marker && <p className={s.none}>No map location for this club yet.</p>}
 
       <h3 className={s.h}>Rookie cards</h3>
       {p.cards.length === 0 ? <p className={s.none}>No rookie cards listed.</p> : (
         <ul className={s.cards}>{p.cards.map((c, i) => <li key={i}>{cardLine(c)}</li>)}</ul>
       )}
+
+      {p.market && (<>
+      <h3 className={s.h}>Gold /50 market</h3>
+      {/* The one price on this page: a sold median the coordinator sources and writes into the file (SC2). Never computed here. */}
+      <p className={s.market} data-market>
+        <span>{marketLine(p.market)}</span>
+        {read && <ReadChip read={read} />}
+        {marketLine(p.market) !== NO_MARKET && <small className={s.marketNote} data-market-note>{MARKET_NOTE}</small>}
+      </p>
+      </>)}
 
       <h3 className={s.h}>Season</h3>
       <dl className={s.line}>{line.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>

@@ -5,7 +5,22 @@
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* League list */
-.leagues { display: flex; flex-direction: column; max-height: calc(100vh - 120px); overflow-y: auto; position: sticky; top: 76px; }
+.side { position: sticky; top: 76px; display: grid; gap: 10px; min-width: 0; }
+/* Class filter: the Vault's segmented pills */
+.seg { display: flex; align-items: center; gap: 2px; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 3px; }
+.seg button { flex: 1 1 auto; min-height: 34px; background: none; border: 0; border-radius: 7px; padding: 5px 8px; font-size: var(--t-sm); font-weight: 600; color: var(--ink-2); cursor: pointer; white-space: nowrap; transition: background .18s var(--ease), color .18s; }
+.seg button:hover { color: var(--ink); background: #f1f4f8; }
+.seg button[aria-pressed="true"] { color: #fff; background: var(--navy); }
+.leagues { display: flex; flex-direction: column; max-height: calc(100vh - 170px); overflow-y: auto; }
+.groupHead { font-size: 11px; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; margin: 10px 8px 0; }
+/* Gold /50 read: the word carries the meaning, the colour only backs it up */
+.read { display: inline-flex; align-items: center; border-radius: 999px; padding: 3px 10px; font-size: var(--t-xs); font-weight: 650; white-space: nowrap; border: 1px solid var(--rule); background: var(--surface-2); color: var(--ink-2); }
+.read[data-read="cheap"] { background: #e3f4ec; border-color: #b9e0cd; color: var(--gain); }
+.read[data-read="expensive"] { background: #fdf0df; border-color: #f1d4a8; color: var(--amber); }
+.read[data-short] { padding: 1px 7px; font-size: 11px; position: relative; }
+/* "N more below": pinned to the bottom of a capped league card while rows are out of sight. Takes no height itself. */
+.more { position: sticky; bottom: -12px; height: 0; pointer-events: none; z-index: 2; }
+.more span { position: absolute; left: -10px; right: -10px; bottom: 0; display: flex; align-items: flex-end; justify-content: center; height: 56px; padding-bottom: 6px; font-size: 11px; font-weight: 700; color: var(--ink-2); background: linear-gradient(to bottom, rgba(255, 255, 255, 0), var(--surface) 62%); border-radius: 0 0 var(--radius) var(--radius); }
 .league { padding: 10px 10px 12px; border-bottom: 1px solid var(--rule); }
 .league:last-child { border-bottom: 0; }
 .league .none { padding: 4px 8px; }
@@ -15,7 +30,7 @@
 .leagueHead b { font-size: var(--t-md); font-weight: 750; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .leagueHead span { font-size: var(--t-xs); color: var(--ink-3); }
 .rookies { list-style: none; display: grid; gap: 2px; margin-top: 4px; }
-.rookie { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; min-height: 44px; text-align: left; background: none; border: 0; border-radius: 8px; padding: 6px 8px; cursor: pointer; transition: background .15s; }
+.rookie { display: grid; grid-template-columns: 22px minmax(0, 1fr); grid-auto-flow: column; grid-auto-columns: auto; gap: 8px; align-items: center; width: 100%; min-height: 44px; text-align: left; background: none; border: 0; border-radius: 8px; padding: 6px 8px; cursor: pointer; transition: background .15s; }
 .rookie:hover { background: var(--surface-2); }
 .rookie[aria-pressed="true"] { background: var(--accent-soft); }
 .rank { color: var(--ink-3); font-weight: 600; font-size: var(--t-sm); }
@@ -51,6 +66,10 @@
 .name { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; overflow-wrap: anywhere; }
 .meta { color: var(--ink-2); margin-top: 4px; font-weight: 600; overflow-wrap: anywhere; }
 .sub { color: var(--ink-3); font-size: var(--t-sm); margin-top: 2px; overflow-wrap: anywhere; }
+.tags { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+.classTag { display: inline-flex; border-radius: 999px; padding: 3px 10px; font-size: var(--t-xs); font-weight: 650; background: var(--navy); color: var(--on-navy); }
+.market { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: var(--t-sm); background: var(--surface-2); border-radius: 8px; padding: 9px 10px; }
+.marketNote { flex-basis: 100%; font-size: var(--t-xs); color: var(--ink-3); }
 .h { font-size: var(--t-xs); font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; margin: 18px 0 6px; }
 .cards { list-style: none; display: grid; gap: 4px; font-size: var(--t-sm); }
 .cards li { padding: 7px 10px; background: var(--surface-2); border-radius: 8px; overflow-wrap: anywhere; }
@@ -80,8 +99,11 @@
 @media (max-width: 900px) {
   .layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   /* Leagues become one swipeable row so the globe stays near the top of a phone screen. */
-  .leagues { position: static; flex-direction: row; max-height: none; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; }
+  .side { position: static; }
+  .leagues { flex-direction: row; max-height: none; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; }
   .league { flex: 0 0 min(78vw, 300px); scroll-snap-align: start; border-bottom: 0; border-right: 1px solid var(--rule); }
+  /* All view: a league can hold three groups of five. The card is capped and scrolls inside so the globe stays within a swipe. */
+  .leagues[data-view="all"] .league { max-height: 60vh; overflow-y: auto; overscroll-behavior-y: auto; }
   .league:last-child { border-right: 0; }
   .stage { scroll-margin-top: 110px; }
   .line dd { font-size: 17px; }

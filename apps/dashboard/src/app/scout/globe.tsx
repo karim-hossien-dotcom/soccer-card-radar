@@ -108,7 +108,7 @@ export default function Globe({ markers, selectedId, target, start, onPick }: {
     <div className={s.globeBox} data-globe data-flying={flying ? "1" : "0"} data-center={`${view.lat.toFixed(2)},${view.lng.toFixed(2)}`} data-zoom={view.zoom.toFixed(2)}>
       <svg
         ref={svgRef} viewBox={`0 0 ${SIZE} ${SIZE}`} className={s.globe} role="application" tabIndex={0}
-        aria-label="Globe of club cities. Drag sideways or use the arrow keys to spin; markers open a club's rookies."
+        aria-label="Globe of club cities. Drag sideways or use the arrow keys to spin; markers open a club's players."
         onPointerDown={onPointerDown} onKeyDown={onKey}
       >
         <defs>
@@ -123,7 +123,7 @@ export default function Globe({ markers, selectedId, target, start, onPick }: {
         {/* The picked city is drawn last (on top) and is the only one labelled: neighbours' labels collide at city zoom. */}
         {[...dots].sort((a, b) => Number(a.m.id === selectedId) - Number(b.m.id === selectedId)).map(({ m, xy }) => {
           const on = m.id === selectedId;
-          const label = `${m.city || "Club city"}: ${m.clubs.join(", ") || "club"}, ${m.playerIds.length} ${m.playerIds.length === 1 ? "rookie" : "rookies"}`;
+          const label = `${m.city || "Club city"}: ${m.clubs.join(", ") || "club"}, ${m.playerIds.length} ${m.playerIds.length === 1 ? "player" : "players"}`;
           return (
             <g
               key={m.id} transform={`translate(${xy[0].toFixed(1)},${xy[1].toFixed(1)})`} className={s.marker} data-marker={m.id} data-on={on ? "1" : undefined}

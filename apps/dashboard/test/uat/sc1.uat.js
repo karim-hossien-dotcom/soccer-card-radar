@@ -1,4 +1,4 @@
-// SC1 UAT: Scout rookie travel map (/scout). Three runs, one dev server at a time (two share .next and break each other):
+// SC1 UAT: Scout rookie travel map (/scout). (SC2's classes and market: test/uat/sc2.uat.js.) Three runs, one dev server at a time (two share .next and break each other):
 // 1. Flow (synthetic two-player sample, test/uat/fixtures/sc1-sample.json; all flow screenshots come from it):
 //      SCOUT_FIXTURE=$PWD/test/uat/fixtures/sc1-sample.json next dev --port 3100; then node test/uat/sc1.uat.js
 // 2. Volume (synthetic, about 10 leagues x 5 rookies, long names): node test/uat/make-sc1-fixture.js $F;
@@ -34,6 +34,9 @@ const fitsWidth = (p, sel) => p.locator(sel).evaluateAll((boxes) => boxes.length
 }));
 const LOGOUT = 'nav[aria-label="Sections"] button[type=submit]';
 const PRICE = /[$€£]\s?\d|\bprice|\bvalue\b|\bbid\b|\bcost\b/i;
+// SC2: the one price /scout may show is the file's sourced gold /50 median, in the panel's market line (and its read
+// chip, "Priced in"). Everything outside those two elements must still be free of price text.
+const textOutsideMarket = (p, sel) => p.locator(sel).evaluate((root) => { const c = root.cloneNode(true); c.querySelectorAll('[data-market], [data-read], script, style').forEach((e) => e.remove()); return c.textContent.replace(/\s+/g, ' '); });
 
 (async () => {
   fs.mkdirSync(SHOTS, { recursive: true });
@@ -171,8 +174,8 @@ const PRICE = /[$€£]\s?\d|\bprice|\bvalue\b|\bbid\b|\bcost\b/i;
     ok(near(await center(p), 51.51, 7.47), `${name}: league pick flies to its top rookie's city`);
 
     // AC7 no prices anywhere on the page.
-    const body = await p.locator('body').innerText();
-    ok(!PRICE.test(body), `${name}: no price, value, bid or cost text on the page`);
+    ok(!PRICE.test(await textOutsideMarket(p, 'body')), `${name}: no price, value, bid or cost text outside the gold /50 market line`);
+    ok(/No gold \/50 sales found/.test(await p.locator('[data-market]').innerText()) && (await p.locator('[data-read]').count()) === 0, `${name}: a file with no market shows "No gold /50 sales found" and no chip`);
     ok(errs.length === 0, `${name}: no page errors (${errs.join(' | ')})`);
     await ctx.close();
   }
@@ -224,7 +227,7 @@ const PRICE = /[$€£]\s?\d|\bprice|\bvalue\b|\bbid\b|\bcost\b/i;
     ok(near(await center(p), 51.51, 7.47), `volume ${name}: flies to the rookie's city`);
     ok((await panel.locator('ol[aria-label^="Games"] > li').count()) === 12, `volume ${name}: 12 games in the strip`);
     ok(await panel.locator('ol[aria-label^="Games"]').evaluate((el) => el.scrollWidth > el.clientWidth), `volume ${name}: the games strip scrolls sideways inside the panel`);
-    ok((await panel.locator('[role=group][aria-label="Rookies in this city"] button').count()) > 1, `volume ${name}: shared city has the rookie switcher`);
+    ok((await panel.locator('[role=group][aria-label="Players in this city"] button').count()) > 1, `volume ${name}: shared city has the rookie switcher`);
     ok((await panel.locator('a[href*="ebay."]').count()) === 3, `volume ${name}: 3 eBay buttons`);
     ok(await fitsWidth(p, 'aside[aria-label="Player"]'), `volume ${name}: long name, club, set and eBay label stay inside the panel`);
     ok(await noOverflow(p), `volume ${name}: no horizontal page scroll with the long-name panel open`);
@@ -243,7 +246,7 @@ const PRICE = /[$€£]\s?\d|\bprice|\bvalue\b|\bbid\b|\bcost\b/i;
     await p.waitForFunction(() => /Synthetic Player 9$/.test(document.querySelector('aside[aria-label="Player"] h2')?.textContent || ''), null, { timeout: 3000 });
     await p.waitForTimeout(200);
     ok(/No map location for this club yet\./.test(await panel.innerText()) && String(await center(p)) === String(before), `volume ${name}: no coordinates -> panel opens, globe does not move`);
-    ok(!PRICE.test(await p.locator('body').innerText()), `volume ${name}: no price text`);
+    ok(!PRICE.test(await textOutsideMarket(p, 'body')), `volume ${name}: no price text outside the market line`);
     ok(errs.length === 0, `volume ${name}: no page errors (${errs.join(' | ')})`);
     await ctx.close();
   }
@@ -260,8 +263,11 @@ const PRICE = /[$€£]\s?\d|\bprice|\bvalue\b|\bbid\b|\bcost\b/i;
     const listed = await leagues.evaluateAll((ls) => ls.map((l) => l.dataset.league));
     ok(listed.length === shipped.leagues.length && shipped.leagues.every((l) => listed.includes(l.league)), `real ${name}: every league in the file is listed (${listed.length} of ${shipped.leagues.length})`);
     ok(listed.length === 10, `real ${name}: 10 leagues listed`);
+    // SC2: up to 5 per class; a player with no "class" counts as a rookie (true of every player until the weekly file adds it).
+    const listedCount = (l) => ['rookie', 'second', 'third'].reduce((n, c) => n + Math.min(5, l.players.filter((pl) => (['second', 'third'].includes(pl.class) ? pl.class : 'rookie') === c).length), 0);
     const perLeague = await leagues.evaluateAll((ls) => ls.map((l) => l.querySelectorAll('ol > li').length));
-    ok(perLeague.every((n, i) => n === Math.min(5, shipped.leagues.find((l) => l.league === listed[i]).players.length)), `real ${name}: top 5 (or all, if fewer) per league (${perLeague})`);
+    ok(perLeague.every((n, i) => n === listedCount(shipped.leagues.find((l) => l.league === listed[i]))), `real ${name}: top 5 per class (or all, if fewer) per league (${perLeague})`);
+    ok((await p.locator('[role=group][aria-label="Card class"] button[aria-pressed="true"]').innerText()) === 'All', `real ${name}: class filter defaults to All`);
     ok(await noOverflow(p), `real ${name}: no horizontal scroll`);
     ok(await inView(p, LOGOUT), `real ${name}: Log out is in view`);
     ok(await fitsWidth(p, '[data-leagues] [data-league]'), `real ${name}: names stay inside the league list`);
@@ -283,21 +289,40 @@ const PRICE = /[$€£]\s?\d|\bprice|\bvalue\b|\bbid\b|\bcost\b/i;
         if (!/^https:\/\//.test(a.raw)) bad.push(`${who}: not https: ${a.raw}`);
         if (a.target !== '_blank' || !/noopener/.test(a.rel)) bad.push(`${who}: not a safe new-tab link: ${a.raw}`);
       }
-      if (PRICE.test(await p.locator('main').innerText())) bad.push(`${who}: price text`);
+      if (PRICE.test(await textOutsideMarket(p, 'main'))) bad.push(`${who}: price text outside the market line`);
+      if ((await p.locator('aside [data-market]').count()) !== 1 || (await p.locator('aside [data-class-tag]').count()) !== 1) bad.push(`${who}: panel lacks the class tag or the market line`);
       if (!(await noOverflow(p))) bad.push(`${who}: horizontal overflow`);
       if (!(await fitsWidth(p, 'aside[aria-label="Player"]'))) bad.push(`${who}: something pokes out of the panel`);
       const noPlace = /No map location for this club yet\./.test(await p.locator('aside[aria-label="Player"]').innerText());
       if (!noPlace) { withMarker += 1; if ((await p.locator('[data-marker][data-on]').count()) === 1 && (await globe(p).getAttribute('data-zoom')) === '2.60') flown += 1; else bad.push(`${who}: globe did not go to the city`); }
     }
-    const expected = shipped.leagues.reduce((n, l) => n + Math.min(5, l.players.length), 0);
+    const expected = shipped.leagues.reduce((n, l) => n + listedCount(l), 0);
     ok(total === expected, `real ${name}: ${total} rookies listed (file: ${expected})`);
     ok(bad.length === 0, `real ${name}: all ${total} rookies open clean: every link https and new-tab, no price text, no overflow, panel fits (${bad.slice(0, 5).join(' | ')})`);
     ok(links > 0 && ebay > 0, `real ${name}: ${links} links checked (${ebay} eBay, ${watch} Watch)`);
     ok(flown === withMarker, `real ${name}: ${flown} of ${withMarker} rookies with a place fly to their city (${total - withMarker} without coordinates)`);
-    ok(!PRICE.test(await p.locator('body').innerText()), `real ${name}: no price, value, bid or cost text on the page`);
+    ok(!PRICE.test(await textOutsideMarket(p, 'body')), `real ${name}: no price, value, bid or cost text outside the gold /50 market line`);
     ok(errs.length === 0, `real ${name}: no page errors (${errs.join(' | ')})`);
     await rows.nth(0).scrollIntoViewIfNeeded(); await rows.nth(0).click(); await p.waitForTimeout(200);
     await shot(p, `scout-real-panel-${name}`);
+
+    // SC2: each class filter on the shipped file: right rows per league, "none yet" where a league has none, no overflow.
+    const clsOf = (pl) => (['second', 'third'].includes(pl.class) ? pl.class : 'rookie');
+    for (const [label, cls] of [['Rookies', 'rookie'], ['2nd year', 'second'], ['3rd year', 'third'], ['All', null]]) {
+      await p.locator('[role=group][aria-label="Card class"] button', { hasText: new RegExp(`^${label}$`) }).click();
+      await p.waitForTimeout(100);
+      const got = await leagues.evaluateAll((ls) => ls.map((l) => [l.dataset.league, l.querySelector('[data-none]') ? 'none yet' : l.querySelectorAll('ol > li').length]));
+      const want = (l) => { const n = cls ? Math.min(5, l.players.filter((pl) => clsOf(pl) === cls).length) : listedCount(l); return n === 0 ? 'none yet' : n; };
+      const wrong = got.filter(([lg, n]) => n !== want(shipped.leagues.find((l) => l.league === lg)));
+      const none = got.filter(([, n]) => n === 'none yet').map(([lg]) => lg);
+      ok(wrong.length === 0, `real ${name}: ${label}: every league shows its top 5 of the class or "none yet" (${got.map(([, n]) => n).join(',')}${wrong.length ? ' WRONG: ' + JSON.stringify(wrong) : ''})`);
+      ok((await noOverflow(p)) && (await fitsWidth(p, '[data-leagues] [data-league]')), `real ${name}: ${label}: no horizontal scroll, rows fit their card (${none.length} league(s) "none yet"${none.length ? ': ' + none.join(', ') : ''})`);
+      if (name === '390' && !cls) {
+        // A card with rows out of sight must say how many; one that only overflows by a sliver (no row hidden) needs no cue.
+        const capped = await leagues.evaluateAll((ls) => ls.filter((l) => l.scrollHeight > l.clientHeight + 1).map((l) => { const edge = l.getBoundingClientRect().bottom; return [l.dataset.league, [...l.querySelectorAll('ol > li')].filter((li) => { const r = li.getBoundingClientRect(); return r.top + r.height / 2 > edge; }).length, l.querySelector('[data-more]')?.textContent.trim() ?? '']; }));
+        ok(capped.every(([, hidden, cue]) => (hidden === 0 ? cue === '' : cue === `${hidden} more below`)), `real ${name}: All: every capped league card with rows out of sight says how many (${capped.map(([lg, h, cue]) => `${lg}: ${h} hidden, cue "${cue}"`).join('; ')})`);
+      }
+    }
     await ctx.close();
   }
 

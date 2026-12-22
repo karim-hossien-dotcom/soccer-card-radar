@@ -1,0 +1,1207 @@
+{
+ "updated": "2026-12-22",
+ "leagues": [
+  {
+   "league": "Synthetic League North",
+   "country": "Germany",
+   "players": [
+    {
+     "rank": 1,
+     "player": "Synthetic Rookie Cheap",
+     "age": 18,
+     "class": "rookie",
+     "club": "Synthetic Dortmund FC",
+     "city": "Dortmund",
+     "lat": 51.5136,
+     "lng": 7.4653,
+     "cards": [
+      {
+       "set": "Synthetic Chrome",
+       "season": "2025-26",
+       "card_number": "1"
+      }
+     ],
+     "stats": {
+      "apps": 11,
+      "starts": 7,
+      "goals": 1,
+      "assists": 1,
+      "rating": 7.9
+     },
+     "games": [
+      {
+       "date": "2026-12-20",
+       "opponent": "Synthetic Opponent A",
+       "score": "2-1",
+       "rating": 7.4,
+       "minutes": 90,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": "https://example.com/synthetic-highlight-1"
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Synthetic Opponent B",
+       "score": "0-0",
+       "rating": 6.6,
+       "minutes": 71,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Gold /50",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+1+gold+50"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+1+numbered"
+      }
+     ],
+     "source_url": "https://example.com/synthetic-player-1",
+     "market": {
+      "gold50": 18,
+      "n": 6,
+      "asOf": "2026-12-22",
+      "read": "cheap"
+     }
+    },
+    {
+     "rank": 1,
+     "player": "Synthetic Rookie In Line",
+     "age": 19,
+     "class": "rookie",
+     "club": "Synthetic Leipzig FC",
+     "city": "Leipzig",
+     "lat": 51.3397,
+     "lng": 12.3731,
+     "cards": [
+      {
+       "set": "Synthetic Chrome",
+       "season": "2025-26",
+       "card_number": "2"
+      }
+     ],
+     "stats": {
+      "apps": 12,
+      "starts": 8,
+      "goals": 2,
+      "assists": 2,
+      "rating": 7.6
+     },
+     "games": [
+      {
+       "date": "2026-12-20",
+       "opponent": "Synthetic Opponent A",
+       "score": "2-1",
+       "rating": 7.4,
+       "minutes": 90,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": "https://example.com/synthetic-highlight-2"
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Synthetic Opponent B",
+       "score": "0-0",
+       "rating": 6.6,
+       "minutes": 71,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Gold /50",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+2+gold+50"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+2+numbered"
+      }
+     ],
+     "source_url": "https://example.com/synthetic-player-2",
+     "market": {
+      "gold50": 42.5,
+      "n": 3,
+      "asOf": "2026-12-22",
+      "read": "in_line"
+     }
+    },
+    {
+     "rank": 1,
+     "player": "Synthetic Rookie Expensive",
+     "age": 20,
+     "class": "rookie",
+     "club": "Synthetic Munich FC",
+     "city": "Munich",
+     "lat": 48.1351,
+     "lng": 11.582,
+     "cards": [
+      {
+       "set": "Synthetic Chrome",
+       "season": "2025-26",
+       "card_number": "3"
+      }
+     ],
+     "stats": {
+      "apps": 13,
+      "starts": 9,
+      "goals": 3,
+      "assists": 3,
+      "rating": 7.4
+     },
+     "games": [
+      {
+       "date": "2026-12-20",
+       "opponent": "Synthetic Opponent A",
+       "score": "2-1",
+       "rating": 7.4,
+       "minutes": 90,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": "https://example.com/synthetic-highlight-3"
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Synthetic Opponent B",
+       "score": "0-0",
+       "rating": 6.6,
+       "minutes": 71,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Gold /50",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+3+gold+50"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+3+numbered"
+      }
+     ],
+     "source_url": "https://example.com/synthetic-player-3",
+     "market": {
+      "gold50": 1250,
+      "n": 1,
+      "asOf": "2026-12-22",
+      "read": "expensive"
+     }
+    },
+    {
+     "rank": 1,
+     "player": "Synthetic Rookie No Sales",
+     "age": 21,
+     "class": "rookie",
+     "club": "Synthetic Hamburg FC",
+     "city": "Hamburg",
+     "lat": 53.5511,
+     "lng": 9.9937,
+     "cards": [
+      {
+       "set": "Synthetic Chrome",
+       "season": "2025-26",
+       "card_number": "4"
+      }
+     ],
+     "stats": {
+      "apps": 14,
+      "starts": 10,
+      "goals": 4,
+      "assists": 0,
+      "rating": 7.2
+     },
+     "games": [
+      {
+       "date": "2026-12-20",
+       "opponent": "Synthetic Opponent A",
+       "score": "2-1",
+       "rating": 7.4,
+       "minutes": 90,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": "https://example.com/synthetic-highlight-4"
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Synthetic Opponent B",
+       "score": "0-0",
+       "rating": 6.6,
+       "minutes": 71,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Gold /50",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+4+gold+50"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+4+numbered"
+      }
+     ],
+     "source_url": "https://example.com/synthetic-player-4",
+     "market": {
+      "gold50": null,
+      "n": 0,
+      "asOf": "2026-12-22",
+      "read": null
+     }
+    },
+    {
+     "rank": 1,
+     "player": "Synthetic Rookie No Market Key",
+     "age": 22,
+     "class": "rookie",
+     "club": "Synthetic Bremen FC",
+     "city": "Bremen",
+     "lat": 53.0793,
+     "lng": 8.8017,
+     "cards": [
+      {
+       "set": "Synthetic Chrome",
+       "season": "2025-26",
+       "card_number": "5"
+      }
+     ],
+     "stats": {
+      "apps": 15,
+      "starts": 11,
+      "goals": 5,
+      "assists": 1,
+      "rating": 7
+     },
+     "games": [
+      {
+       "date": "2026-12-20",
+       "opponent": "Synthetic Opponent A",
+       "score": "2-1",
+       "rating": 7.4,
+       "minutes": 90,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": "https://example.com/synthetic-highlight-5"
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Synthetic Opponent B",
+       "score": "0-0",
+       "rating": 6.6,
+       "minutes": 71,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Gold /50",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+5+gold+50"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+5+numbered"
+      }
+     ],
+     "source_url": "https://example.com/synthetic-player-5"
+    },
+    {
+     "rank": 1,
+     "player": "Synthetic Rookie Sixth Not Listed",
+     "age": 17,
+     "class": "rookie",
+     "club": "Synthetic Rostock FC",
+     "city": "Rostock",
+     "lat": 54.0924,
+     "lng": 12.0991,
+     "cards": [
+      {
+       "set": "Synthetic Chrome",
+       "season": "2025-26",
+       "card_number": "6"
+      }
+     ],
+     "stats": {
+      "apps": 16,
+      "starts": 12,
+      "goals": 0,
+      "assists": 2,
+      "rating": 6.1
+     },
+     "games": [
+      {
+       "date": "2026-12-20",
+       "opponent": "Synthetic Opponent A",
+       "score": "2-1",
+       "rating": 7.4,
+       "minutes": 90,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": "https://example.com/synthetic-highlight-6"
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Synthetic Opponent B",
+       "score": "0-0",
+       "rating": 6.6,
+       "minutes": 71,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Gold /50",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+6+gold+50"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+6+numbered"
+      }
+     ],
+     "source_url": "https://example.com/synthetic-player-6",
+     "market": {
+      "gold50": 9,
+      "n": 2,
+      "asOf": "2026-12-22",
+      "read": "cheap"
+     }
+    },
+    {
+     "rank": 1,
+     "player": "Synthetic Second Cheap",
+     "age": 18,
+     "class": "second",
+     "club": "Synthetic Dortmund FC",
+     "city": "Dortmund",
+     "lat": 51.5136,
+     "lng": 7.4653,
+     "cards": [
+      {
+       "set": "Synthetic Chrome",
+       "season": "2024-25",
+       "card_number": "7"
+      }
+     ],
+     "stats": {
+      "apps": 17,
+      "starts": 13,
+      "goals": 1,
+      "assists": 3,
+      "rating": 8.1
+     },
+     "games": [
+      {
+       "date": "2026-12-20",
+       "opponent": "Synthetic Opponent A",
+       "score": "2-1",
+       "rating": 7.4,
+       "minutes": 90,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": "https://example.com/synthetic-highlight-7"
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Synthetic Opponent B",
+       "score": "0-0",
+       "rating": 6.6,
+       "minutes": 71,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Gold /50",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+7+gold+50"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+7+numbered"
+      }
+     ],
+     "source_url": "https://example.com/synthetic-player-7",
+     "market": {
+      "gold50": 27,
+      "n": 9,
+      "asOf": "2026-12-22",
+      "read": "cheap"
+     }
+    },
+    {
+     "rank": 1,
+     "player": "Synthetic Second Expensive",
+     "age": 19,
+     "class": "second",
+     "club": "Synthetic Stuttgart FC",
+     "city": "Stuttgart",
+     "lat": 48.7758,
+     "lng": 9.1829,
+     "cards": [
+      {
+       "set": "Synthetic Chrome",
+       "season": "2024-25",
+       "card_number": "8"
+      }
+     ],
+     "stats": {
+      "apps": 10,
+      "starts": 6,
+      "goals": 2,
+      "assists": 0,
+      "rating": 7.3
+     },
+     "games": [
+      {
+       "date": "2026-12-20",
+       "opponent": "Synthetic Opponent A",
+       "score": "2-1",
+       "rating": 7.4,
+       "minutes": 90,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": "https://example.com/synthetic-highlight-8"
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Synthetic Opponent B",
+       "score": "0-0",
+       "rating": 6.6,
+       "minutes": 71,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Gold /50",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+8+gold+50"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+8+numbered"
+      }
+     ],
+     "source_url": "https://example.com/synthetic-player-8",
+     "market": {
+      "gold50": 310,
+      "n": 4,
+      "asOf": "2026-12-22",
+      "read": "expensive"
+     }
+    },
+    {
+     "rank": 1,
+     "player": "Synthetic Second Read Missing",
+     "age": 20,
+     "class": "second",
+     "club": "Synthetic Cologne FC",
+     "city": "Cologne",
+     "lat": 50.9375,
+     "lng": 6.9603,
+     "cards": [
+      {
+       "set": "Synthetic Chrome",
+       "season": "2024-25",
+       "card_number": "9"
+      }
+     ],
+     "stats": {
+      "apps": 11,
+      "starts": 7,
+      "goals": 3,
+      "assists": 1,
+      "rating": 6.9
+     },
+     "games": [
+      {
+       "date": "2026-12-20",
+       "opponent": "Synthetic Opponent A",
+       "score": "2-1",
+       "rating": 7.4,
+       "minutes": 90,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": "https://example.com/synthetic-highlight-9"
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Synthetic Opponent B",
+       "score": "0-0",
+       "rating": 6.6,
+       "minutes": 71,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Gold /50",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+9+gold+50"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+9+numbered"
+      }
+     ],
+     "source_url": "https://example.com/synthetic-player-9",
+     "market": {
+      "gold50": 55,
+      "n": 5,
+      "asOf": "2026-12-22",
+      "read": null
+     }
+    },
+    {
+     "rank": 1,
+     "player": "Synthetic Third In Line",
+     "age": 21,
+     "class": "third",
+     "club": "Synthetic Berlin FC",
+     "city": "Berlin",
+     "lat": 52.52,
+     "lng": 13.405,
+     "cards": [
+      {
+       "set": "Synthetic Chrome",
+       "season": "2023-24",
+       "card_number": "10"
+      }
+     ],
+     "stats": {
+      "apps": 12,
+      "starts": 8,
+      "goals": 4,
+      "assists": 2,
+      "rating": 7.8
+     },
+     "games": [
+      {
+       "date": "2026-12-20",
+       "opponent": "Synthetic Opponent A",
+       "score": "2-1",
+       "rating": 7.4,
+       "minutes": 90,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": "https://example.com/synthetic-highlight-10"
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Synthetic Opponent B",
+       "score": "0-0",
+       "rating": 6.6,
+       "minutes": 71,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Gold /50",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+10+gold+50"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+10+numbered"
+      }
+     ],
+     "source_url": "https://example.com/synthetic-player-10",
+     "market": {
+      "gold50": 96,
+      "n": 12,
+      "asOf": "2026-12-22",
+      "read": "in_line"
+     }
+    },
+    {
+     "rank": 1,
+     "player": "Synthetic Third Bad Market",
+     "age": 22,
+     "class": "third",
+     "club": "Synthetic Frankfurt FC",
+     "city": "Frankfurt",
+     "lat": 50.1109,
+     "lng": 8.6821,
+     "cards": [
+      {
+       "set": "Synthetic Chrome",
+       "season": "2023-24",
+       "card_number": "11"
+      }
+     ],
+     "stats": {
+      "apps": 13,
+      "starts": 9,
+      "goals": 5,
+      "assists": 3,
+      "rating": 7.1
+     },
+     "games": [
+      {
+       "date": "2026-12-20",
+       "opponent": "Synthetic Opponent A",
+       "score": "2-1",
+       "rating": 7.4,
+       "minutes": 90,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": "https://example.com/synthetic-highlight-11"
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Synthetic Opponent B",
+       "score": "0-0",
+       "rating": 6.6,
+       "minutes": 71,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Gold /50",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+11+gold+50"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+11+numbered"
+      }
+     ],
+     "source_url": "https://example.com/synthetic-player-11",
+     "market": {
+      "gold50": -5,
+      "n": 4,
+      "asOf": "2026-12-22",
+      "read": "cheap",
+      "price": 999,
+      "max_bid": 888
+     }
+    }
+   ]
+  },
+  {
+   "league": "Synthetic League Rookies Only",
+   "country": "Portugal",
+   "players": [
+    {
+     "rank": 1,
+     "player": "Synthetic Lisbon Rookie No Class Key",
+     "age": 17,
+     "club": "Synthetic Lisbon FC",
+     "city": "Lisbon",
+     "lat": 38.7223,
+     "lng": -9.1393,
+     "cards": [
+      {
+       "set": "Synthetic Chrome",
+       "season": "2025-26",
+       "card_number": "12"
+      }
+     ],
+     "stats": {
+      "apps": 14,
+      "starts": 10,
+      "goals": 0,
+      "assists": 0,
+      "rating": 7.7
+     },
+     "games": [
+      {
+       "date": "2026-12-20",
+       "opponent": "Synthetic Opponent A",
+       "score": "2-1",
+       "rating": 7.4,
+       "minutes": 90,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": "https://example.com/synthetic-highlight-12"
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Synthetic Opponent B",
+       "score": "0-0",
+       "rating": 6.6,
+       "minutes": 71,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Gold /50",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+12+gold+50"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+12+numbered"
+      }
+     ],
+     "source_url": "https://example.com/synthetic-player-12",
+     "market": {
+      "gold50": 64,
+      "n": 7,
+      "asOf": "2026-12-22",
+      "read": "in_line"
+     }
+    },
+    {
+     "rank": 1,
+     "player": "Synthetic Porto Rookie",
+     "age": 18,
+     "class": "rookie",
+     "club": "Synthetic Porto FC",
+     "city": "Porto",
+     "lat": 41.1579,
+     "lng": -8.6291,
+     "cards": [
+      {
+       "set": "Synthetic Chrome",
+       "season": "2025-26",
+       "card_number": "13"
+      }
+     ],
+     "stats": {
+      "apps": 15,
+      "starts": 11,
+      "goals": 1,
+      "assists": 1,
+      "rating": null
+     },
+     "games": [
+      {
+       "date": "2026-12-20",
+       "opponent": "Synthetic Opponent A",
+       "score": "2-1",
+       "rating": 7.4,
+       "minutes": 90,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": "https://example.com/synthetic-highlight-13"
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Synthetic Opponent B",
+       "score": "0-0",
+       "rating": 6.6,
+       "minutes": 71,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Gold /50",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+13+gold+50"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+13+numbered"
+      }
+     ],
+     "source_url": "https://example.com/synthetic-player-13"
+    }
+   ]
+  },
+  {
+   "league": "Synthetic League Far Away",
+   "country": "Japan",
+   "players": [
+    {
+     "rank": 1,
+     "player": "Synthetic Tokyo Second",
+     "age": 19,
+     "class": "second",
+     "club": "Synthetic Tokyo FC",
+     "city": "Tokyo",
+     "lat": 35.6762,
+     "lng": 139.6503,
+     "cards": [
+      {
+       "set": "Synthetic Chrome",
+       "season": "2024-25",
+       "card_number": "14"
+      }
+     ],
+     "stats": {
+      "apps": 16,
+      "starts": 12,
+      "goals": 2,
+      "assists": 2,
+      "rating": 7.5
+     },
+     "games": [
+      {
+       "date": "2026-12-20",
+       "opponent": "Synthetic Opponent A",
+       "score": "2-1",
+       "rating": 7.4,
+       "minutes": 90,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": "https://example.com/synthetic-highlight-14"
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Synthetic Opponent B",
+       "score": "0-0",
+       "rating": 6.6,
+       "minutes": 71,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Gold /50",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+14+gold+50"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+14+numbered"
+      }
+     ],
+     "source_url": "https://example.com/synthetic-player-14",
+     "market": {
+      "gold50": 15.5,
+      "n": 2,
+      "asOf": "2026-12-22",
+      "read": "cheap"
+     }
+    },
+    {
+     "rank": 1,
+     "player": "Synthetic Sydney Third",
+     "age": 20,
+     "class": "third",
+     "club": "Synthetic Sydney FC",
+     "city": "Sydney",
+     "lat": -33.8688,
+     "lng": 151.2093,
+     "cards": [
+      {
+       "set": "Synthetic Chrome",
+       "season": "2023-24",
+       "card_number": "15"
+      }
+     ],
+     "stats": {
+      "apps": 17,
+      "starts": 13,
+      "goals": 3,
+      "assists": 3,
+      "rating": 7.9
+     },
+     "games": [
+      {
+       "date": "2026-12-20",
+       "opponent": "Synthetic Opponent A",
+       "score": "2-1",
+       "rating": 7.4,
+       "minutes": 90,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": "https://example.com/synthetic-highlight-15"
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Synthetic Opponent B",
+       "score": "0-0",
+       "rating": 6.6,
+       "minutes": 71,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Gold /50",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+15+gold+50"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+15+numbered"
+      }
+     ],
+     "source_url": "https://example.com/synthetic-player-15",
+     "market": {
+      "gold50": 2400,
+      "n": 3,
+      "asOf": "2026-12-22",
+      "read": "expensive"
+     }
+    },
+    {
+     "rank": 1,
+     "player": "Synthetic Sao Paulo Third",
+     "age": 21,
+     "class": "third",
+     "club": "Synthetic Sao Paulo FC",
+     "city": "Sao Paulo",
+     "lat": -23.5505,
+     "lng": -46.6333,
+     "cards": [
+      {
+       "set": "Synthetic Chrome",
+       "season": "2023-24",
+       "card_number": "16"
+      }
+     ],
+     "stats": {
+      "apps": 10,
+      "starts": 6,
+      "goals": 4,
+      "assists": 0,
+      "rating": 7
+     },
+     "games": [
+      {
+       "date": "2026-12-20",
+       "opponent": "Synthetic Opponent A",
+       "score": "2-1",
+       "rating": 7.4,
+       "minutes": 90,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": "https://example.com/synthetic-highlight-16"
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Synthetic Opponent B",
+       "score": "0-0",
+       "rating": 6.6,
+       "minutes": 71,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Gold /50",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+16+gold+50"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+16+numbered"
+      }
+     ],
+     "source_url": "https://example.com/synthetic-player-16"
+    },
+    {
+     "rank": 1,
+     "player": "Synthetic Osaka Second Stale Date",
+     "age": 22,
+     "class": "second",
+     "club": "Synthetic Osaka FC",
+     "city": "Osaka",
+     "lat": 34.6937,
+     "lng": 135.5023,
+     "cards": [
+      {
+       "set": "Synthetic Chrome",
+       "season": "2024-25",
+       "card_number": "17"
+      }
+     ],
+     "stats": {
+      "apps": 11,
+      "starts": 7,
+      "goals": 5,
+      "assists": 1,
+      "rating": 6.8
+     },
+     "games": [
+      {
+       "date": "2026-12-20",
+       "opponent": "Synthetic Opponent A",
+       "score": "2-1",
+       "rating": 7.4,
+       "minutes": 90,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": "https://example.com/synthetic-highlight-17"
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Synthetic Opponent B",
+       "score": "0-0",
+       "rating": 6.6,
+       "minutes": 71,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Gold /50",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+17+gold+50"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+17+numbered"
+      }
+     ],
+     "source_url": "https://example.com/synthetic-player-17",
+     "market": {
+      "gold50": 33,
+      "n": 5,
+      "asOf": "2026-12-01",
+      "read": "cheap"
+     }
+    },
+    {
+     "rank": 1,
+     "player": "Synthetic Seoul Second Future Date",
+     "age": 17,
+     "class": "second",
+     "club": "Synthetic Seoul FC",
+     "city": "Seoul",
+     "lat": 37.5665,
+     "lng": 126.978,
+     "cards": [
+      {
+       "set": "Synthetic Chrome",
+       "season": "2024-25",
+       "card_number": "18"
+      }
+     ],
+     "stats": {
+      "apps": 12,
+      "starts": 8,
+      "goals": 0,
+      "assists": 2,
+      "rating": 6.7
+     },
+     "games": [
+      {
+       "date": "2026-12-20",
+       "opponent": "Synthetic Opponent A",
+       "score": "2-1",
+       "rating": 7.4,
+       "minutes": 90,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": "https://example.com/synthetic-highlight-18"
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Synthetic Opponent B",
+       "score": "0-0",
+       "rating": 6.6,
+       "minutes": 71,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Gold /50",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+18+gold+50"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+18+numbered"
+      }
+     ],
+     "source_url": "https://example.com/synthetic-player-18",
+     "market": {
+      "gold50": 44,
+      "n": 5,
+      "asOf": "2026-12-30",
+      "read": "expensive"
+     }
+    },
+    {
+     "rank": 1,
+     "player": "Synthetic Busan Third No Date",
+     "age": 18,
+     "class": "third",
+     "club": "Synthetic Busan FC",
+     "city": "Busan",
+     "lat": 35.1796,
+     "lng": 129.0756,
+     "cards": [
+      {
+       "set": "Synthetic Chrome",
+       "season": "2023-24",
+       "card_number": "19"
+      }
+     ],
+     "stats": {
+      "apps": 13,
+      "starts": 9,
+      "goals": 1,
+      "assists": 3,
+      "rating": 6.5
+     },
+     "games": [
+      {
+       "date": "2026-12-20",
+       "opponent": "Synthetic Opponent A",
+       "score": "2-1",
+       "rating": 7.4,
+       "minutes": 90,
+       "goals": 1,
+       "assists": 0,
+       "highlight_url": "https://example.com/synthetic-highlight-19"
+      },
+      {
+       "date": "2026-12-13",
+       "opponent": "Synthetic Opponent B",
+       "score": "0-0",
+       "rating": 6.6,
+       "minutes": 71,
+       "goals": 0,
+       "assists": 0,
+       "highlight_url": null
+      }
+     ],
+     "ebay": [
+      {
+       "label": "Gold /50",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+19+gold+50"
+      },
+      {
+       "label": "Numbered parallels",
+       "url": "https://www.ebay.com/sch/i.html?_nkw=synthetic+19+numbered"
+      }
+     ],
+     "source_url": "https://example.com/synthetic-player-19",
+     "market": {
+      "gold50": 66,
+      "n": 5,
+      "read": "in_line"
+     }
+    }
+   ]
+  },
+  {
+   "league": "Synthetic League Empty",
+   "country": "Nowhere",
+   "players": []
+  }
+ ]
+}

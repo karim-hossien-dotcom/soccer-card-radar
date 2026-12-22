@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   loadScout, topRookies, clubMarkers, findPlayer, allPlayers, markerOf, safeUrl, ebayUrl, flyFrame, dragView, dragIntent, facing,
+  classTop, leagueGroups, shownPlayers, loadMarket, marketLine, marketRead, fmtUsd, CLASSES, CLASS_FILTERS, FILTER_LABEL, CLASS_TAG, READ_LABEL, READ_SHORT, NO_MARKET, MARKET_NOTE,
   fmtCount, fmtRating, fmtDay, fmtGoalsAssists, cardLine, isIsoDay, EBAY_HOSTS, CITY_ZOOM, HOME_ZOOM, TOP_N, DASH,
 } from "./scout.ts";
 
@@ -50,8 +51,8 @@ test("AC8 empty states: junk, empty and half-filled files load without throwing"
   assert.deepEqual(loadScout({ updated: "yesterday", leagues: [{ league: "L" }] }), { updated: null, leagues: [{ league: "L", country: "", players: [] }] });
   const d = loadScout({ leagues: [{ league: "L", players: [null, {}, { player: "  " }, { player: "Bare" }] }] });
   assert.deepEqual(d.leagues[0]!.players, [{
-    id: "l-bare", rank: 1, player: "Bare", age: null, league: "L", country: "", club: "", city: "", lat: null, lng: null,
-    cards: [], stats: { apps: null, starts: null, goals: null, assists: null, rating: null }, games: [], ebay: [], sourceUrl: null,
+    id: "l-bare", cls: "rookie", rank: 1, player: "Bare", age: null, league: "L", country: "", club: "", city: "", lat: null, lng: null,
+    cards: [], stats: { apps: null, starts: null, goals: null, assists: null, rating: null }, games: [], ebay: [], market: null, sourceUrl: null,
   }]);
 });
 
@@ -72,15 +73,147 @@ test("AC8 missing fields: null rating, empty games, bad numbers and bad coordina
   assert.equal(markerOf(clubMarkers(d), p.id), null);
 });
 
-test("AC7 no prices: only the documented fields survive, so a price in the file cannot reach the page", () => {
+test("SC2 prices: only market.gold50 survives; every other price-like field in the file is still dropped", () => {
   const d = loadScout(file([P("Tagged", 7, {
     price: 120, value: "$95", max_bid: 80,
+    market: { gold50: 18, n: 6, asOf: "2026-12-22", read: "cheap", price: 77, psa10: 555, max_bid: 66, note: "$44" },
     cards: [{ set: "S", season: "2025-26", card_number: "1", price: 40, psa10: 300 }],
     games: [{ date: "2026-12-01", opponent: "Them", score: "1-0", fee: 5 }],
     ebay: [{ label: "Numbered parallels", url: "https://www.ebay.com/sch/i.html?_nkw=x", price: 9.99 }],
   })]));
+  const p = d.leagues[0]!.players[0]!;
+  assert.deepEqual(p.market, { gold50: 18, n: 6, asOf: "2026-12-22", read: "cheap" });
   const text = JSON.stringify(d);
-  for (const banned of ["price", "value", "max_bid", "psa10", "fee", "120", "$95", "9.99", "300"]) assert.ok(!text.includes(banned), banned);
+  for (const banned of ["price", "value", "max_bid", "psa10", "fee", "note", "120", "$95", "9.99", "300", "77", "555", "66", "$44"]) assert.ok(!text.includes(banned), banned);
+  // without a market nothing money-like is left at all
+  const bare = JSON.stringify(loadScout(file([P("Plain", 7, { price: 120, value: "$95" })])));
+  assert.ok(!/gold50":\s*\d|\$|price|value/.test(bare), bare);
+});
+
+test("SC2 class: missing or unknown is rookie; players are grouped by class and ranked inside it", () => {
+  const d = loadScout(file([
+    P("S-low", 6.0, { class: "second", rank: 1 }), P("R-low", 6.5, { class: "rookie" }), P("T-only", 9.9, { class: "third" }),
+    P("S-high", 8.8, { class: "second", rank: 2 }), P("R-none", null, { class: "rookie" }), P("R-high", 7.0),          // no class key
+    P("R-odd", 7.5, { class: "fourth" }), P("R-case", 7.2, { class: " Rookie " }), P("S-num", 7.0, { class: 2 }),     // junk class values
+  ]));
+  const l = d.leagues[0]!;
+  assert.deepEqual(l.players.map((p) => [p.cls, p.rank, p.player]), [
+    ["rookie", 1, "R-odd"], ["rookie", 2, "R-case"], ["rookie", 3, "R-high"], ["rookie", 4, "S-num"], ["rookie", 5, "R-low"], ["rookie", 6, "R-none"],
+    ["second", 1, "S-high"], ["second", 2, "S-low"],
+    ["third", 1, "T-only"],
+  ]);
+  assert.deepEqual(CLASSES, ["rookie", "second", "third"]);
+  assert.deepEqual(CLASS_FILTERS, ["all", "rookie", "second", "third"]);
+  assert.deepEqual(CLASS_FILTERS.map((f) => FILTER_LABEL[f]), ["All", "Rookies", "2nd year", "3rd year"]);
+  assert.deepEqual(CLASSES.map((c) => CLASS_TAG[c]), ["Rookie card", "2nd-year card", "3rd-year card"]);
+});
+
+test("SC2 top 5 per class: a picked class is one group (empty = none yet); All is one group per class the league has", () => {
+  const many = (cls: string, n: number) => Array.from({ length: n }, (_, i) => P(`${cls}${i + 1}`, 5 + i / 10, { class: cls }));
+  const d = loadScout({ leagues: [
+    { league: "Full", country: "X", players: [...many("third", 2), ...many("rookie", 7), ...many("second", 6)] },
+    { league: "RookiesOnly", country: "Y", players: many("rookie", 3) },
+    { league: "Empty", country: "Z", players: [] },
+  ] });
+  const [full, ro, empty] = d.leagues as [typeof d.leagues[0], typeof d.leagues[0], typeof d.leagues[0]];
+  assert.deepEqual(classTop(full, "rookie").map((p) => [p.rank, p.player]), [[1, "rookie7"], [2, "rookie6"], [3, "rookie5"], [4, "rookie4"], [5, "rookie3"]]);
+  assert.deepEqual(classTop(full, "second").map((p) => p.player), ["second6", "second5", "second4", "second3", "second2"]);
+  assert.deepEqual(classTop(full, "third").map((p) => [p.rank, p.player]), [[1, "third2"], [2, "third1"]]);
+  assert.deepEqual(leagueGroups(full, "all").map((g) => [g.cls, g.players.length]), [["rookie", 5], ["second", 5], ["third", 2]]);
+  assert.deepEqual(leagueGroups(full, "second").map((g) => [g.cls, g.players.length]), [["second", 5]]);
+  assert.deepEqual(leagueGroups(ro, "all").map((g) => [g.cls, g.players.length]), [["rookie", 3]]);
+  assert.deepEqual(leagueGroups(ro, "third"), [{ cls: "third", players: [] }]);   // the page says "none yet"
+  assert.deepEqual(leagueGroups(empty, "all"), []);
+  assert.equal(full.players.length, 15);                                           // nothing is dropped from the data
+  assert.equal(shownPlayers(d, "all").length, 12 + 3);
+  assert.deepEqual([shownPlayers(d, "rookie").length, shownPlayers(d, "second").length, shownPlayers(d, "third").length], [8, 5, 2]);
+  assert.ok(shownPlayers(d, "third").every((p) => p.cls === "third"));
+});
+
+test("SC2 globe: markers are the cities of the players the filter shows, nothing else", () => {
+  const at = (player: string, cls: string, city: string, lat: number, lng: number) => P(player, 7, { class: cls, club: `${city} FC`, city, lat, lng });
+  const d = loadScout(file([at("R1", "rookie", "Oslo", 59.91, 10.75), at("R2", "rookie", "Lima", -12.05, -77.04), at("S1", "second", "Oslo", 59.92, 10.76), at("T1", "third", "Perth", -31.95, 115.86)]));
+  const cities = (f: "all" | "rookie" | "second" | "third") => clubMarkers(d, shownPlayers(d, f)).map((m) => `${m.city}:${m.playerIds.length}`).sort();
+  assert.deepEqual(cities("all"), ["Lima:1", "Oslo:2", "Perth:1"]);
+  assert.deepEqual(cities("rookie"), ["Lima:1", "Oslo:1"]);
+  assert.deepEqual(cities("second"), ["Oslo:1"]);
+  assert.deepEqual(cities("third"), ["Perth:1"]);
+  assert.deepEqual(clubMarkers(d, []), []);
+  assert.equal(clubMarkers(d).length, 3);                                           // no list given = every player, as in SC1
+});
+
+const UPDATED = "2026-12-22";
+const OK = { gold50: 18, n: 6, asOf: "2026-12-22", read: "cheap" };
+const NONE = (o: object = {}) => ({ gold50: null, n: 6, asOf: "2026-12-22", read: null, ...o });
+
+test("SC2 market validation: gold50 above 0 up to 100000, read one of three; anything else in market is dropped", () => {
+  assert.deepEqual(loadMarket(OK, UPDATED), OK);
+  assert.deepEqual(loadMarket({ ...OK, gold50: 17.5, read: "in_line" }, UPDATED), { ...OK, gold50: 17.5, read: "in_line" });
+  assert.deepEqual(loadMarket({ ...OK, gold50: 100000, read: "expensive" }, UPDATED), { ...OK, gold50: 100000, read: "expensive" });
+  assert.deepEqual(loadMarket({ ...OK, gold50: 0.01 }, UPDATED), { ...OK, gold50: 0.01 });
+  assert.deepEqual(loadMarket({ ...OK, read: null }, UPDATED), { ...OK, read: null });
+  assert.deepEqual(loadMarket({ ...OK, price: 77, note: "$44" }, UPDATED), OK);
+  for (const m of [undefined, null, 18, "18", [], [OK]]) assert.equal(loadMarket(m, UPDATED), null, JSON.stringify(m));
+  // a bad price is no price, and with no price there is no read (checker 4: zero is not a price)
+  for (const gold50 of [0, -0, -1, -0.01, 100000.01, 1e9, NaN, Infinity, "18", "$18", null, undefined, true, {}]) assert.deepEqual(loadMarket({ ...OK, gold50 }, UPDATED), NONE(), String(gold50));
+  for (const read of ["CHEAP", "bargain", "in line", "", 1, undefined]) assert.equal(loadMarket({ ...OK, read }, UPDATED)!.read, null, String(read));
+  assert.deepEqual(loadMarket({}, UPDATED), { gold50: null, n: 0, asOf: null, read: null });
+});
+
+test("SC2 market sales count (checker 3): n is a whole number from 1 to 10000, a number not text; otherwise no price", () => {
+  for (const n of [1, 2, 69, 10000]) assert.deepEqual(loadMarket({ ...OK, n }, UPDATED), { ...OK, n }, String(n));
+  for (const n of [0, -1, 2.5, 10001, 1e6, "6", "six", null, undefined, NaN, Infinity, true, [6]]) assert.deepEqual(loadMarket({ ...OK, n }, UPDATED), NONE({ n: 0 }), String(n));
+});
+
+test("SC2 market date (checker 1): no valid asOf = no price and no chip", () => {
+  for (const asOf of ["2026-02-31", "22/12/2026", "Dec 22", "", null, undefined, 20261222]) {
+    const m = loadMarket({ ...OK, asOf }, UPDATED);
+    assert.deepEqual(m, NONE({ asOf: null }), String(asOf));
+    assert.equal(marketLine(m), NO_MARKET);
+    assert.equal(marketRead(m), null);
+  }
+  const { asOf: _gone, ...noKey } = OK;
+  assert.deepEqual(loadMarket(noKey, UPDATED), NONE({ asOf: null }));
+});
+
+test("SC2 market date (checker 1): asOf after the file's updated day = no price", () => {
+  for (const asOf of ["2026-12-23", "2027-01-01", "2030-06-30"]) { const m = loadMarket({ ...OK, asOf }, UPDATED); assert.deepEqual(m, NONE({ asOf }), asOf); assert.equal(marketLine(m), NO_MARKET); assert.equal(marketRead(m), null); }
+  assert.deepEqual(loadMarket({ ...OK, asOf: "2026-12-22" }, UPDATED), OK);                     // the same day is fine
+});
+
+test("SC2 market date (checker 1): asOf more than 14 days before updated = no price; 14 days is still shown", () => {
+  for (const asOf of ["2026-12-21", "2026-12-15", "2026-12-08"]) assert.deepEqual(loadMarket({ ...OK, asOf }, UPDATED), { ...OK, asOf }, asOf);   // 1, 7, 14 days
+  for (const asOf of ["2026-12-07", "2026-11-22", "2025-12-22"]) { const m = loadMarket({ ...OK, asOf }, UPDATED); assert.deepEqual(m, NONE({ asOf }), asOf); assert.equal(marketLine(m), NO_MARKET); }
+  assert.deepEqual(loadMarket({ ...OK, asOf: "2026-12-25" }, "2027-01-08"), { ...OK, asOf: "2026-12-25" });   // 14 days across the year end
+  assert.deepEqual(loadMarket({ ...OK, asOf: "2026-12-24" }, "2027-01-08"), NONE({ asOf: "2026-12-24" }));   // 15
+  assert.deepEqual(loadMarket({ ...OK, asOf: "2024-02-15" }, "2024-02-29"), { ...OK, asOf: "2024-02-15" });   // leap day
+  // a file with no valid updated day cannot show how fresh the price is: no price
+  for (const updated of [null, "", "yesterday", "2026-02-31"]) assert.deepEqual(loadMarket(OK, updated), NONE(), String(updated));
+});
+
+test("SC2 market on a player: the file's updated day is the yardstick; missing or junk market is null", () => {
+  const players = [P("Fresh", 7, { market: OK }), P("Without", 6), P("Junk", 5, { market: "cheap" }), P("Stale", 4, { market: { ...OK, asOf: "2026-12-01" } }), P("Future", 3, { market: { ...OK, asOf: "2026-12-30" } })];
+  const by = (updated: unknown) => Object.fromEntries(loadScout({ updated, leagues: [{ league: "L", country: "X", players }] }).leagues[0]!.players.map((p) => [p.player, p.market]));
+  assert.deepEqual(by("2026-12-22"), { Fresh: OK, Without: null, Junk: null, Stale: NONE({ asOf: "2026-12-01" }), Future: NONE({ asOf: "2026-12-30" }) });
+  assert.deepEqual(by("2026-12-30").Future, { ...OK, asOf: "2026-12-30" });
+  assert.deepEqual(by("2026-12-30").Fresh, OK);                       // 8 days old
+  assert.deepEqual(by("2027-01-06").Fresh, NONE());                   // 15 days old
+  assert.deepEqual(by(undefined).Fresh, NONE());                      // undated file
+});
+
+test("SC2 market text: the line says all sets and prints the year; the chips; the note; no market", () => {
+  const m = (o: object, updated = UPDATED) => loadMarket({ ...OK, ...o }, updated);
+  assert.equal(marketLine(m({})), "Gold /50 sold median, all sets: $18 (6 sales, 90 days to Dec 22, 2026)");
+  assert.equal(marketLine(m({ gold50: 17.5, n: 1, asOf: "2026-01-05" }, "2026-01-05")), "Gold /50 sold median, all sets: $17.50 (1 sale, 90 days to Jan 5, 2026)");
+  assert.equal(marketLine(m({ gold50: 1250, asOf: "2026-12-30" }, "2027-01-02")), "Gold /50 sold median, all sets: $1,250 (6 sales, 90 days to Dec 30, 2026)");
+  for (const none of [null, m({ gold50: null }), m({ n: 0 }), m({ asOf: "soon" }), m({}, "2025-01-01"), loadMarket({}, UPDATED), { gold50: 18, n: 6, asOf: null, read: "cheap" as const }]) assert.equal(marketLine(none), NO_MARKET);
+  for (const none of [null, m({ gold50: null }), m({ n: 0 }), m({ asOf: "soon" })]) assert.equal(marketRead(none), null);
+  assert.equal(NO_MARKET, "No gold /50 sales found");
+  assert.equal(MARKET_NOTE, "A rough market read across his gold /50 cards, not a value for one card.");
+  assert.deepEqual([marketRead(m({})), marketRead(m({ read: "in_line" })), marketRead(m({ read: "expensive" })), marketRead(m({ read: null }))], ["cheap", "in_line", "expensive", null]);
+  assert.deepEqual(READ_LABEL, { cheap: "Cheap for his output", in_line: "Priced in", expensive: "Expensive for his output" });
+  assert.deepEqual(READ_SHORT, { cheap: "Cheap", in_line: "Priced in", expensive: "Expensive" });
+  assert.deepEqual([0.5, 18, 18.004, 999.99, 1000, 100000].map(fmtUsd), ["$0.50", "$18", "$18", "$999.99", "$1,000", "$100,000"]);
 });
 
 test("AC10 links: https only, no credentials", () => {
@@ -241,6 +374,9 @@ test("the shipped scout.json loads clean and carries no price field (whatever da
   assert.ok(!/"(price|value|cost|max_bid|bid)"/i.test(rawText), "scout.json carries no price fields");
   for (const p of allPlayers(d)) assert.ok(p.rank >= 1 && p.player);
   assert.ok(clubMarkers(d).length <= allPlayers(d).length); // real data may lack coordinates: no marker is fine
+  // SC2: the weekly file may or may not carry class and market yet; either way every player has a class and a clean market
+  for (const p of allPlayers(d)) { assert.ok(CLASSES.includes(p.cls)); assert.ok(p.market === null || p.market.gold50 === null || (p.market.gold50 > 0 && p.market.n >= 1 && p.market.asOf !== null && p.market.asOf <= d.updated!)); }
+  for (const l of d.leagues) for (const c of CLASSES) assert.deepEqual(classTop(l, c, 99).map((p) => p.rank), classTop(l, c, 99).map((_, i) => i + 1));
 });
 
 test("markers: every rookie with coordinates has exactly one marker; one without has none", () => {

@@ -1,7 +1,17 @@
-/** SC1 Scout map: typed loader for src/data/scout.json plus the pure helpers the page uses (ranking, top 5, city
- * markers, fly-to maths, display text). The file is data the coordinator replaces, so nothing here trusts it: every
- * field is coerced, only the documented fields are kept (a price field can never reach the page: CLAUDE.md "never
- * invent a price") and only http(s) links survive. No dependencies, so node --test runs it directly. */
+/** Scout map (SC1, SC2): typed loader for src/data/scout.json plus the pure helpers the page uses (classes, ranking,
+ * top 5, city markers, fly-to maths, display text). The file is data the coordinator replaces, so nothing here trusts
+ * it: every field is coerced, only the documented fields are kept and only https links survive. The one price the page
+ * may show is `market.gold50` (SC2): a sourced 90-day sold median the coordinator supplies, validated here; every other
+ * price-like field is dropped (CLAUDE.md "never invent a price"). No dependencies, so node --test runs it directly. */
+
+/** Year of a player's first rookie card: this season's sets, last season's, or the season before. */
+export type ScoutClass = "rookie" | "second" | "third";
+export const CLASSES: readonly ScoutClass[] = ["rookie", "second", "third"];
+export type ClassFilter = "all" | ScoutClass;
+export const CLASS_FILTERS: readonly ClassFilter[] = ["all", ...CLASSES];
+export type MarketRead = "cheap" | "in_line" | "expensive";
+/** 90-day eBay sold median of the player's raw gold /50 cards. `gold50` is null when there is no sale behind it. */
+export type ScoutMarket = { gold50: number | null; n: number; asOf: string | null; read: MarketRead | null };
 
 export type ScoutCard = { set: string; season: string; cardNumber: string };
 export type ScoutStats = { apps: number | null; starts: number | null; goals: number | null; assists: number | null; rating: number | null };
@@ -13,13 +23,17 @@ export type ScoutGame = {
 export type ScoutLink = { label: string; url: string };
 export type ScoutPlayer = {
   id: string;
-  /** Position in the league by season rating (1 = best). Computed here, not read from the file. */
+  /** Missing or unknown in the file = "rookie". */
+  cls: ScoutClass;
+  /** Position within his class in the league by season rating (1 = best). Computed here, not read from the file. */
   rank: number;
   player: string; age: number | null;
   league: string; country: string;
   club: string; city: string;
   lat: number | null; lng: number | null;
   cards: ScoutCard[]; stats: ScoutStats; games: ScoutGame[]; ebay: ScoutLink[];
+  /** null = the file has no market for him (or nothing valid in it). */
+  market: ScoutMarket | null;
   sourceUrl: string | null;
 };
 export type ScoutLeague = { league: string; country: string; players: ScoutPlayer[] };
@@ -98,6 +112,33 @@ function loadLink(v: unknown): ScoutLink | null {
   return url ? { label: str(v.label) || "eBay", url } : null;
 }
 
+const loadClass = (v: unknown): ScoutClass => { const c = str(v).toLowerCase(); return (CLASSES as readonly string[]).includes(c) ? (c as ScoutClass) : "rookie"; };
+
+export const GOLD50_MAX = 100000;
+export const MARKET_N_MAX = 10000;
+/** The sold median must be dated no later than the file and at most this many days before it. */
+export const MARKET_MAX_AGE_DAYS = 14;
+const READS: readonly string[] = ["cheap", "in_line", "expensive"];
+const dayNumber = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 86400000;
+/** Keeps only gold50, n, asOf and read, each checked. A price is shown only when all of it stands up:
+ *  - gold50 is a number above 0 and at most GOLD50_MAX (a number, not "18" or "$18");
+ *  - n is a whole number of sales from 1 to MARKET_N_MAX (a median needs sales behind it);
+ *  - asOf is a real day, not after the file's `updated` day and at most MARKET_MAX_AGE_DAYS before it (so a file with
+ *    no valid `updated` shows no price: its freshness cannot be told).
+ * Otherwise gold50 is null, and with no price there is no read. Anything else inside `market`, and a `market` that is
+ * not an object, is dropped. */
+export function loadMarket(v: unknown, updated: string | null): ScoutMarket | null {
+  if (!isObj(v)) return null;
+  const n = typeof v.n === "number" && Number.isInteger(v.n) && v.n >= 1 && v.n <= MARKET_N_MAX ? v.n : 0;
+  const price = typeof v.gold50 === "number" && Number.isFinite(v.gold50) && v.gold50 > 0 && v.gold50 <= GOLD50_MAX ? v.gold50 : null;
+  const asOf = isIsoDay(v.asOf) ? v.asOf : null;
+  const age = asOf && isIsoDay(updated) ? dayNumber(updated) - dayNumber(asOf) : null;
+  const fresh = age !== null && age >= 0 && age <= MARKET_MAX_AGE_DAYS;
+  const gold50 = n > 0 && fresh ? price : null;
+  const read = gold50 !== null && typeof v.read === "string" && READS.includes(v.read) ? (v.read as MarketRead) : null;
+  return { gold50, n, asOf, read };
+}
+
 /** Newest game first. A date that is not a real YYYY-MM-DD day is kept as written and goes last, in file order. */
 function byGameDate(a: ScoutGame, b: ScoutGame): number {
   const va = isIsoDay(a.date), vb = isIsoDay(b.date);
@@ -138,7 +179,7 @@ export function loadScout(raw: unknown): ScoutData {
       seen.set(base, n);
       players.push({
         id: n === 1 ? base : `${base}-${n}`,
-        rank: 0, fileRank: num(p.rank),
+        cls: loadClass(p.class), rank: 0, fileRank: num(p.rank),
         player, age: inRange(num(p.age), 1, 99),
         league, country,
         club: str(p.club), city: str(p.city),
@@ -147,6 +188,7 @@ export function loadScout(raw: unknown): ScoutData {
         stats: { apps: count(s.apps), starts: count(s.starts), goals: count(s.goals), assists: count(s.assists), rating: rating(s.rating) },
         games: arr(p.games).map(loadGame).filter((g): g is ScoutGame => g !== null).sort(byGameDate),
         ebay: arr(p.ebay).map(loadLink).filter((e): e is ScoutLink => e !== null),
+        market: loadMarket(p.market, updated),
         sourceUrl: safeUrl(p.source_url),
       });
     }
@@ -157,13 +199,25 @@ export function loadScout(raw: unknown): ScoutData {
     byLeague.set(key, into);
   }
   const leagues = [...byLeague.values()].map((l) => {
-    const ranked = (l.players as (ScoutPlayer & { fileRank?: number | null })[]).slice().sort(byRating);
-    return { ...l, players: ranked.map(({ fileRank: _drop, ...p }, i): ScoutPlayer => ({ ...p, country: l.country, rank: i + 1 })) };
+    // Rookies, then second year, then third; inside a class by season rating, and the rank is the place in the class.
+    const players = CLASSES.flatMap((cls) => (l.players as (ScoutPlayer & { fileRank?: number | null })[]).filter((p) => p.cls === cls).sort(byRating)
+      .map(({ fileRank: _drop, ...p }, i): ScoutPlayer => ({ ...p, country: l.country, rank: i + 1 })));
+    return { ...l, players };
   });
   return { updated, leagues };
 }
 
-export const topRookies = (league: ScoutLeague, n: number = TOP_N): ScoutPlayer[] => league.players.slice(0, Math.max(0, n));
+/** A class's best `n` in a league, best first. */
+export const classTop = (league: ScoutLeague, cls: ScoutClass, n: number = TOP_N): ScoutPlayer[] => league.players.filter((p) => p.cls === cls).slice(0, Math.max(0, n));
+export const topRookies = (league: ScoutLeague, n: number = TOP_N): ScoutPlayer[] => classTop(league, "rookie", n);
+/** What a league shows under a filter: one group for a picked class (empty = "none yet"), or with All one group per
+ * class the league has. Each group is that class's top `n`. */
+export function leagueGroups(league: ScoutLeague, filter: ClassFilter, n: number = TOP_N): { cls: ScoutClass; players: ScoutPlayer[] }[] {
+  if (filter !== "all") return [{ cls: filter, players: classTop(league, filter, n) }];
+  return CLASSES.map((cls) => ({ cls, players: classTop(league, cls, n) })).filter((g) => g.players.length > 0);
+}
+/** Every player the list shows under a filter. The globe shows these players' cities and no others. */
+export const shownPlayers = (data: ScoutData, filter: ClassFilter, n: number = TOP_N): ScoutPlayer[] => data.leagues.flatMap((l) => leagueGroups(l, filter, n).flatMap((g) => g.players));
 export const allPlayers = (data: ScoutData): ScoutPlayer[] => data.leagues.flatMap((l) => l.players);
 export const findPlayer = (data: ScoutData, id: string | null): ScoutPlayer | null => (id ? allPlayers(data).find((p) => p.id === id) ?? null : null);
 
@@ -178,10 +232,11 @@ const kmBetween = (aLat: number, aLng: number, bLat: number, bLng: number) => {
 };
 
 /** One marker per club city. A rookie joins the nearest marker that is the same named city within SAME_CITY_KM, or any
- * marker within SAME_SPOT_KM, so two clubs in one city never stack as two markers. Best-rated rookie first. */
-export function clubMarkers(data: ScoutData): ScoutMarker[] {
+ * marker within SAME_SPOT_KM, so two clubs in one city never stack as two markers. Best-rated player first. `only`
+ * limits the markers to those players (the ones the list shows under the class filter). */
+export function clubMarkers(data: ScoutData, only?: readonly ScoutPlayer[]): ScoutMarker[] {
   const out: ScoutMarker[] = [];
-  const players = allPlayers(data).filter((p) => p.lat !== null && p.lng !== null).sort(byRating);
+  const players = (only ?? allPlayers(data)).filter((p) => p.lat !== null && p.lng !== null).sort(byRating);
   for (const p of players) {
     const lat = p.lat!, lng = p.lng!, city = p.city.toLowerCase();
     let m: ScoutMarker | undefined, best = Infinity;
@@ -260,3 +315,23 @@ export function fmtGoalsAssists(g: number | null, a: number | null): string {
   return parts.length ? parts.join(", ") : DASH;
 }
 export const cardLine = (c: ScoutCard): string => [c.season, c.set, c.cardNumber ? `#${c.cardNumber.replace(/^#/, "")}` : ""].filter(Boolean).join(" ");
+
+/* ---- Classes and the gold /50 market read (SC2) ---- */
+export const FILTER_LABEL: Record<ClassFilter, string> = { all: "All", rookie: "Rookies", second: "2nd year", third: "3rd year" };
+export const CLASS_TAG: Record<ScoutClass, string> = { rookie: "Rookie card", second: "2nd-year card", third: "3rd-year card" };
+export const READ_LABEL: Record<MarketRead, string> = { cheap: "Cheap for his output", in_line: "Priced in", expensive: "Expensive for his output" };
+export const READ_SHORT: Record<MarketRead, string> = { cheap: "Cheap", in_line: "Priced in", expensive: "Expensive" };
+export const NO_MARKET = "No gold /50 sales found";
+/** "$18", "$17.50", "$1,250": the number as supplied, never rounded to a different price. */
+export function fmtUsd(n: number): string {
+  const cents = Math.round(n * 100), whole = Math.floor(cents / 100), rest = cents % 100;
+  return `$${String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}${rest ? `.${String(rest).padStart(2, "0")}` : ""}`;
+}
+/** "Gold /50 sold median, all sets: $18 (6 sales, 90 days to Dec 22, 2026)"; no price = "No gold /50 sales found".
+ * "All sets": the median runs across every gold /50 of the player, so it is a scouting signal, not one card's value. */
+export function marketLine(m: ScoutMarket | null): string {
+  if (!m || m.gold50 === null || !m.asOf) return NO_MARKET;
+  return `Gold /50 sold median, all sets: ${fmtUsd(m.gold50)} (${m.n} ${m.n === 1 ? "sale" : "sales"}, 90 days to ${fmtDay(m.asOf)})`;
+}
+export const MARKET_NOTE = "A rough market read across his gold /50 cards, not a value for one card.";
+export const marketRead = (m: ScoutMarket | null): MarketRead | null => (m && m.gold50 !== null ? m.read : null);
