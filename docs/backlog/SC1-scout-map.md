@@ -37,7 +37,9 @@ league or club to the player, his rookie cards, his season and his games, with e
 8. Missing data does not break the page: null rating, empty games, no cards, no eBay links, no coordinates (player is
    listed, panel opens, globe does not move), empty or malformed file (empty state).
 9. Works at 390px wide with no horizontal page scroll.
-10. Only http(s) links are rendered; eBay buttons only for ebay.* hosts (the file is data, not trusted markup).
+10. Only https links without credentials are rendered. eBay buttons only for an explicit list of eBay's own sites
+    (ebay.com, .co.uk, .de, .fr, .it, .es, .ca, .com.au and their www. forms), no port, no rover.* (the file is data,
+    not trusted markup). (Tightened after the checker's review, Dec 22 2026.)
 
 ## Decisions made while building (Karim or the coordinator can override)
 - Ranking follows the season rating, not the file's `rank` field (the brief says "ranked by season rating"); `rank`
@@ -60,4 +62,41 @@ league or club to the player, his rookie cards, his season and his games, with e
 - Tests: dashboard 145/145 (14 new), shared 152/152, `pnpm build` 5/5 green.
 - UAT (Chrome, port 3100, sample data): `sc1.uat.js` 67/67 at 1280 and 390 plus reduced motion; login check 2/2 on a
   server started with a throwaway AUTH_PASSWORD (/scout -> /login?next=/scout). Screenshots: docs/backlog/uat/SC1/.
-- Open: checker (code mode) has not reviewed this branch; Karim's "ship".
+- Open at that point: checker review (done below); Karim's "ship".
+
+## Checker findings and fixes (checker: Fail, 3 Important, 8 Minor; relayed by the coordinator Dec 22 2026)
+Fixed in a separate commit on feat/SC1 (local only: not pushed).
+- Important 1 (eBay host filter): the pattern is gone. `EBAY_HOSTS` in scout.ts is an explicit list (8 eBay sites and their
+  www. forms); `ebayUrl` needs https, a listed host, no credentials, no port; rover.* is not on the list. `safeUrl`
+  (highlight and source links) is https only and rejects credentials. Negative tests: ebay.com.co, ebay.xyz, ebay.io,
+  http://, user:pw@, a port, rover.ebay.com (and ebay.us, m.ebay.com, look-alike hosts).
+  Consequence for the data file: an eBay link on any other host (ebay.us short links, m.ebay.com, other country sites) or
+  any http:// link is dropped without a message.
+- Important 2 (Log out pushed off-screen at 390): masthead.module.css under 720px: tab padding 6px, no gap; under 380px
+  14px type; Log out is pinned (sticky) as a fallback on anything narrower. All five tabs and Log out fit one row at 390,
+  375 and 360. This is the shared masthead, so every tab changes at phone width. UAT asserts Log out in view on /scout,
+  /snipe and /collection at 390, and the row fit at 390, 375 and 360.
+- Important 3 (globe swallowed vertical swipes): `touch-action: pan-y`. On a phone a sideways drag spins the globe and a
+  vertical swipe scrolls the page, so a phone cannot tilt the globe north/south by drag; picks still fly to any city.
+- Minor 4: the "every shipped player has a marker" assertion moved to a fixture; the shipped-file test only needs the
+  file to load clean with no price field.
+- Minor 5: a rookie joins the nearest marker of the same named city within 30 km (`SAME_CITY_KM`), or any marker within
+  5 km (`SAME_SPOT_KM`); real distances, not a degree box.
+- Minor 6: ratings (season and game) outside 0 to 10 become null; game dates must be real YYYY-MM-DD days, others are
+  shown as written and sorted last; `fmtDay` no longer formats Feb 31; `updated` uses the same check.
+- Minor 8: the live region is one always-mounted line holding the picked player's name (not the whole panel); the phone
+  scroll-to-globe runs in an effect after the panel renders and jumps under reduced motion; the league list is a
+  labelled `section`, not a second `nav`.
+- Minor 9: globe drag ignores non-primary pointers and follows only the pointer that started it.
+- Minor 7, 10 and 11: left as they are by the coordinator's decision. The builder was given the numbers only, not the
+  text of these three findings; see the checker's report for what they say.
+- Volume (coordinator: about 10 leagues, up to 5 rookies each, long names): `SCOUT_FIXTURE=<path>` makes /scout read
+  another file in local dev (ignored in production, like COLLECTION_FIXTURE). `test/uat/make-sc1-fixture.js` writes a
+  synthetic 10-league, 49-player file with long names, shared cities, a rookie with no coordinates, a bad game date and a
+  12-game strip. Found and fixed with it: city labels collided at city zoom, so only the picked city is labelled and it is
+  drawn on top; long names wrap inside the panel and are cut to one line in the list.
+- Results: dashboard tests 151/151 (20 in scout.test.ts), shared 152/152, `pnpm build` 5/5 green (/scout 54 kB, static).
+  UAT (Chrome, port 3100): flow on the shipped sample 84/84 (1280, 390, plus 375/360 nav fit and reduced motion); volume
+  on the fixture 44/44 (1280 and 390); login 2/2. Screenshots regenerated in docs/backlog/uat/SC1/ (scout-volume-* are
+  the fixture; all synthetic).
+- Open: checker re-check of the fix commit; Karim's "ship".

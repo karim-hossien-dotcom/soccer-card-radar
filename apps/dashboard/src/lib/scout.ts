@@ -41,22 +41,37 @@ const num = (v: unknown): number | null => {
 };
 const count = (v: unknown): number | null => { const n = num(v); return n === null || n < 0 ? null : n; };
 const inRange = (n: number | null, lo: number, hi: number): number | null => (n !== null && n >= lo && n <= hi ? n : null);
-const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+/** A real calendar day written YYYY-MM-DD (so not 2026-02-31, not 2026-13-01). */
+export function isIsoDay(v: unknown): v is string {
+  const m = typeof v === "string" ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(v) : null;
+  if (!m) return false;
+  const y = +m[1]!, mo = +m[2]!, d = +m[3]!;
+  if (mo < 1 || mo > 12 || d < 1) return false;
+  const leap = y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);
+  return d <= (mo === 2 && leap ? 29 : DAYS[mo - 1]!);
+}
+/** Match ratings run 0 to 10; anything else in the file is not a rating. */
+const rating = (v: unknown): number | null => inRange(num(v), 0, 10);
 
-/** http(s) only: the file is data, so `javascript:` and friends never become an href. */
+/** https only, no credentials: the file is data, so `javascript:`, plain http and user:pw@ never become an href. */
 export function safeUrl(v: unknown): string | null {
   if (typeof v !== "string") return null;
   try {
     const u = new URL(v.trim());
-    return u.protocol === "https:" || u.protocol === "http:" ? u.href : null;
+    return u.protocol === "https:" && !u.username && !u.password ? u.href : null;
   } catch { return null; }
 }
 
-/** An eBay button only ever points at eBay (ebay.com, ebay.co.uk, www.ebay.de, ebay.us ...). */
+/** eBay's own sites, exactly (plus www.). Not a pattern: ebay.com.co, ebay.xyz and rover.ebay.com are not on it. */
+const EBAY_SITES = ["ebay.com", "ebay.co.uk", "ebay.de", "ebay.fr", "ebay.it", "ebay.es", "ebay.ca", "ebay.com.au"];
+export const EBAY_HOSTS: ReadonlySet<string> = new Set(EBAY_SITES.flatMap((h) => [h, `www.${h}`]));
+/** An eBay button only ever points at an eBay site: https, a listed host, no credentials, no port. */
 export function ebayUrl(v: unknown): string | null {
   const href = safeUrl(v);
   if (!href) return null;
-  return /(^|\.)ebay\.[a-z]{2,3}(\.[a-z]{2})?$/.test(new URL(href).hostname.toLowerCase()) ? href : null;
+  const u = new URL(href);
+  return u.port === "" && EBAY_HOSTS.has(u.hostname.toLowerCase()) ? href : null;
 }
 
 const slug = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -71,7 +86,7 @@ function loadGame(v: unknown): ScoutGame | null {
   if (!isObj(v)) return null;
   const g: ScoutGame = {
     date: str(v.date), opponent: str(v.opponent), score: str(v.score),
-    rating: count(v.rating), minutes: count(v.minutes), goals: count(v.goals), assists: count(v.assists),
+    rating: rating(v.rating), minutes: count(v.minutes), goals: count(v.goals), assists: count(v.assists),
     highlightUrl: safeUrl(v.highlight_url),
   };
   return g.date || g.opponent ? g : null;
@@ -81,6 +96,13 @@ function loadLink(v: unknown): ScoutLink | null {
   if (!isObj(v)) return null;
   const url = ebayUrl(v.url);
   return url ? { label: str(v.label) || "eBay", url } : null;
+}
+
+/** Newest game first. A date that is not a real YYYY-MM-DD day is kept as written and goes last, in file order. */
+function byGameDate(a: ScoutGame, b: ScoutGame): number {
+  const va = isIsoDay(a.date), vb = isIsoDay(b.date);
+  if (va && vb) return b.date.localeCompare(a.date);
+  return va ? -1 : vb ? 1 : 0;
 }
 
 /** Best season rating first; no rating goes last; ties keep the file's rank, then the name. */
@@ -96,7 +118,7 @@ export function byRating(a: Rankable, b: Rankable): number {
 /** Reads the raw JSON (anything at all) into clean, ranked data. Never throws. */
 export function loadScout(raw: unknown): ScoutData {
   const root = isObj(raw) ? raw : {};
-  const updated = ISO_DAY.test(str(root.updated)) ? str(root.updated) : null;
+  const updated = isIsoDay(str(root.updated)) ? str(root.updated) : null;
   const seen = new Map<string, number>();
   const byLeague = new Map<string, ScoutLeague>(); // a league listed twice in the file is one league on the page
   for (const l of arr(root.leagues)) {
@@ -122,8 +144,8 @@ export function loadScout(raw: unknown): ScoutData {
         club: str(p.club), city: str(p.city),
         lat: lat === null || lng === null ? null : lat, lng: lat === null || lng === null ? null : lng,
         cards: arr(p.cards).map(loadCard).filter((c): c is ScoutCard => c !== null),
-        stats: { apps: count(s.apps), starts: count(s.starts), goals: count(s.goals), assists: count(s.assists), rating: count(s.rating) },
-        games: arr(p.games).map(loadGame).filter((g): g is ScoutGame => g !== null).sort((a, b) => b.date.localeCompare(a.date)),
+        stats: { apps: count(s.apps), starts: count(s.starts), goals: count(s.goals), assists: count(s.assists), rating: rating(s.rating) },
+        games: arr(p.games).map(loadGame).filter((g): g is ScoutGame => g !== null).sort(byGameDate),
         ebay: arr(p.ebay).map(loadLink).filter((e): e is ScoutLink => e !== null),
         sourceUrl: safeUrl(p.source_url),
       });
@@ -145,15 +167,29 @@ export const topRookies = (league: ScoutLeague, n: number = TOP_N): ScoutPlayer[
 export const allPlayers = (data: ScoutData): ScoutPlayer[] => data.leagues.flatMap((l) => l.players);
 export const findPlayer = (data: ScoutData, id: string | null): ScoutPlayer | null => (id ? allPlayers(data).find((p) => p.id === id) ?? null : null);
 
-/** One marker per club city. A rookie joins an existing marker when it is the same named city within a degree, or
- * within about 5 km whatever the name, so two clubs in one city never stack as two markers. Best-rated rookie first. */
+/** Same named city within this many km = same marker (a metro area, not the next town of the same name). */
+export const SAME_CITY_KM = 30;
+/** Any two points this close are the same marker whatever the city is called (overlapping dots cannot be clicked). */
+export const SAME_SPOT_KM = 5;
+const kmBetween = (aLat: number, aLng: number, bLat: number, bLng: number) => {
+  const r = Math.PI / 180, dLat = (bLat - aLat) * r, dLng = (bLng - aLng) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(aLat * r) * Math.cos(bLat * r) * Math.sin(dLng / 2) ** 2;
+  return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
+};
+
+/** One marker per club city. A rookie joins the nearest marker that is the same named city within SAME_CITY_KM, or any
+ * marker within SAME_SPOT_KM, so two clubs in one city never stack as two markers. Best-rated rookie first. */
 export function clubMarkers(data: ScoutData): ScoutMarker[] {
   const out: ScoutMarker[] = [];
   const players = allPlayers(data).filter((p) => p.lat !== null && p.lng !== null).sort(byRating);
   for (const p of players) {
     const lat = p.lat!, lng = p.lng!, city = p.city.toLowerCase();
-    const near = (m: ScoutMarker, deg: number) => Math.abs(m.lat - lat) <= deg && Math.abs(m.lng - lng) <= deg;
-    let m = out.find((x) => near(x, 0.05) || (city !== "" && x.city.toLowerCase() === city && near(x, 1)));
+    let m: ScoutMarker | undefined, best = Infinity;
+    for (const x of out) {
+      const km = kmBetween(lat, lng, x.lat, x.lng);
+      const same = km <= SAME_SPOT_KM || (city !== "" && x.city.toLowerCase() === city && km <= SAME_CITY_KM);
+      if (same && km < best) { m = x; best = km; }
+    }
     if (!m) { m = { id: `m-${slug(p.city) || "city"}-${Math.round(lat * 100)}-${Math.round(lng * 100)}`, city: p.city, clubs: [], lat, lng, playerIds: [] }; out.push(m); }
     if (!m.city) m.city = p.city;
     if (p.club && !m.clubs.includes(p.club)) m.clubs.push(p.club);
@@ -201,12 +237,11 @@ export const DASH = "\u2014";
 export const fmtCount = (n: number | null): string => (n === null ? DASH : String(Math.round(n)));
 export const fmtRating = (n: number | null): string => (n === null ? DASH : n.toFixed(2).replace(/0$/, ""));
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-/** "2026-11-08" -> "Nov 8, 2026"; anything else is shown as written. No Date object: no timezone drift. */
+/** "2026-11-08" -> "Nov 8, 2026"; anything that is not a real day is shown as written. No Date object: no timezone drift. */
 export function fmtDay(d: string | null): string {
   if (!d) return DASH;
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
-  if (!m || +m[2]! < 1 || +m[2]! > 12) return d;
-  return `${MONTHS[+m[2]! - 1]} ${+m[3]!}, ${m[1]}`;
+  if (!isIsoDay(d)) return d;
+  return `${MONTHS[+d.slice(5, 7) - 1]} ${+d.slice(8, 10)}, ${d.slice(0, 4)}`;
 }
 /** "1 G, 2 A"; a side that is unknown is left out; both unknown = dash. */
 export function fmtGoalsAssists(g: number | null, a: number | null): string {

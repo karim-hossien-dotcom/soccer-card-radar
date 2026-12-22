@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   HOME_ZOOM, cardLine, findPlayer, fmtCount, fmtDay, fmtGoalsAssists, fmtRating, markerOf, topRookies,
   type GlobeView, type ScoutData, type ScoutMarker, type ScoutPlayer,
@@ -11,6 +11,7 @@ import s from "./scout.module.css";
 export default function ScoutView({ data, markers }: { data: ScoutData; markers: ScoutMarker[] }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [target, setTarget] = useState<FlyTarget | null>(null);
+  const [reveal, setReveal] = useState(0);
   const nonce = useRef(0);
   const stageRef = useRef<HTMLDivElement>(null);
   const player = findPlayer(data, selectedId);
@@ -22,17 +23,23 @@ export default function ScoutView({ data, markers }: { data: ScoutData; markers:
     setSelectedId(id);
     const m = markerOf(markers, id);
     if (m) setTarget(cityTarget(m, ++nonce.current));
-    // Phone: the list sits above the globe, so bring the globe into view to show the flight.
-    if (fromList && m && window.matchMedia("(max-width: 900px)").matches) stageRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+    if (fromList && m) setReveal((n) => n + 1);
   };
+  // Phone: the list sits above the globe, so bring the globe into view to show the flight. Runs after the panel has
+  // rendered (its height moves the page), and jumps instead of gliding when the user asked for reduced motion.
+  useEffect(() => {
+    if (!reveal || !window.matchMedia("(max-width: 900px)").matches) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    stageRef.current?.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+  }, [reveal]);
 
   return (
     <div className={s.layout}>
-      <nav className={s.leagues} aria-label="Leagues">
+      <section className={s.leagues} aria-label="Leagues" data-leagues>
         {data.leagues.map((l) => {
           const top = topRookies(l);
           return (
-            <section key={l.league} className={s.league} data-league={l.league}>
+            <div key={l.league} className={s.league} data-league={l.league}>
               <button type="button" className={s.leagueHead} disabled={top.length === 0} onClick={() => top[0] && select(top[0].id, true)} aria-label={`${l.league}${l.country ? `, ${l.country}` : ""}: fly to the top rookie`}>
                 <b>{l.league}</b>
                 {l.country && <span>{l.country}</span>}
@@ -50,19 +57,21 @@ export default function ScoutView({ data, markers }: { data: ScoutData; markers:
                   ))}
                 </ol>
               )}
-            </section>
+            </div>
           );
         })}
-      </nav>
+      </section>
 
       <div className={s.stage} ref={stageRef}>
         <Globe markers={markers} selectedId={marker?.id ?? null} target={target} start={start} onPick={(id) => { const m = markers.find((x) => x.id === id); if (m?.playerIds[0]) select(m.playerIds[0]); }} />
         {markers.length === 0 && <p className={s.none}>No club cities with coordinates yet.</p>}
       </div>
 
-      <aside className={s.panel} aria-label="Player" aria-live="polite">
+      <aside className={s.panel} aria-label="Player">
+        {/* Only the name is announced on a pick, not the whole panel. Always mounted so screen readers hear the change. */}
+        <p className={s.srOnly} aria-live="polite" data-announce>{player ? `${player.player}${player.club ? `, ${player.club}` : ""}` : ""}</p>
         {player
-          ? <PlayerPanel key={player.id} player={player} marker={marker} data={data} onSelect={(id) => select(id)} />
+          ? <PlayerPanel player={player} marker={marker} data={data} onSelect={(id) => select(id)} />
           : <p className={s.none}>Pick a league, a rookie or a marker on the globe.</p>}
       </aside>
     </div>
@@ -97,7 +106,7 @@ function PlayerPanel({ player: p, marker, data, onSelect }: { player: ScoutPlaye
 
       <h3 className={s.h}>Games</h3>
       {p.games.length === 0 ? <p className={s.none}>No games logged yet.</p> : (
-        <ol className={s.games} aria-label="Games, newest first" tabIndex={0}>
+        <ol key={p.id} className={s.games} aria-label="Games, newest first" tabIndex={0}>
           {p.games.map((g, i) => (
             <li key={i} className={s.game}>
               <span className={s.gDate}>{fmtDay(g.date)}</span>

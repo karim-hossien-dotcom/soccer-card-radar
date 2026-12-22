@@ -19,6 +19,12 @@
 .scan:disabled { cursor: wait; opacity: .7; }
 @media (max-width: 720px) {
   .top { height: auto; flex-wrap: wrap; gap: 8px 16px; padding: 12px 0 10px; }
-  .nav { order: 3; width: 100%; }
-  .tab { padding: 6px 10px; }
+  /* SC1: five tabs plus Log out must fit a phone row (390 and 375 here, 360 with the smaller type below). On anything
+     narrower the tabs scroll and Log out stays pinned in view. */
+  .nav { order: 3; width: 100%; gap: 0; }
+  .tab { padding: 6px; }
+  .logoutForm { position: sticky; right: 0; background: var(--navy); padding-left: 4px; }
+}
+@media (max-width: 380px) {
+  .tab { font-size: 14px; }
 }

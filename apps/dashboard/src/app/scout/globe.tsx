@@ -27,7 +27,7 @@ export default function Globe({ markers, selectedId, target, start, onPick }: {
   viewRef.current = view;
   const svgRef = useRef<SVGSVGElement>(null);
   const raf = useRef(0);
-  const drag = useRef<{ x: number; y: number; moved: number } | null>(null);
+  const drag = useRef<{ id: number; x: number; y: number; moved: number } | null>(null);
 
   const fly = (to: GlobeView) => {
     cancelAnimationFrame(raf.current);
@@ -50,19 +50,21 @@ export default function Globe({ markers, selectedId, target, start, onPick }: {
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
 
   const onPointerDown = (e: React.PointerEvent) => {
-    if (e.button !== 0) return;
+    if (!e.isPrimary || e.button !== 0) return; // a second finger or a side button never starts or steers a spin
     cancelAnimationFrame(raf.current);
     setFlying(false);
-    drag.current = { x: e.clientX, y: e.clientY, moved: 0 };
+    const id = e.pointerId;
+    drag.current = { id, x: e.clientX, y: e.clientY, moved: 0 };
     const move = (ev: PointerEvent) => {
       const d = drag.current;
-      if (!d) return;
+      if (!d || ev.pointerId !== d.id) return;
       const dx = ev.clientX - d.x, dy = ev.clientY - d.y;
       d.x = ev.clientX; d.y = ev.clientY; d.moved += Math.abs(dx) + Math.abs(dy);
       const px = ((svgRef.current?.clientWidth ?? SIZE) / SIZE) * R * viewRef.current.zoom;
       setView((v) => dragView(v, dx, dy, px));
     };
-    const up = () => {
+    const up = (ev: PointerEvent) => {
+      if (ev.pointerId !== id) return;
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", up);
@@ -99,7 +101,7 @@ export default function Globe({ markers, selectedId, target, start, onPick }: {
     <div className={s.globeBox} data-globe data-flying={flying ? "1" : "0"} data-center={`${view.lat.toFixed(2)},${view.lng.toFixed(2)}`} data-zoom={view.zoom.toFixed(2)}>
       <svg
         ref={svgRef} viewBox={`0 0 ${SIZE} ${SIZE}`} className={s.globe} role="application" tabIndex={0}
-        aria-label="Globe of club cities. Drag or use the arrow keys to spin; markers open a club's rookies."
+        aria-label="Globe of club cities. Drag sideways or use the arrow keys to spin; markers open a club's rookies."
         onPointerDown={onPointerDown} onKeyDown={onKey}
       >
         <defs>
@@ -111,7 +113,8 @@ export default function Globe({ markers, selectedId, target, start, onPick }: {
         <path d={grid} className={s.grid} />
         <path d={land} className={s.land} />
         <path d={borders} className={s.borders} />
-        {dots.map(({ m, xy }) => {
+        {/* The picked city is drawn last (on top) and is the only one labelled: neighbours' labels collide at city zoom. */}
+        {[...dots].sort((a, b) => Number(a.m.id === selectedId) - Number(b.m.id === selectedId)).map(({ m, xy }) => {
           const on = m.id === selectedId;
           const label = `${m.city || "Club city"}: ${m.clubs.join(", ") || "club"}, ${m.playerIds.length} ${m.playerIds.length === 1 ? "rookie" : "rookies"}`;
           return (
@@ -125,7 +128,7 @@ export default function Globe({ markers, selectedId, target, start, onPick }: {
               <circle r={30} className={s.hit} />
               {on && <circle r={18} className={s.pulse} />}
               <circle r={on ? 10 : 8} className={s.dot} />
-              {(on || zoomed) && m.city && <text x={16} y={5} className={s.cityLabel}>{m.city}</text>}
+              {on && m.city && <text x={16} y={5} className={s.cityLabel}>{m.city}</text>}
             </g>
           );
         })}
