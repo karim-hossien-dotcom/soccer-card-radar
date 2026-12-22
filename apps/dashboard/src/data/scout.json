@@ -4330,7 +4330,7 @@
       {
        "date": "2026-10-31",
        "opponent": "FC Cincinnati",
-       "score": "1-0 (FotMob row 'Cincinnati 1-0 Philadelphia Union'; venue/result not confirmed)",
+       "score": "1-0",
        "rating": 6.7,
        "minutes": 30,
        "goals": 0,
@@ -4350,7 +4350,7 @@
       {
        "date": "2026-10-15",
        "opponent": "Chicago Fire FC",
-       "score": "1-3 (FotMob row 'Chicago 1-3 Philadelphia Union'; venue/result not confirmed)",
+       "score": "1-3",
        "rating": 8.1,
        "minutes": 80,
        "goals": 0,
@@ -4419,7 +4419,7 @@
       {
        "date": "2026-10-31",
        "opponent": "FC Cincinnati",
-       "score": "1-0 (FotMob row 'Cincinnati 1-0 Philadelphia Union'; venue/result not confirmed)",
+       "score": "1-0",
        "rating": 6.1,
        "minutes": 90,
        "goals": 0,
@@ -4439,7 +4439,7 @@
       {
        "date": "2026-10-24",
        "opponent": "New England Revolution",
-       "score": "1-2 (home loss; New England won 2-1 at Philadelphia)",
+       "score": "1-2",
        "rating": 7.5,
        "minutes": 90,
        "goals": 0,
@@ -4711,7 +4711,7 @@
       {
        "date": "2026-11-07",
        "opponent": "Chicago Fire FC",
-       "score": "3-4 (FotMob row 'Chicago 3-4 Columbus Crew'; Columbus won away per Chicago Sun-Times headline)",
+       "score": "3-4",
        "rating": 8.3,
        "minutes": 90,
        "goals": 0,
@@ -4721,7 +4721,7 @@
       {
        "date": "2026-10-31",
        "opponent": "D.C. United",
-       "score": "3-0 (FotMob row 'DC United 3-0 Columbus Crew'; venue/result not confirmed)",
+       "score": "3-0",
        "rating": 7.1,
        "minutes": 90,
        "goals": 0,
@@ -4731,7 +4731,7 @@
       {
        "date": "2026-10-29",
        "opponent": "FC Dallas",
-       "score": "0-2 (FotMob row 'Dallas 0-2 Columbus Crew'; venue/result not confirmed)",
+       "score": "0-2",
        "rating": 6.9,
        "minutes": 89,
        "goals": 0,
@@ -4741,7 +4741,7 @@
       {
        "date": "2026-10-24",
        "opponent": "Toronto FC",
-       "score": "4-2 (FotMob row 'Toronto 4-2 Columbus Crew'; venue/result not confirmed)",
+       "score": "4-2",
        "rating": 7.5,
        "minutes": 68,
        "goals": 0,
@@ -4751,7 +4751,7 @@
       {
        "date": "2026-10-18",
        "opponent": "FC Cincinnati",
-       "score": "0-2 (FotMob row 'Cincinnati 0-2 Columbus Crew'; venue/result not confirmed)",
+       "score": "0-2",
        "rating": 7.6,
        "minutes": 66,
        "goals": 1,
