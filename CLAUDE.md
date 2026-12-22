@@ -1,26 +1,37 @@
 # soccer-card-radar
 
-Karim's personal soccer-card app: Vault (collection, costs, values), Grading (grade screen, PSA orders), Snipe board
-(eBay auctions and watchlist targets, max bid, budget), Dips/player form, Radar home. Next.js 14 dashboard on Vercel (soccer-card-radar.vercel.app,
+Karim's personal soccer-card app: Vault (collection, costs, values), Grading (grade screen, PSA orders), Snipe (eBay
+watchlist targets with max bids, read-only; the old snipe board was retired Dec 16 2026), Scout (top 5 rookies per league),
+Dips/player form, Radar home. Next.js 14 dashboard on Vercel (soccer-card-radar.vercel.app,
 behind a login), Supabase Postgres (project zsubyufjenapkgkwpqzv). The repo is PUBLIC.
 
 ## Hard rules (apply to every agent and the coordinator)
-- Karim approves anything that touches money, data, bids or the live site: no buying, bidding, offers, repricing,
-  merges to main, or database writes without his yes for that change. Agents report and propose; they don't apply.
+- Read the card-mcp project doc rules/lessons.md first, every job and every chat: it is the current list of Karim's
+  corrections and wins over older wording anywhere, including this file.
+- Karim approves money, bids, offers, trades, eBay listings and their prices, Instagram posts, merges to main and
+  database schema changes: none of these without his yes for that change. Subagents report and propose; only the
+  coordinator applies.
+- No approval needed (Karim, Dec 16 2026): Vault value updates under the card-comps rules, and job writes that an
+  approved rule already covers (costs, photos, certs, job logs). Routine social and eBay prep runs on autopilot.
 - No secrets in git, chat or screenshots (tokens, keys, .env values, passwords). Never type Karim's password.
 - Don't search or read Karim's email unless he asks. "Check eBay" means eBay itself.
-- Never invent a price. Card values follow the card-comps skill (.claude/skills/card-comps/SKILL.md).
+- Never invent a price. Card values follow the Dec 9 2026 rules in the card-comps skill
+  (.claude/skills/card-comps/SKILL.md): 90-day median, else index-adjusted older sale, else raw x5 / x2 for
+  never-graded PSA 10 / 9. A Card Ladder value is never the number.
 - No bulk eBay scraping (IP bans). No duplicate UI: extend what exists instead of adding a second control/page.
 - Vault photos show only the card. Graded cards use PSA's cert-page scan of Karim's own slab.
-- Rules Karim has approved (comps, base-move, max bid incl. 80% of raw when no graded comps) are applied without asking him.
+- Rules Karim has approved (comps, max bid incl. 80% of raw when no graded comps) are applied without asking him.
   Ask only about what no rule covers (a missing cost, a card that can't be identified).
 - Jobs answer their own questions (Karim, Nov 3 2026): ownership and certs from his PSA collection (app.collectors.com,
   not "Previously Owned") and Card Ladder collection, adding missing slabs to the Vault; card identity and parallel from
   the PSA cert page or his PSA order; cost from his eBay purchase history (eBay itself; also eBay Selling > "past purchases" for older buys) and PSA order fees;
   an eBay price replaces a Card Ladder cost entry; a delivered eBay card buy with no Vault row (not refunded/returned)
   is added as a raw card with its cost (coordinator default, Nov 12 2026); no eBay or PSA
-  record = pack pull at $0 (ledger source pack_pull_assumed); values with no sale = estimate (card-comps skill); photos
+  record = pack pull at $0 (ledger source pack_pull_assumed); values with no 90-day sale follow rules 2 and 3 of the
+  card-comps skill, else no value; photos
   from PSA/SGC/Beckett scans. Only photos no site has go on a short "take photo" list. Buying/bidding stays Karim's.
+- Buys (Karim, Dec 16 2026): raw, gradable cards only. A listing's photos go through the grade-screen module
+  (tools/grade-screen), not an eyeball check, before it is called worth grading.
 - Not owned (Karim, Nov 3 2026), never add to the Vault even if his PSA collection lists them: PSA certs 69127224
   (2021 Road to Qatar #116 Ronaldo Optic Holo) and 69127228 (2021 Road to Qatar #26 Vinicius Optic Red); the 2024-25
   Topps Chrome UCC Roman Numeral Salah III/XI (eBay Oct 15 2026, refunded as damaged, Nov 2026).
@@ -30,14 +41,15 @@ behind a login), Supabase Postgres (project zsubyufjenapkgkwpqzv). The repo is P
   the report's first line says "Complete" or "Incomplete: N items open" with the reason for each.
 
 ## How the work is organised (Karim, Nov 19 2026)
-One coordinator (the main Claude session) runs three workstream skills and is the only writer. Subagents only read
+One coordinator (the main Claude session, ONE card chat) runs four workstreams and is the only writer. Subagents only read
 (research in parallel) or check (clean context). Rules live in one place: .claude/skills/card-comps.
 
 | Workstream skill | Covers |
 |---|---|
-| vault (.claude/skills/vault) | intake, costs, values, photos and grading checks, the one snipe target list |
-| ebay (.claude/skills/ebay) | listing drafts and posts; finding and saving snipes for the Vault's targets |
+| vault (.claude/skills/vault) | intake, costs, values, photos and grading checks |
+| ebay (.claude/skills/ebay) | listing drafts; buys come from the grade-hunt job and the Snipe tab's watchlist targets |
 | veriswap (.claude/skills/veriswap) | trade-ups and good deals, bundles, offers for Karim's yes |
+| social (no skill file; rules in rules/lessons.md, "Posts") | Instagram @futball_kollection posts, approved in the Command Center |
 
 | Agent (.claude/agents) | Does | Writes |
 |---|---|---|

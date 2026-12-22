@@ -1,59 +1,39 @@
 ---
 name: card-comps
-description: Karim's rules for pricing a card - 90-day comps of the exact card, naming, Card Ladder search and value rules (90-day median, else the newest older sale index-adjusted, else raw x grade multiplier for never-graded cards). Use whenever finding, checking or proposing a card's value or a comp.
+description: Karim's rules for pricing a card (Dec 9 2026) - 90-day median of the exact card, else the newest older sale index-adjusted, else raw x grade multiplier for never-graded cards; the sale check, naming and Card Ladder search. Use whenever finding, checking or proposing a card's value or a comp.
 ---
 # Card comps (single source of truth; the coordinator, every agent and every scheduled task follow this)
 
-## Value rules (Karim, Dec 9 2026, PC4; replaces the Nov 19 rules)
-Three ways to value a card at a grade, in this order:
-1. Median of sales of the EXACT card (year, set, insert, number, parallel, print run, auto or not, solo or dual, grader
-   and grade) in the last 90 days, after the sale check.
-2. No exact 90-day sale in this grade, but an older one (at most 24 months): the newest kept sale of the exact card in
-   this grade x (player's Card Ladder index now / index at its last point on or before the sale date). Source
-   `estimate`, method `index_adjusted`, sampleSize 1, confidence 1, `proposed.indexFactor` = now / then, and the
-   comp-guard input `index` = { now, nowDate, then, thenDate }; the guard recomputes the factor. The sale is stored as
-   a CompSale. This replaces the Nov 19 "Card Ladder value" step: do not use the CL value as a number.
-3. PSA 10 and PSA 9 only (no other grade, no other grader), and only while the exact card has NO graded sale (PSA, BGS, SGC or CGC, any grade)
-   in the last 24 months, on any source: the card's current raw comp x the grade multiplier. Source `estimate`, method
-   `grade_multiplier`, one signal { kind "grade_multiplier", grade "raw", rawPrice, rawSource, rawMethod, rawCompId, multiplier, sales: [] }
-   and input `anyGradedSale: false`. Multipliers are flat and approved by Karim: PSA 10 = raw x 5, PSA 9 = raw x 2
-   (`GRADE_MULTIPLIERS` in packages/shared/src/comp-guard.ts; other grades have none and are refused). The raw input is
-   the card's current raw comp, used as is with no further index math: a raw sale comp (median or single), an owner
-   value (owner_set, ratio_to_base) or, since PC7 (Karim, Dec 9 2026 19:13 ET), a raw `estimate` / `index_adjusted` comp
-   (rawSource "estimate", rawMethod "index_adjusted"). comp-guard refuses every other raw estimate (grade_multiplier,
-   thin_blend, ...), workbook_import and cardladder_value. As soon as any graded sale exists the multiplier is no longer allowed: value that grade by rule 1 or 2,
-   and a new rule 1/2 comp for the grade replaces the multiplier comp.
-None of these: no value. Write no CardComp; open item "no market: no sale in 24 months".
-- `asOf` of every CardComp = the run date (the day the job writes it), never the sale date; the sale date is on the
-  CompSale. Rule 2/3 comps: index_adjusted takes no range (or low = high = price); grade_multiplier takes sampleSize 0,
-  confidence 1 and no range; the signal also names `rawSource` (the raw comp must be an ebay/cardladder/psa_apr
-  median or single, or an owner value) and `rawCompId` (required). An index factor outside 1/3-3 needs a reason; index
-  "now" at most 7 days old, "then" at most 31 days before the sale.
-- The Vault ignores a grade_multiplier comp once the card has a sale-based comp (median, single or index_adjusted) in
-  any graded grade dated on or after it: that grade shows no value until rule 1 or 2 gives one (no fallback to an
-  older comp; only an owner_set / ratio_to_base value stands).
-- index_adjusted: exact sales older than the kept one may be recorded as rejected `sale_age`; a newer one may not.
-  Both estimates are refused while the previous comp of the grade is a sale median/single whose newest sale is inside
-  90 days (`previous` must carry source and method, plus newestSaleDate; without it the comp's own date is used).
-- No other estimates: thin_blend, base-move, parallel or grade ratios and proxies stay withdrawn (Nov 19 2026);
-  comp-guard refuses any `estimate` method other than index_adjusted and grade_multiplier.
-- Grades never derive from each other except rule 3 (raw -> PSA 10 / PSA 9). Never a raw value from a graded one, never
-  one graded grade from another (no PSA 9 from PSA 10), no bands.
-- Wherever a card's value is used (Vault, Snipe, eBay drafts, Veriswap bundles and offers), use the comp for the card's
-  OWN grade; another grade's comp is never a substitute.
-- Sources for sales, in order: eBay sold -> Card Ladder sales history -> PSA Auction Prices. Check every source before
-  writing "no sale found". Zero results means the query was too narrow: broaden it. PSA Estimate is never the number.
-- Never invent or "fill in" a price. Karim's own purchases and sales are never comps. Cost is shown separately.
+## Value rules (Karim, Dec 9 2026; confirmed for every job Dec 16 2026)
+The card-mcp project doc rules/lessons.md wins over this file; rules/card-comps-rules-2026-12-09.md is the full text.
+Three ways, in this order:
+1. **90-day median** of the EXACT card's sales (year, set, insert, number, parallel, print run, auto status, autograph
+   grade, grader and grade), after the sale check below.
+2. **Index-adjusted older sale.** No exact 90-day sale in this grade, but one in the last 24 months: the newest kept exact
+   sale x (the player's Card Ladder index now / index on or before the sale date), read from
+   app.cardladder.com/players/<Name>; no player page = the Soccer index. Source `estimate`, method `index_adjusted`,
+   sampleSize 1, confidence 1.
+3. **Grade multiplier for never-graded cards.** PSA 10 and PSA 9 only, and only while the exact card has NO graded sale
+   (PSA, BGS, SGC or CGC, any grade) in 24 months on any source: PSA 10 = raw x 5, PSA 9 = raw x 2. The raw input is the
+   card's current raw comp (a sale comp, an owner value or an index_adjusted raw). Method `grade_multiplier`.
+None of these: no value, open item "no market: no sale in 24 months".
+- A Card Ladder value or PSA estimate is never the number. Take their sale LIST, not their figure.
+- Never derive raw from graded prices, or one grade from another, except rule 3.
+- Withdrawn, never use: thin_blend, base-move and parallel ratios, proxies, the Nov 19 "Card Ladder value" fallback.
+- Sources, in order: eBay sold -> Card Ladder sales history -> PSA Auction Prices. Zero results means the query was too
+  narrow: broaden it before writing "no sale found".
+- Karim's own purchases and sales are never comps. Exception: when his own eBay buy is the only sale of a raw card, his
+  buy x the index since the buy date is written as an owner value (source owner_set).
+- Approved owner values are ONLY CardComp rows with source owner_set or ratio_to_base: they stand until a newer 90-day
+  median for the same exact card and grade arrives. workbook_import rows are ordinary old prices.
+- Vault value of a card = newest CardComp for its current grade ("raw" when raw or at PSA); helper
+  apps/dashboard/src/lib/vault-comp.ts.
+- Rare cards (PSA pop at our grade 3 or fewer, numbered /10 or lower, dual-10 autos) are worth more than plain sales
+  suggest: flag them. A dual-10 auto is valued only from dual-10 sales; with none, Karim sets the value.
+- Outliers: with 3+ other kept sales, reject a sale under one-third or over three times their median, or under $10 when
+  the others are $50+, unless the photo proves the exact card and a genuine sale.
 - Every proposed CardComp passes `pnpm -s --filter @soccer-card-radar/shared comp-guard <input.json>` before insert.
-- Approved owner values are ONLY CardComp rows with source owner_set or ratio_to_base: they stand. workbook_import rows
-  are ordinary old prices: newer comps replace them.
-- Vault value of a card = newest CardComp for its current grade ("raw" when raw or at PSA); same-date ties: owner_set /
-  ratio_to_base win, then sale comps, then index_adjusted, then grade_multiplier; workbook_import loses
-  (apps/dashboard/src/lib/vault-comp.ts).
-- Snipe max bid (a bidding rule, not a valuation): C5 in packages/shared/src/snipe-score.ts, EV after 13% eBay fee and
-  grading fee / 2, capped at 80% of raw; no EV = 80% of raw. A stored SnipeTarget.maxBid overrides it; only Karim sets one.
-- Protected cards (Card.protected = true): never in a trade, bundle, offer or listing unless Karim approves that deal for
-  a bigger card.
+- Pricing is the coordinator's job: values are written under these rules with no price approval from Karim (Dec 16 2026).
 
 ## Sale check: every sale, before it can enter any value (Karim, Nov 12 2026)
 Card Ladder and PSA results mix in parallels, autos, other grades and Karim's own sales; their CL Value and PSA Estimate
@@ -104,10 +84,6 @@ for redo, then stay "open" in the report (first line Incomplete: N open). Only v
    `on conflict (job, "cardId", title) where "closedAt" is null do update set "lastSeen" = now(), reason = excluded.reason`;
    for each item from an earlier run that this run resolved, set closedAt = now() and closedHow (one line: what fixed it).
 
-## Parallels
-- Withdrawn Nov 19 2026: the base-move rule and ratio pairing. A parallel is valued like any card: its own 90-day
-  median, else its own older sale index-adjusted, else (graded, never-graded card) raw x multiplier, else "no market". A numbered parallel below its base is reported, not re-priced.
-
 ## Naming (cards were mis-identified before)
 - Search as Year + Set + Player + Parallel, set as one simple word: "2026 Prizm Haaland White",
   "2018 Topps Chrome Ronaldo Purple", "2025 Select Ronaldo Dragon".
@@ -139,10 +115,3 @@ for redo, then stay "open" in the report (first line Incomplete: N open). Only v
 - CL rate-limits ("Too many searches"): one session, about 8 searches then a 2-minute pause; never in parallel.
 - Full notes: docs/research/2026-10-30-card-ladder-method.md
 
-## Worked example (verified Oct 30 2026): 2024-25 Merlin UCC Match Ball Signatures, Kobbie Mainoo
-- Query: (2025,2024-25,24-25) Merlin Mainoo Match Ball -Gold -Orange -Red -Black -Green -Blue -Purple -Pink -Sapphire -Lot -PSA -BGS -SGC -CGC
-- Trap: colourless titles were still parallels ("09/10", "/25", "/50" in the title or stamped on the card).
-- Base: Oct 13 $211.70, Sep 26 $209.35 -> median $210.53.
-- Gold /50: Sep 18 $185, Sep 6 $155. Base then = median(Jul 15 $175.63, Jul 26 $115) = $145.31; ratio 1.17
-  x newest base $211.70 = $247.66 (range $205-313). Approved Oct 30.
-- Orange /25: Aug 30 $220.50 (one sale); Karim's own May 4 buy ($250) excluded. /10 sold Oct 18 $313.17 (ceiling).

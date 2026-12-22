@@ -1,13 +1,15 @@
-# Workflow (one coordinator, three workstreams, approval gates) — Nov 19 2026
+# Workflow (one coordinator, four workstreams, approval gates) — Nov 19 2026, updated Dec 22 2026
 
-Karim -> coordinator (main Claude session) -> one of three workstream skills -> report -> [Karim's yes] -> applied.
+Karim -> coordinator (main Claude session, one card chat) -> one of four workstreams -> report -> [Karim's yes where a gate applies] -> applied.
+Read the card-mcp doc rules/lessons.md first; it wins over this file.
 The coordinator is the only writer. Subagents read (researcher) or check (checker). App changes go through the builder.
 
 | Workstream | Skill | Typical output | Gate |
 |---|---|---|---|
-| My Vault | vault | values, costs, photos, grading picks, snipe targets | approved job rules; anything else Karim's yes |
+| My Vault | vault | values, costs, photos, grading picks | values and rule-covered writes: none; anything else Karim's yes |
 | eBay | ebay | listing drafts (card-mcp ebay/), saved snipe candidates | every listing and every bid: Karim's yes |
 | Veriswap | veriswap | ready-to-send offer list (card-mcp veriswap/) | every offer: Karim's "send N" |
+| Social | rules/lessons.md | Instagram stories and reels | every post: Karim's accept in the Command Center |
 
 | Helper | When | Output |
 |---|---|---|
@@ -16,17 +18,19 @@ The coordinator is the only writer. Subagents read (researcher) or check (checke
 | builder | any app change | ticket -> "approved" -> branch + tests -> checker -> UAT screenshots -> "ship" -> merge |
 
 Ticket status: proposed -> approved -> in progress -> checked -> ready for prod -> shipped (or back to builder).
-Every agent reports first and changes nothing (data, money, bids, live site) without Karim's yes.
+Subagents report first and change nothing. The coordinator applies value updates and rule-covered job writes without asking;
+money, bids, offers, listings, posts, merges to main and schema changes need Karim's yes.
 UAT environment: local (`pnpm --filter @soccer-card-radar/dashboard dev`, port 3100) with Playwright.
 
 ## Scheduled (run on Karim's computer so Card Ladder in Chrome works; reports saved to the card-mcp project)
 | When (ET) | What | Workstream |
 |---|---|---|
-| Daily 11:47 UTC | eBay auction scan for the Snipe board (Vercel cron /api/scan) | eBay |
-| Daily 12:17 UTC | Log paid wins (Vercel cron /api/snipe/wins) | eBay |
-| Daily morning | Veriswap check: offers, interests, asks, ready-to-send list (report only) | Veriswap |
-| Sun 7:43pm | Prices: ownership, costs, values (90-day median, else index-adjusted older sale, else raw x grade multiplier), snipe targets and rule max bids | Vault |
-| Sun 11:13pm | Independent price audit (checker, prices mode; report only) | Vault |
+| Daily 8:17am | One card digest into the card chat | all |
+| Daily 7:23am, 4:23pm | Veriswap goal-card race (3 agents; drafts only) | Veriswap |
+| Tue, Fri 8:41pm | Grade-hunt deal finder (raw cards to grade; report only) | eBay |
+| Tue 4:43am | Scout: top 5 rookies per league re-ranked, new sets added, scout.json published | Vault (research) |
+| Sun 7:43pm | Prices: ownership, costs, values (90-day median, else index-adjusted older sale, else raw x grade multiplier) | Vault |
+| Mon 7:13am | Independent price audit (checker, prices mode; report only) | Vault |
 | Mon 1:23pm | Players: form + rookie radar (researcher) | Vault (research) |
 | 1st of month 8:19pm | Photos (checker, photos mode) | Vault |
 
