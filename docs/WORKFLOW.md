@@ -28,7 +28,7 @@ UAT environment: local (`pnpm --filter @soccer-card-radar/dashboard dev`, port 3
 | Daily 8:17am | One card digest into the card chat | all |
 | Daily 7:23am, 4:23pm | Veriswap goal-card race (3 agents; drafts only) | Veriswap |
 | Tue, Fri 8:41pm | Grade-hunt deal finder (raw cards to grade; report only) | eBay |
-| Tue 4:43am | Scout: top 5 rookies per league re-ranked, new sets added, scout.json published | Vault (research) |
+| Tue 4:43am | Scout: top 5 rookies, second-year and third-year players per league re-ranked, new sets added to the rookie pool, scout.json published (tools/scout) | Vault (research) |
 | Sun 7:43pm | Prices: ownership, costs, values (90-day median, else index-adjusted older sale, else raw x grade multiplier) | Vault |
 | Mon 7:13am | Independent price audit (checker, prices mode; report only) | Vault |
 | Mon 1:23pm | Players: form + rookie radar (researcher) | Vault (research) |

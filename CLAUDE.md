@@ -1,7 +1,7 @@
 # soccer-card-radar
 
 Karim's personal soccer-card app: Vault (collection, costs, values), Grading (grade screen, PSA orders), Snipe (eBay
-watchlist targets with max bids, read-only; the old snipe board was retired Dec 16 2026), Scout (top 5 rookies per league),
+watchlist targets with max bids, read-only; the old snipe board was retired Dec 16 2026), Scout (top 5 rookies, second- and third-year players per league),
 Dips/player form, Radar home. Next.js 14 dashboard on Vercel (soccer-card-radar.vercel.app,
 behind a login), Supabase Postgres (project zsubyufjenapkgkwpqzv). The repo is PUBLIC.
 
