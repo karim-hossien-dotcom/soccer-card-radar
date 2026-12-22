@@ -5,15 +5,23 @@
 .card { width: 390px; height: 844px; max-width: 100%; box-sizing: border-box; background: var(--paper); outline: var(--border-w) solid var(--ink); box-shadow: 13px 13px 0 var(--ink); margin: 3px 13px 13px 3px; padding: 20px; display: flex; flex-direction: column; gap: 14px; position: relative; overflow: hidden; color: var(--ink); }
 .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .top :global(.chip) { font-size: 14px; letter-spacing: .1em; padding: 4px 8px; }
-.mark { font-family: var(--display); font-size: 19px; letter-spacing: .04em; text-transform: uppercase; text-decoration: none; white-space: nowrap; color: var(--ink); min-height: var(--hit); display: inline-flex; align-items: center; }
-@supports (-webkit-text-stroke: 1px black) {
-  .mark, .mark:hover { color: var(--paper); -webkit-text-stroke: 1.2px var(--ink); }
-}
+/* R5: the roundel leads back to the card; the full logo is the card's footer. Crop marks in the four corners. */
+.mark { position: relative; text-decoration: none; color: var(--ink); min-height: var(--hit); min-width: var(--hit); display: inline-flex; align-items: center; }
+.mark svg { width: 34px; height: 34px; }
+.foot { flex: none; display: flex; justify-content: center; color: var(--ink); margin-top: auto; }
+.foot svg { height: 20px; }
+.cta + .foot { margin-top: -2px; }
+.crops { position: absolute; inset: 6px; pointer-events: none; --m: linear-gradient(var(--ink), var(--ink)); background:
+  var(--m) left top / 11px 1.5px no-repeat, var(--m) left top / 1.5px 11px no-repeat,
+  var(--m) right top / 11px 1.5px no-repeat, var(--m) right top / 1.5px 11px no-repeat,
+  var(--m) left bottom / 11px 1.5px no-repeat, var(--m) left bottom / 1.5px 11px no-repeat,
+  var(--m) right bottom / 11px 1.5px no-repeat, var(--m) right bottom / 1.5px 11px no-repeat; }
 .photoWrap { position: relative; flex: 1 1 0; min-height: 0; display: flex; justify-content: center; align-items: center; }
 /* Big shirt number behind the photo: decoration only (aria-hidden); absent when the matchday file has no number. */
 .bigNum { position: absolute; left: -6px; top: -18px; font-family: var(--display); font-size: 300px; line-height: 1; color: var(--gold-leaf); opacity: .4; pointer-events: none; }
 .photo { position: relative; height: calc(100% - 14px); max-height: 400px; aspect-ratio: 3 / 5; max-width: calc(100% - 24px); background: var(--ink); padding: 10px; box-sizing: border-box; box-shadow: 8px 8px 0 var(--gold-leaf); transform: rotate(2deg); }
 .photo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.photo [data-photo], .photo [data-photo] > span, .photo [data-photo] > span > span:first-child { display: block; width: 100%; height: 100%; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .names { display: flex; flex-direction: column; gap: 4px; }
 .names h1 { font-family: var(--display); font-weight: 400; font-size: 46px; line-height: 1; text-transform: uppercase; overflow-wrap: anywhere; }
@@ -22,7 +30,7 @@
 .strip > div { padding: 8px 10px; min-width: 0; }
 .strip > div + div { border-left: 2px solid var(--ink); }
 .strip dt { font-family: var(--label); font-weight: 600; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.strip dd { font-family: var(--display); font-size: 24px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.strip dd { font-variant-numeric: tabular-nums; font-family: var(--display); font-size: 24px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rare { display: flex; flex-direction: column; gap: 6px; }
 .rare p { font-size: 12px; color: var(--muted); }
 .rare p.popLine { font-family: var(--label); font-weight: 700; font-size: 15px; color: var(--ink); }

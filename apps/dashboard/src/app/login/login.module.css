@@ -6,3 +6,5 @@
 .card button { font: inherit; font-weight: 700; padding: 12px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; cursor: pointer; }
 .card button:disabled { opacity: .6; }
 .err { margin: 0; color: var(--loss); font-weight: 650; font-size: 14px; }
+.card h1.brand { margin: 0 0 6px; color: var(--red); }
+.card h1.brand svg { height: 34px; max-width: 100%; }

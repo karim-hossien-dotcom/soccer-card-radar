@@ -126,3 +126,21 @@ export function toShareCard(row: ShareRow, pop: Pop | null, kitNumber: number | 
     } : null,
   };
 }
+
+/** R5 Open Graph image for the share card: built only from the share card's own whitelist (toShareCard), so a price,
+ * value, cost, cert or note cannot reach it. No share card (unknown id, sold card) = null = no image. The image never
+ * carries an invitation to buy or trade: a protected card says "Personal collection", and when the protected flag
+ * could not be read (cta null) it says nothing, like the page. */
+export type OgCard = { player: string; cardLine: string; grade: string; serial: string | null; tag: string | null; imagePath: string | null; alt: string };
+
+const clip = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s);
+
+export function ogCard(c: ShareCard | null | undefined): OgCard | null {
+  if (!c) return null;
+  const grade = [c.cardGrade, c.autoGrade ? `Auto ${c.autoGrade}` : null].filter(Boolean).join(" · ");
+  return {
+    player: clip(c.player, 40), cardLine: clip(c.cardLine, 120), grade, serial: c.serial,
+    tag: c.cta === SHARE_PERSONAL ? "Personal collection" : null,
+    imagePath: c.imagePath, alt: `${c.player}, ${c.cardLine}, ${grade}`,
+  };
+}

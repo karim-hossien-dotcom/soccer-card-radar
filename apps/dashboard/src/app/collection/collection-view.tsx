@@ -1,9 +1,11 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { CollectionCard, CollectionData } from "./load";
 import Tracker from "./tracker";
 import CompsPanel from "./comps-panel";
+import CardPhoto from "../card-photo";
 import s from "./collection.module.css";
 import { compLabel, vaultComp } from "@/lib/vault-comp";
 import { compEvidence, evidenceLine, rejectedLine, safeUrl, SOURCE_LABEL, type CompSaleRow } from "@/lib/comp-evidence";
@@ -15,6 +17,8 @@ import { type ShowFilter, matchesShow, sportCount, isSold } from "@/lib/vault-fi
 import { soldProfit, soldTotals } from "@/lib/vault-sold";
 import { serialOf, autoGradeText, popView, boardLines } from "@/lib/squad";
 import { postText } from "@/lib/post-queue";
+import { countAt } from "@/lib/photo-zoom";
+import { salesSparkline } from "@/lib/sparkline";
 import { fmtDay, matchdayFor, matchdayView, nowChip, type Matchday, type MatchdayPlayer, type MatchLine } from "@/lib/matchday";
 
 type SortKey = "value" | "gain" | "upside" | "cost" | "date" | "name";
@@ -42,6 +46,16 @@ export default function CollectionView({ cards: allCards, weeks, trends, openId,
   const cards = stat === "sold" ? allCards : owned;
   const [open, setOpen] = useState<CollectionCard | null>(() => (openId && allCards.find((c) => c.id === openId)) || null);
   const [compsOpen, setCompsOpen] = useState(false);
+  // R5: the row thumbnail morphs into the drawer photo (same-document view transition). Only where the browser has it
+  // and motion is welcome; everywhere else the drawer simply opens.
+  const [morphed, setMorphed] = useState(false);
+  const openCard = (c: CollectionCard, thumb: HTMLImageElement | null) => {
+    setZoom(null);
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+    if (!thumb || typeof doc.startViewTransition !== "function" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setMorphed(false); setOpen(c); return; }
+    thumb.style.setProperty("view-transition-name", "card-photo");
+    doc.startViewTransition(() => { thumb.style.removeProperty("view-transition-name"); flushSync(() => { setMorphed(true); setOpen(c); }); });
+  };
   const [zoom, setZoom] = useState<{ src: string; x: number; y: number } | null>(null);
   // J2: closing drops ?card= (replaceState, no new history entry) so a reload doesn't reopen a closed drawer.
   const closeDrawer = () => {
@@ -178,6 +192,11 @@ export default function CollectionView({ cards: allCards, weeks, trends, openId,
       {/* R2: the squad sheet. One row per card: shirt number (only when the matchday file has one), photo, name, card
           line, serial chip (only when the card line carries one), grade chip, value. */}
       <section className={s.grid} aria-label="Cards">
+        {list.length > 0 && (
+          <div className={s.sheetHead} aria-hidden="true" data-sheet-head>
+            <span /><span>No.</span><span /><span>Player and card</span><span>Serial and grade</span><span>{soldView ? "Sold for" : scen === "now" ? "Value" : `Value as PSA ${scen}`}</span>
+          </div>
+        )}
         {list.map((c) => {
           const v = scenarioValue(c, scen);
           const g = soldView ? soldProfit(c) : cardGain(c, scen);
@@ -191,7 +210,7 @@ export default function CollectionView({ cards: allCards, weeks, trends, openId,
             <label className={s.pick} title="Select to add up">
               <input type="checkbox" checked={on} onChange={() => changeSel(toggleSelection(selected, c.id))} aria-label={`Select ${c.player}, ${c.item}`} />
             </label>
-            <button type="button" className={s.open} onClick={() => { setZoom(null); setOpen(c); }} aria-label={`${c.player}, ${c.item}${kit !== null ? `, shirt number now ${kit}` : ""}`}>
+            <button type="button" className={s.open} onClick={(e) => openCard(c, e.currentTarget.querySelector("img"))} aria-label={`${c.player}, ${c.item}${kit !== null ? `, shirt number now ${kit}` : ""}`}>
               <span className={s.kit} aria-hidden="true" data-kit={kit ?? undefined}>{kit ?? ""}</span>
               <span
                 className={s.shot}
@@ -223,33 +242,36 @@ export default function CollectionView({ cards: allCards, weeks, trends, openId,
             </div>
           );
         })}
-        {list.length === 0 && <div className={s.empty}>No cards match these filters. Clear the search or pick All.</div>}
+        {list.length === 0 && <div className={s.empty} data-empty>{cards.length === 0 ? "No cards in the Vault yet. Cards appear here once the prices job has added them." : "No cards match these filters. Clear the search or pick All."}</div>}
       </section>
 
       {zoom && <Zoom {...zoom} />}
       {compsOpen && <CompsPanel cards={cards} inView={list} onClose={() => setCompsOpen(false)} />}
-      {open && <Drawer card={open} series={trends[open.id]?.series ?? []} md={matchdayFor(matchday, open.player)} mdUpdated={matchday.updated} onClose={closeDrawer} />}
+      {open && <Drawer key={open.id} card={open} morphed={morphed} series={trends[open.id]?.series ?? []} md={matchdayFor(matchday, open.player)} mdUpdated={matchday.updated} onClose={closeDrawer} />}
     </div>
   );
 }
 
-/** Totals count up when they change, so a filter switch reads as movement, not a jump. */
+/** Totals count up once when the page opens (from zero) and again when a filter changes them, so a switch reads as
+ * movement, not a jump. Server-rendered and reduced-motion output is the final number. */
 function CountUp({ value, signed: sg = false }: { value: number; signed?: boolean }) {
   const [shown, setShown] = useState(value);
-  const from = useRef(value);
-  useEffect(() => {
-    const start = performance.now(), a = from.current, b = value, dur = 650;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setShown(b); from.current = b; return; }
+  const from = useRef<number | null>(null); // null = first run: count from zero
+  useLayoutEffect(() => {
+    const a = from.current ?? 0, b = value, dur = from.current === null ? 900 : 650;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || a === b) { setShown(b); from.current = b; return; }
+    const start = performance.now();
+    setShown(a);
     let raf = 0;
     const step = (t: number) => {
-      const k = Math.min(1, (t - start) / dur), e = 1 - Math.pow(1 - k, 4);
-      setShown(a + (b - a) * e);
+      const k = Math.min(1, (t - start) / dur);
+      setShown(countAt(a, b, k));
       if (k < 1) raf = requestAnimationFrame(step); else from.current = b;
     };
     raf = requestAnimationFrame(step);
     return () => { cancelAnimationFrame(raf); from.current = b; };
   }, [value]);
-  return <>{sg ? signed(Math.round(shown)) : usd(shown)}</>;
+  return <span className={s.count} data-count>{sg ? signed(Math.round(shown)) : usd(shown)}</span>;
 }
 
 function Seg({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: [string, string][] }) {
@@ -276,12 +298,12 @@ function Zoom({ src, x, y }: { src: string; x: number; y: number }) {
   );
 }
 
-function Drawer({ card: c, series, md, mdUpdated, onClose }: { card: CollectionCard; series: { week: string; value: number }[]; md: MatchdayPlayer | null; mdUpdated: string | null; onClose: () => void }) {
+function Drawer({ card: c, morphed, series, md, mdUpdated, onClose }: { card: CollectionCard; morphed: boolean; series: { week: string; value: number }[]; md: MatchdayPlayer | null; mdUpdated: string | null; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const salesRef = useRef<HTMLHeadingElement>(null);
-  const [zoomed, setZoomed] = useState(false);
   useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    // Esc closes the drawer, unless the full-screen photo is open: then Esc belongs to that <dialog>.
+    const k = (e: KeyboardEvent) => e.key === "Escape" && !document.querySelector("dialog[open]") && onClose();
     window.addEventListener("keydown", k);
     ref.current?.focus();
     return () => window.removeEventListener("keydown", k);
@@ -298,11 +320,11 @@ function Drawer({ card: c, series, md, mdUpdated, onClose }: { card: CollectionC
   const chip = nowChip(md); // the big number is decoration (aria-hidden): this chip is its text
   return (
     <div className={s.backdrop} onClick={onClose}>
-      <div className={s.drawer} role="dialog" aria-modal aria-label={c.item} tabIndex={-1} ref={ref} onClick={(e) => e.stopPropagation()}>
+      <div className={s.drawer} data-morphed={morphed ? "" : undefined} role="dialog" aria-modal aria-label={c.item} tabIndex={-1} ref={ref} onClick={(e) => e.stopPropagation()}>
         <button className={s.close} onClick={onClose} aria-label="Close">×</button>
         {c.imagePath && (
-          <div className={`${s.dimg} ${zoomed ? s.zoomed : ""}`} onClick={() => setZoomed((z) => !z)}>
-            <img src={c.imagePath} alt={c.item} />
+          <div className={s.dimg}>
+            <CardPhoto src={c.imagePath} alt={c.item} title={`${c.player}: ${c.item}`} tilt vtName="card-photo" />
           </div>
         )}
         <div className={s.dhead} data-has-kit={md?.kitNumber != null ? "" : undefined}>
@@ -371,6 +393,7 @@ function Drawer({ card: c, series, md, mdUpdated, onClose }: { card: CollectionC
           {c.status === "sold" && <tr><td>Profit</td><td className={tone(soldProfit(c))}>{soldProfit(c) !== null ? signed(soldProfit(c)!) : "—"}</td></tr>}
           <tr><td>Gain or loss now</td><td className={tone(c.valueNow !== null && c.cost !== null ? c.valueNow - c.cost : null)}>{c.valueNow !== null && c.cost !== null ? signed(c.valueNow - c.cost) : "—"}</td></tr>
         </tbody></table>
+        <SalesSpark comp={nowComp} sales={sales} />
         {series.length >= 2 && <Spark series={series} />}
         {showScen && (
           <table className={s.tbl}>
@@ -388,6 +411,7 @@ function Drawer({ card: c, series, md, mdUpdated, onClose }: { card: CollectionC
         )}
         <h3 ref={salesRef}>Price records</h3>
         <table className={`${s.tbl} ${s.records}`}><tbody>
+          {c.comps.length === 0 && <tr><td className={s.muted} data-empty>No price records yet. The prices job adds them on its next run.</td></tr>}
           {c.comps.map((p, i) => (
             <Fragment key={i}>
               <tr><td>{p.grade}</td><td>{usd(p.price, 2)}</td><td className={s.muted}>{compLabel(p)}</td><td className={s.muted}>{p.asOf}</td></tr>
@@ -482,6 +506,25 @@ function Spark({ series }: { series: { week: string; value: number }[] }) {
         <circle cx={pts[pts.length - 1][0]} cy={pts[pts.length - 1][1]} r="4" fill="var(--pitch)" stroke="var(--chalk)" strokeWidth="2" />
       </svg>
       <figcaption className={s.muted}>{series.length} weeks: {usd(first)} → {usd(last)} ({signed(last - first)})</figcaption>
+    </figure>
+  );
+}
+
+/** R5: the kept sales behind the value, one dot per real sale by date and price. Fewer than two sales: nothing. */
+function SalesSpark({ comp, sales }: { comp: CollectionCard["comps"][number] | null | undefined; sales: SalesState }) {
+  if (!comp || typeof sales === "string") return null;
+  const e = compEvidence(comp, sales);
+  const sp = e.kind === "sales" ? salesSparkline(e.kept) : null;
+  if (!sp) return null;
+  const W = 300, H = 56;
+  const end = sp.points[sp.points.length - 1]!;
+  return (
+    <figure className={s.spark} data-sales-spark>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" width="100%" height={H} role="img" aria-label={`${sp.n} sales, ${fmtDay(sp.from)} to ${fmtDay(sp.to)}: ${usd(sp.first, 2)} to ${usd(sp.last, 2)}`}>
+        <polyline points={sp.points.map((p) => p.join(",")).join(" ")} fill="none" stroke="var(--ink)" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        {sp.points.map((p, i) => <line key={i} x1={p[0]} y1={p[1]} x2={p[0]} y2={p[1]} stroke={p === end ? "var(--red)" : "var(--ink)"} strokeWidth={p === end ? 9 : 6} strokeLinecap="round" vectorEffect="non-scaling-stroke" data-sale />)}
+      </svg>
+      <figcaption className={s.muted}>{sp.n} sales behind this value, {fmtDay(sp.from)} to {fmtDay(sp.to)}: {usd(sp.first, 2)} first, {usd(sp.last, 2)} latest. Each dot is one sale.</figcaption>
     </figure>
   );
 }

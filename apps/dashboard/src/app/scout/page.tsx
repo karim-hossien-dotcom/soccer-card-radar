@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import shipped from "@/data/scout.json";
 import { loadScout, fmtDay } from "@/lib/scout";
 import ScoutView from "./scout-view";
+import { uatDelay } from "@/lib/uat-delay";
 
 export const metadata: Metadata = { title: "Scout" };
 
@@ -16,6 +17,7 @@ async function rawScout(): Promise<unknown> {
 }
 
 export default async function ScoutPage() {
+  await uatDelay(); // UAT only; no wait in production
   const data = loadScout(await rawScout());
   return (
     <>

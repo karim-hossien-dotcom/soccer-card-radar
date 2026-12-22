@@ -1,6 +1,9 @@
 /* W1 Watchlist targets. Same language as the rest of the app: white panels on the cool ground, one blue accent. */
 .rule { font-size: var(--t-sm) !important; color: var(--ink-3) !important; }
-.count { font-size: var(--t-sm); font-weight: 600; color: var(--ink-3); margin-left: 4px; }
+.count { font-size: var(--t-sm); font-weight: 600; color: var(--ink-3); margin-left: 4px; font-variant-numeric: tabular-nums; }
+/* R5: the tier label stays under the masthead while its targets scroll (the masthead is not stuck under 900px). */
+.tierHead { position: sticky; top: var(--mast-h, 63px); z-index: 5; background: var(--paper); padding: 8px 0 6px; margin-bottom: 4px !important; border-bottom: 2px solid var(--ink); }
+@media (max-width: 900px) { .tierHead { top: 0; } }
 .none { color: var(--ink-3); font-size: var(--t-sm); }
 .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); align-items: start; }
 .card { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 18px 18px; min-width: 0; display: grid; gap: 10px; }
@@ -8,17 +11,17 @@
 .name a, .alsoCard a { color: var(--accent); text-decoration: none; }
 .name a:hover, .alsoCard a:hover { text-decoration: underline; }
 .small { font-size: var(--t-xs); color: var(--ink-3); overflow-wrap: anywhere; }
-.live { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: var(--t-sm); color: var(--ink-2); }
+.live { font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: var(--t-sm); color: var(--ink-2); }
 .time { font-weight: 650; color: var(--ink); white-space: nowrap; }
 .time[data-ended] { color: var(--loss); }
 .max { display: grid; gap: 2px; background: var(--accent-soft); border-radius: 8px; padding: 10px 14px; }
 .maxLabel { font-size: var(--t-xs); font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; }
-.maxValue { font-size: var(--t-xl); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; overflow-wrap: anywhere; }
+.maxValue { font-variant-numeric: tabular-nums; font-size: var(--t-xl); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; overflow-wrap: anywhere; }
 .values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .values div { background: var(--surface-2); border-radius: 8px; padding: 8px 6px; text-align: center; min-width: 0; }
 .values dt { font-size: 11px; color: var(--ink-3); white-space: nowrap; }
-.values dd { font-size: var(--t-sm); font-weight: 700; overflow-wrap: anywhere; }
-.facts { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: var(--t-sm); color: var(--ink-2); }
+.values dd { font-variant-numeric: tabular-nums; font-size: var(--t-sm); font-weight: 700; overflow-wrap: anywhere; }
+.facts { font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: var(--t-sm); color: var(--ink-2); }
 .why { font-size: var(--t-sm); overflow-wrap: anywhere; }
 .photo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; font-size: var(--t-sm); color: var(--ink-2); overflow-wrap: anywhere; }
 .chip { font-size: var(--t-xs); font-weight: 650; border-radius: 6px; padding: 3px 8px; background: #eef1f5; color: var(--ink-2); white-space: nowrap; }
@@ -30,7 +33,14 @@
 .also li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 2fr); gap: 4px 16px; align-items: baseline; padding: 10px 16px; border-bottom: 1px solid #e8edf3; font-size: var(--t-sm); }
 .also li:last-child { border-bottom: 0; }
 .alsoCard { font-weight: 650; overflow-wrap: anywhere; }
-.alsoNums { color: var(--ink-2); }
+.alsoNums { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+/* R5: the three columns are sized once for the whole list, so cards, numbers and reasons line up down the page. */
+@supports (grid-template-columns: subgrid) {
+  @media (min-width: 761px) {
+    .also { display: grid; grid-template-columns: minmax(0, 2fr) max-content minmax(0, 2fr); column-gap: 16px; }
+    .also li { grid-column: 1 / -1; grid-template-columns: subgrid; }
+  }
+}
 .alsoWhy { color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 760px) {
   .also li { grid-template-columns: minmax(0, 1fr); }

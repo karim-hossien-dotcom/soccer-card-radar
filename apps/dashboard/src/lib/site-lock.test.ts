@@ -58,3 +58,30 @@ test("the share path is inside the middleware matcher and not on its open list",
   assert.ok(re.test("/collection"));
   assert.equal(re.test("/_next/static/x.js"), false);
 });
+
+// R5: the share card's link-preview image and the new icon files. Nothing new is public: the image and the phone icon
+// sit behind the login like every page; only /favicon.ico and /icon.svg were already outside the matcher (the mark alone).
+const OG = `${SHARE}/opengraph-image`;
+
+test("the Open Graph image of a share card is behind the login, exactly like the share page", async () => {
+  const re = new RegExp(`^${config.matcher[0]}$`);
+  assert.ok(re.test(OG));
+  await withEnv({ AUTH_PASSWORD: "unit-test-only", CRON_SECRET: undefined }, async () => {
+    for (const path of [OG, "/apple-icon.png", "/cards/x.webp"]) {
+      const res = await middleware(req(path));
+      assert.equal(res.status, 307, path);
+      assert.equal(new URL(res.headers.get("location")!).pathname, "/login", path);
+    }
+    const inside = await middleware(req(OG, await sign("unit-test-only")));
+    assert.equal(inside.headers.get("x-middleware-next"), "1");
+  });
+  await withEnv({ AUTH_PASSWORD: undefined, CRON_SECRET: undefined, NODE_ENV: "production" }, async () => {
+    assert.equal(new URL((await middleware(req(OG))).headers.get("location")!).pathname, "/login");
+  });
+});
+
+test("the open list did not grow", async () => {
+  const src = (await import("node:fs")).readFileSync(new URL("../middleware.ts", import.meta.url), "utf8");
+  assert.match(src, /const OPEN = \["\/login", "\/api\/login", "\/api\/logout", "\/api\/health"\];/);
+  assert.match(src, /matcher: \["\/\(\(\?!_next\/static\|_next\/image\|favicon\.ico\|icon\.svg\)\.\*\)"\]/);
+});

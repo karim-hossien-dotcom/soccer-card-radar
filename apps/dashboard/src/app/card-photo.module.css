@@ -1,0 +1,41 @@
+/* R5 card photo: loupe, tilt + one glare layer, full-screen view on <dialog>. Written for this app; no third-party
+   effect code. Every moving part sits inside the no-preference query: under reduced motion nothing here transforms. */
+.frame { all: unset; box-sizing: border-box; display: block; position: relative; max-width: 100%; --x: 50%; --y: 50%; --rx: 0deg; --ry: 0deg; }
+button.frame { cursor: zoom-in; }
+button.frame:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
+.tiltBox { display: block; position: relative; }
+.loupe { display: block; overflow: hidden; }
+.loupe img { display: block; max-width: 100%; transform-origin: var(--x) var(--y); }
+/* The glare: one radial highlight at the pointer, above the photo, never part of it. */
+.glare { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: overlay; background: radial-gradient(circle at var(--x) var(--y), rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 58%); }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .loupe img { transition: transform .22s var(--ease); will-change: transform; }
+  .frame[data-loupe]:hover .loupe img { transform: scale(2.5); }
+  .tiltBox { transition: transform .2s var(--ease); }
+  .frame[data-tilt]:hover .tiltBox { transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)); }
+  .glare { transition: opacity .2s; }
+  .frame[data-tilt]:hover .glare { opacity: .28; }
+}
+
+/* Full-screen view. Native <dialog>: Esc closes, the backdrop is ::backdrop, focus goes back to the photo button. */
+.lb { position: fixed; inset: 0; margin: auto; width: min(1100px, calc(100vw - 24px)); height: calc(100dvh - 24px); max-width: none; max-height: none; padding: 0; border: var(--border-w) solid var(--ink); background: var(--ink); color: var(--paper); overflow: hidden; opacity: 1; transition: opacity .2s var(--ease), overlay .2s allow-discrete, display .2s allow-discrete; }
+.lb[open] { display: flex; flex-direction: column; }
+.lb:not([open]) { opacity: 0; }
+@starting-style { .lb[open] { opacity: 0; } }
+.lb::backdrop { background: rgba(22, 19, 15, .82); }
+.lbBar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 6px 6px 16px; background: var(--paper); color: var(--ink); border-bottom: var(--border-w) solid var(--ink); }
+.lbTitle { font-family: var(--label); font-weight: 700; font-size: 17px; letter-spacing: .06em; text-transform: uppercase; line-height: 1.25; overflow-wrap: anywhere; min-width: 0; }
+.lbClose { flex: none; width: var(--hit); height: var(--hit); border: 0; border-radius: 0; background: var(--ink); color: var(--paper); font-size: 26px; line-height: 1; cursor: pointer; }
+.lbClose:hover { background: var(--red-dark); }
+.lbScroll { flex: 1 1 0; min-height: 0; overflow: auto; display: grid; place-items: center; touch-action: pan-x pan-y pinch-zoom; overscroll-behavior: contain; }
+.lbImg { all: unset; box-sizing: border-box; cursor: zoom-in; display: grid; place-items: center; width: 100%; height: 100%; padding: 12px; }
+.lbImg:focus-visible { outline: 2px solid var(--paper); outline-offset: -6px; }
+.lbImg img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.lbScroll[data-zoomed] { display: block; }
+.lbScroll[data-zoomed] .lbImg { cursor: zoom-out; width: 250%; height: auto; display: block; }
+.lbScroll[data-zoomed] .lbImg img { width: 100%; height: auto; }
+.lbHint { flex: none; padding: 8px 16px; font-size: 14px; color: var(--paper); background: var(--ink); border-top: 2px solid #3D3220; }
+@media (max-width: 600px) {
+  .lb { width: 100vw; height: 100dvh; border-width: 0; }
+}

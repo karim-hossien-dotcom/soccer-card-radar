@@ -47,7 +47,7 @@ test("hairlines and input borders reach 3:1", () => {
 });
 
 test("gold is never a text colour in the stylesheets that use it", () => {
-  for (const f of ["../app/globals.css", "../app/masthead.module.css", "../app/collection/collection.module.css", "../app/collection/share.module.css"]) {
+  for (const f of ["../app/globals.css", "../app/masthead.module.css", "../app/collection/collection.module.css", "../app/collection/share.module.css", "../app/card-photo.module.css", "../app/logo.module.css"]) {
     const src = readFileSync(new URL(f, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     for (const rule of src.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       const color = /(?:^|;)\s*color\s*:\s*([^;]+)/.exec(rule[2]!)?.[1] ?? "";
@@ -64,4 +64,46 @@ test("reduced motion is honoured and no external font is linked", () => {
   const layout = readFileSync(new URL("../app/layout.tsx", import.meta.url), "utf8");
   assert.match(layout, /from "next\/font\/google"/);
   assert.doesNotMatch(layout, /<link/);
+});
+
+// R5 site polish
+const read = (f: string) => readFileSync(new URL(f, import.meta.url), "utf8");
+
+test("R5: the photo effects are mouse-only and off under reduced motion; the glare is its own layer", () => {
+  const photo = read("../app/card-photo.module.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  const q = "@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
+  // the query block runs to the first line that closes it; everything else is "outside"
+  const start = photo.indexOf(q), end = photo.indexOf("\n}", start) + 2;
+  const [outside, inside] = [photo.slice(0, start) + photo.slice(end), photo.slice(start, end)];
+  assert.ok(photo.includes(q));
+  assert.doesNotMatch(outside, /(?<![-\w])transform\s*:/, "no transform outside the hover + motion query");
+  assert.match(inside, /\.frame\[data-loupe\]:hover \.loupe img \{ transform: scale\(2\.5\); \}/);
+  assert.match(inside, /rotateX\(var\(--rx\)\) rotateY\(var\(--ry\)\)/);
+  assert.match(outside, /\.glare \{[^}]*pointer-events: none;[^}]*mix-blend-mode: overlay;/);
+  assert.match(outside, /\.loupe \{[^}]*overflow: hidden;/);
+  assert.match(photo, /@starting-style/);
+  assert.match(photo, /allow-discrete/);
+  assert.match(photo, /touch-action: pan-x pan-y pinch-zoom/);
+});
+
+test("R5: red focus ring 2px with a 2px offset; press and motion only when motion is welcome; grain 4 to 6 percent, no pointer events", () => {
+  assert.match(css, /:focus-visible \{ outline: 2px solid var\(--red\); outline-offset: 2px; \}/);
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*button:not\(:disabled\):active[^{]*\{ translate: 0 1px; \}/);
+  const grain = /body::before \{([^}]*)\}/.exec(css)![1]!;
+  assert.match(grain, /position: fixed/);
+  assert.match(grain, /pointer-events: none/);
+  const o = Number(/opacity: ([.\d]+)/.exec(grain)![1]);
+  assert.ok(o >= 0.04 && o <= 0.06, String(o));
+  assert.match(token("--grain"), /^url\("data:image\/svg\+xml,.*feTurbulence/);
+  assert.match(css, /\.chip-red \{[^}]*var\(--halftone\)/);
+});
+
+test("R5: the drawer enters by @starting-style, and the logo is one colour (currentColor), never gold", () => {
+  const c = read("../app/collection/collection.module.css");
+  assert.match(c, /@starting-style \{ \.drawer \{/);
+  assert.doesNotMatch(c, /@keyframes slide/);
+  const logo = read("../app/logo.tsx");
+  assert.match(logo, /fill="currentColor"/);
+  assert.doesNotMatch(logo + read("../app/logo.module.css"), /gold|#C9A227/i);
+  assert.match(logo, /PLACEHOLDER/);
 });

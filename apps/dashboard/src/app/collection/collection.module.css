@@ -10,7 +10,8 @@
 .heroKpis { display: flex; flex-wrap: wrap; align-items: stretch; background: var(--panel); border: var(--border-w) solid var(--ink); }
 .heroKpis > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 14px 18px; flex: 1 1 150px; box-shadow: 2px 0 0 var(--ink), 0 2px 0 var(--ink); }
 .heroKpis span { font-family: var(--label); font-weight: 600; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.heroKpis b { font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1.15; white-space: nowrap; }
+.heroKpis b { font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1.15; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.heroKpis b .count { font: inherit; letter-spacing: inherit; text-transform: none; color: inherit; }
 .heroKpis .big { flex: 2 1 260px; }
 .heroKpis .big b { font-size: 64px; line-height: 1; }
 .pos { color: var(--gain); }
@@ -31,7 +32,7 @@
 .movers h3 { font-family: var(--label); font-size: 14px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
 .movers ol { list-style: none; }
 .movers li { display: flex; justify-content: space-between; gap: 8px; font-size: var(--t-sm); padding: 6px 0; border-bottom: 2px dashed #B9A66F; }
-.movers li b { font-weight: 600; }
+.movers li b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .moverName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Comps due */
@@ -73,17 +74,32 @@
 .meta { flex: 999 1 300px; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
 .pl { flex: 0 0 100%; font-family: var(--display); font-size: 30px; line-height: 1.05; text-transform: uppercase; overflow-wrap: anywhere; }
 .labelSet { flex: 0 0 100%; font-size: 16px; line-height: 1.35; color: var(--ink-2); overflow-wrap: anywhere; }
-.staleTag { font-family: var(--label); font-weight: 700; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--panel); background: var(--red); padding: 1px 7px; }
+.staleTag { font-family: var(--label); font-weight: 700; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--panel); background: var(--red); background-image: var(--halftone); background-size: 5px 5px; padding: 1px 7px; }
 .sub { font-size: var(--t-sm); color: var(--muted); }
 .sub.pos { color: var(--gain); }
 .sub.neg { color: var(--loss); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .chips :global(.chip) { font-size: 17px; letter-spacing: .06em; padding: 4px 10px; }
 .nums { display: flex; flex-direction: column; align-items: flex-end; width: 150px; margin-left: auto; text-align: right; }
-.val { font-family: var(--display); font-size: 30px; line-height: 1.1; white-space: nowrap; }
+.val { font-family: var(--display); font-size: 30px; line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .val small { display: block; font-family: var(--sans); color: var(--muted); font-size: var(--t-xs); font-weight: 500; white-space: normal; }
-.gainLine { font-size: var(--t-sm); font-weight: 600; }
-.empty { padding: 32px; text-align: center; color: var(--ink-2); }
+.gainLine { font-size: var(--t-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
+.empty { padding: 32px; text-align: center; color: var(--ink-2); grid-column: 1 / -1; }
+/* R5 team sheet: column labels above the rows (decoration: every row button carries its own full label). Wide screens
+   only, where the rows share the columns below. Stuck under the masthead and the filter bar. */
+.sheetHead { display: none; }
+@supports (grid-template-columns: subgrid) {
+  @media (min-width: 901px) {
+    .grid { grid-template-columns: 48px 70px 48px minmax(0, 1fr) max-content 150px; column-gap: 18px; }
+    .sheetHead, .tile { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+    .sheetHead { align-items: center; position: sticky; top: var(--sticky-h, 120px); z-index: 5; background: var(--ink); color: var(--paper); padding: 7px 20px 6px 0; font-family: var(--label); font-weight: 600; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+    .sheetHead > :last-child { text-align: right; }
+    .tile .open { grid-column: 2 / -1; display: grid; grid-template-columns: subgrid; column-gap: 18px; }
+    .tile .meta { flex: none; }
+    .tile .chips { justify-content: flex-start; }
+    .tile .nums { width: auto; margin-left: 0; }
+  }
+}
 
 /* Hover zoom */
 .zoom { position: fixed; z-index: 50; pointer-events: none; background: var(--ink); padding: 8px; box-shadow: 8px 8px 0 var(--gold-leaf); animation: pop .2s var(--ease); }
@@ -91,19 +107,21 @@
 @keyframes pop { from { opacity: 0; } to { opacity: 1; } }
 
 /* Card detail: slide-over */
-.backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(22, 19, 15, 0.55); display: flex; justify-content: flex-end; animation: fade .25s var(--ease); }
-.drawer { width: min(620px, 100%); height: 100%; overflow-y: auto; overflow-x: hidden; background: var(--paper); border-left: var(--border-w) solid var(--ink); padding: 64px 28px 56px; display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; align-content: start; gap: 18px; position: relative; outline: none; animation: slide .4s var(--ease); }
-@keyframes slide { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+/* R5: the entry is a transition from @starting-style (the element simply appears where that is not supported); the
+   lightbox, which toggles display, adds transition-behavior: allow-discrete in card-photo.module.css. */
+.backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(22, 19, 15, 0.55); display: flex; justify-content: flex-end; transition: background-color .25s var(--ease); }
+@starting-style { .backdrop { background: rgba(22, 19, 15, 0); } }
+.drawer { width: min(620px, 100%); height: 100%; overflow-y: auto; overflow-x: hidden; background: var(--paper); border-left: var(--border-w) solid var(--ink); padding: 64px 28px 56px; display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; align-content: start; gap: 18px; position: relative; outline: none; transition: translate .4s var(--ease), opacity .4s var(--ease); transition-behavior: allow-discrete; }
+@starting-style { .drawer { translate: 40px 0; opacity: 0; } }
+/* Opened by the thumbnail morph: the view transition is the entry, so the slide is not played on top of it. */
+.drawer[data-morphed] { transition: none; }
 .drawer h2 { font-family: var(--display); font-weight: 400; font-size: 60px; line-height: .95; letter-spacing: .01em; text-transform: uppercase; overflow-wrap: anywhere; position: relative; }
 .drawer h3 { font-family: var(--label); font-weight: 700; font-size: 22px; letter-spacing: .08em; text-transform: uppercase; margin-top: 8px; scroll-margin-top: 16px; }
 .close { position: absolute; top: 10px; right: 10px; z-index: 3; width: var(--hit); height: var(--hit); border-radius: 0; background: var(--ink); border: 0; color: var(--paper); font-size: 26px; line-height: 1; cursor: pointer; }
 .close:hover { background: var(--red-dark); }
 /* Photo on ink with the gold offset shadow */
-.dimg { background: var(--ink); padding: 18px; margin: 0 10px 10px 0; max-height: 66vh; overflow: hidden; cursor: zoom-in; display: grid; place-items: center; box-shadow: 10px 10px 0 var(--gold-leaf); }
+.dimg { background: var(--ink); padding: 18px; margin: 0 10px 10px 0; max-height: 66vh; display: grid; place-items: center; box-shadow: 10px 10px 0 var(--gold-leaf); }
 .dimg img { max-width: 100%; max-height: calc(66vh - 36px); object-fit: contain; }
-.zoomed { cursor: zoom-out; overflow: auto; }
-.zoomed img { max-width: none; max-height: none; width: 240%; }
 .dhead { position: relative; display: grid; gap: 12px; }
 .dhead .chips { position: relative; }
 /* Big shirt number beside the name, gold with an ink outline like the list: decoration only (aria-hidden; the "Now:"
@@ -115,10 +133,10 @@
 .strip { display: flex; flex-wrap: wrap; border: var(--border-w) solid var(--ink); background: var(--panel); overflow: hidden; }
 .strip > div { flex: 1 1 120px; padding: 12px 14px; box-shadow: 2px 0 0 var(--ink), 0 2px 0 var(--ink); min-width: 0; }
 .strip dt, .cellLbl { font-family: var(--label); font-weight: 600; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.strip dd { font-family: var(--display); font-size: 34px; line-height: 1.15; overflow-wrap: anywhere; }
+.strip dd { font-family: var(--display); font-size: 34px; line-height: 1.15; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .strip dd.cert { font-size: 24px; line-height: 1.6; }
 .valueRow { display: flex; flex-wrap: wrap; gap: 18px 24px; align-items: flex-end; }
-.bigVal { font-family: var(--display); font-size: 64px; line-height: 1; }
+.bigVal { font-family: var(--display); font-size: 64px; line-height: 1; font-variant-numeric: tabular-nums; }
 .valSrc { font-size: 15px; color: var(--muted); margin-top: 4px; }
 .valSrc.warn { color: var(--loss); }
 .actions { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -130,7 +148,7 @@
 .block p { font-size: 16px; line-height: 1.5; }
 .cap, .block p.cap { font-size: 15px; line-height: 1.5; color: var(--muted); }
 .bar { display: flex; min-height: 34px; border: 2px solid var(--ink); background: var(--panel); }
-.bar > div { flex: 1 1 0; min-width: 0; display: flex; align-items: center; overflow: hidden; font-family: var(--label); font-weight: 700; font-size: 17px; white-space: nowrap; color: var(--ink); }
+.bar > div { flex: 1 1 0; min-width: 0; display: flex; align-items: center; overflow: hidden; font-family: var(--label); font-weight: 700; font-size: 17px; white-space: nowrap; color: var(--ink); font-variant-numeric: tabular-nums; }
 .bar > div > span { padding: 0 10px; }
 .bar > div + div { box-shadow: inset 2px 0 0 var(--ink); }
 .bar [data-seg="gem10"] { background: var(--gold-leaf); }
@@ -140,7 +158,7 @@
 .match + .match { border-top: 2px dashed #B9A66F; padding-top: 10px; }
 .nextLbl { color: var(--red-dark); }
 .fixture { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
-.matchNum { font-family: var(--display); font-size: 26px; white-space: nowrap; }
+.matchNum { font-family: var(--display); font-size: 26px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .board { background: var(--ink); color: var(--paper); }
 .board h3 { color: #E3BE4A; }
 .board ul { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
@@ -152,7 +170,7 @@
 .post :global(.chip) { background: var(--paper); border-color: var(--paper); color: var(--ink); }
 .post[data-post="pending"] :global(.chip) { background: #E3BE4A; border-color: #E3BE4A; }
 
-.tbl { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
 .tbl td, .tbl th { padding: 9px 8px 9px 0; border-bottom: 2px dashed #B9A66F; text-align: left; vertical-align: baseline; }
 .tbl th { font-family: var(--label); font-weight: 600; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid var(--ink); }
 .tbl td:nth-child(2) { font-weight: 600; }
@@ -162,7 +180,7 @@
 .ev { display: grid; gap: 4px; font-size: var(--t-sm); min-width: 0; overflow-wrap: anywhere; }
 .evLine { color: var(--ink-2); }
 .ev summary { cursor: pointer; color: var(--accent); font-weight: 600; width: max-content; min-height: var(--hit); display: flex; align-items: center; }
-.evList { list-style: none; padding: 4px 0 0; margin: 0; display: grid; gap: 4px; }
+.evList { font-variant-numeric: tabular-nums; list-style: none; padding: 4px 0 0; margin: 0; display: grid; gap: 4px; }
 .evList li { overflow-wrap: anywhere; }
 .evList a { color: var(--accent); }
 .muted { color: var(--muted); font-size: var(--t-sm); }

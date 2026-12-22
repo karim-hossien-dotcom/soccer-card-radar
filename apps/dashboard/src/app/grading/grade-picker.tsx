@@ -5,6 +5,7 @@ import type { GradePick } from "./load";
 import { parseReport, ceilingLine, centeringRows, wearFindings } from "@/lib/condition-report";
 import s from "./grade-picker.module.css";
 import Scan from "./scanner";
+import CardPhoto from "../card-photo";
 
 type Result = { status: "running" } | { status: "done"; verdict: string; summary: string; detail: Detail | null } | { status: "error"; message: string };
 type Detail = { headline: string; reasons: string[]; centering: { side: string; split: string; psa: string; bgs: string }[]; wear: string[] };
@@ -65,7 +66,7 @@ export default function GradePicker({ vault, listings }: { vault: GradePick[]; l
         </div>
       </div>
 
-      {list.length === 0 && <p className={s.empty}>{tab === "vault" ? "No raw cards in the Vault." : "No live listings with a photo for your raw targets right now."}</p>}
+      {list.length === 0 && <p className={s.empty} data-empty>{tab === "vault" ? "No raw cards in the Vault. A raw card you buy shows here after the next prices run." : "No live listings with a photo for your raw targets right now."}</p>}
 
       <div className={s.grid}>
         {list.map((p) => {
@@ -77,7 +78,7 @@ export default function GradePicker({ vault, listings }: { vault: GradePick[]; l
             <article key={p.key} className={s.tile} data-picked={on}>
               {p.gradeUrl ? (
                 <button className={s.pick} onClick={() => toggle(p.key)} aria-pressed={on} disabled={busy} aria-label={`${on ? "Unselect" : "Select"} ${p.player}, ${p.title}`}>
-                  <span className={s.shot}>{p.imageUrl ? <img src={p.imageUrl} alt="" loading="lazy" /> : null}</span>
+                  <span className={s.shot}>{p.imageUrl ? <CardPhoto src={p.imageUrl} alt="" lightbox={false} /> : null}</span>
                   <span className={s.box} aria-hidden="true">{on ? "✓" : ""}</span>
                 </button>
               ) : (
@@ -105,6 +106,7 @@ export default function GradePicker({ vault, listings }: { vault: GradePick[]; l
                     {r.detail.wear.slice(0, 6).map((w) => <span key={w}>{w}</span>)}
                   </div>
                 )}
+                {p.imageUrl && <CardPhoto src={p.imageUrl} alt={`${p.player}, ${p.title}`} title={`${p.player}: ${p.title}`} trigger="View photo" className={s.view} />}
                 {p.url && <a className={s.link} href={p.url} target="_blank" rel="noopener noreferrer">Open on eBay</a>}
               </div>
             </article>

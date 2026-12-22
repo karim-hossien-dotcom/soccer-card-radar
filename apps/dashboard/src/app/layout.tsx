@@ -3,6 +3,7 @@ import { Anton, Barlow, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 import NavBar from "./nav-bar";
 import ScanBtn from "./scan-btn";
+import Logo from "./logo";
 import m from "./masthead.module.css";
 
 // R2: the programme's three faces, self-hosted by next/font (no external stylesheet). globals.css reads the variables.
@@ -19,7 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className={m.band} data-masthead>
           <div className="shell">
             <div className={m.top}>
-              <a href="/" className={m.mark}>Futball Kollection</a>
+              <a href="/collection" className={m.mark} aria-label="Futball Kollection: go to the squad" data-logo-link><Logo /></a>
               <NavBar />
               <div className={m.right}><ScanBtn /></div>
             </div>

@@ -12,7 +12,8 @@
 .seg button:hover { color: var(--ink); background: #f1f4f8; }
 .seg button[aria-pressed="true"] { color: #fff; background: var(--navy); }
 .leagues { display: flex; flex-direction: column; max-height: calc(100vh - 170px); overflow-y: auto; }
-.groupHead { font-size: 11px; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; margin: 10px 8px 0; }
+/* R5: the class label stays at the top of the list while its players scroll under it. */
+.groupHead { font-size: 11px; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; margin: 6px 0 0; padding: 6px 8px 4px; position: sticky; top: 0; z-index: 1; background: var(--surface); }
 /* Gold /50 read: the word carries the meaning, the colour only backs it up */
 .read { display: inline-flex; align-items: center; border-radius: 999px; padding: 3px 10px; font-size: var(--t-xs); font-weight: 650; white-space: nowrap; border: 1px solid var(--rule); background: var(--surface-2); color: var(--ink-2); }
 .read[data-read="cheap"] { background: #e3f4ec; border-color: #b9e0cd; color: var(--gain); }
@@ -37,7 +38,7 @@
 .who { display: grid; min-width: 0; }
 .who b { font-weight: 650; font-size: var(--t-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .who span { font-size: var(--t-xs); color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rating { font-weight: 700; font-size: var(--t-sm); }
+.rating { font-weight: 700; font-size: var(--t-sm); font-variant-numeric: tabular-nums; min-width: 3.4ch; text-align: right; }
 
 /* Globe */
 .stage { position: sticky; top: 76px; min-width: 0; }
@@ -68,7 +69,7 @@
 .sub { color: var(--ink-3); font-size: var(--t-sm); margin-top: 2px; overflow-wrap: anywhere; }
 .tags { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
 .classTag { display: inline-flex; border-radius: 999px; padding: 3px 10px; font-size: var(--t-xs); font-weight: 650; background: var(--navy); color: var(--on-navy); }
-.market { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: var(--t-sm); background: var(--surface-2); border-radius: 8px; padding: 9px 10px; }
+.market { font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: var(--t-sm); background: var(--surface-2); border-radius: 8px; padding: 9px 10px; }
 .marketNote { flex-basis: 100%; font-size: var(--t-xs); color: var(--ink-3); }
 .h { font-size: var(--t-xs); font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; margin: 18px 0 6px; }
 .cards { list-style: none; display: grid; gap: 4px; font-size: var(--t-sm); }
@@ -76,15 +77,15 @@
 .line { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .line div { background: var(--surface-2); border-radius: 8px; padding: 8px 4px; text-align: center; }
 .line dt { font-size: 11px; color: var(--ink-3); white-space: nowrap; }
-.line dd { font-size: var(--t-lg); font-weight: 750; }
+.line dd { font-size: var(--t-lg); font-weight: 750; font-variant-numeric: tabular-nums; }
 .games { list-style: none; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; }
 .game { flex: 0 0 168px; scroll-snap-align: start; display: grid; gap: 2px; align-content: start; border: 1px solid var(--rule); border-radius: 8px; padding: 10px; font-size: var(--t-sm); }
 .gDate { color: var(--ink-3); font-size: var(--t-xs); }
 .gOpp { font-weight: 650; overflow-wrap: anywhere; }
-.gScore { font-weight: 750; font-size: var(--t-lg); }
+.gScore { font-weight: 750; font-size: var(--t-lg); font-variant-numeric: tabular-nums; }
 .gStats { display: grid; grid-template-columns: repeat(3, auto); gap: 6px; justify-content: space-between; margin-top: 4px; }
 .gStats dt { font-size: 11px; color: var(--ink-3); }
-.gStats dd { font-weight: 650; white-space: nowrap; }
+.gStats dd { font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .watch { margin-top: 8px; display: inline-flex; align-items: center; justify-content: center; min-height: 36px; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 650; text-decoration: none; }
 .watch:hover { background: var(--accent-2); }
 .ebay { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -43,6 +43,10 @@
   --radius: 0px;
   --shadow: var(--hard-shadow);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* R5 print texture. Halftone: darker-red dots for the red bands (text on them stays above 4.5:1: it is panel on
+     red or on red-dark). Grain: one static feTurbulence tile, drawn once behind the page (body::before). */
+  --halftone: radial-gradient(circle at 1.25px 1.25px, rgba(110, 22, 22, .55) 1.1px, rgba(110, 22, 22, 0) 1.4px);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .086 0 0 0 0 .075 0 0 0 0 .059 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
 
   --t-xs: 12px;
   --t-sm: 13px;
@@ -70,9 +74,13 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 html { background: var(--ground); }
+/* R5 paper grain: one fixed layer that takes no pointer events, between the body's fill and its content, so
+   it shows on the page ground only: panels, rows and card photos sit above it and are never textured. */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: var(--grain); background-size: 220px 220px; opacity: .05; }
 ::selection { background: var(--ink); color: var(--paper); }
 body {
   background: var(--ground);
+  position: relative; z-index: 0; /* its own stacking context, so the grain layer sits between its fill and its content */
   color: var(--ink);
   font-family: var(--sans);
   font-size: var(--t-md);
@@ -85,7 +93,11 @@ body {
 a { color: inherit; }
 a:hover { color: var(--red-dark); }
 button, input, select, textarea { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+/* R5 press: buttons, button-like links and chips that are controls give by one pixel. Position only, no layout. */
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled):active, a.btn:active, a.chip:active, summary:active { translate: 0 1px; }
+}
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: var(--rule); border: 2px solid var(--ground); }
 html { scrollbar-color: var(--rule) transparent; }
@@ -103,7 +115,7 @@ main.page { padding-top: 28px; padding-bottom: 72px; animation: page-in .35s var
 h2.section { font-family: var(--label); font-size: 22px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin: 36px 0 10px; }
 
 /* Team sheet: hairline-ruled table */
-.sheet { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--t-sm); }
+.sheet { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
 .sheet th { text-align: left; font-family: var(--label); font-weight: 600; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); padding: 11px 14px 9px; border-bottom: 2px solid var(--ink); white-space: nowrap; background: var(--surface); position: sticky; top: 0; z-index: 1; }
 .sheet td { padding: 12px 14px; border-bottom: 1px solid var(--rule); vertical-align: baseline; background: var(--surface); transition: background .18s var(--ease); }
 .sheet tbody tr:last-child td { border-bottom: 0; }
@@ -133,7 +145,19 @@ details.notes strong { font-family: var(--sans); font-weight: 650; color: var(--
 /* Chips: outline, ink block, red flag */
 .chip { display: inline-flex; align-items: center; font-family: var(--label); font-weight: 700; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; line-height: 1.2; border: 2px solid var(--ink); padding: 3px 10px; white-space: nowrap; }
 .chip-ink { background: var(--ink); color: var(--paper); }
-.chip-red { background: var(--red); border-color: var(--red); color: var(--panel); }
+.chip-red { background: var(--red) var(--halftone) 0 0 / 5px 5px; border-color: var(--red); color: var(--panel); }
+
+/* R5 loading skeletons: paper blocks in the shape of the rows that are coming. A slow tone shift, still under reduced motion. */
+.skel { background: var(--paper-2); display: block; min-height: 12px; }
+.skel-ink { background: var(--ink); opacity: .16; }
+.skel-row { display: flex; align-items: center; gap: 18px; padding: 12px 20px 12px 16px; border-bottom: 2px solid var(--ink); background: var(--panel); min-height: 92px; }
+.skel-row:last-child { border-bottom: 0; }
+.skel-box { border: var(--border-w) solid var(--ink); background: var(--panel); }
+@media (prefers-reduced-motion: no-preference) {
+  .skel { animation: skel-tone 1.4s ease-in-out infinite alternate; }
+}
+@keyframes skel-tone { from { opacity: 1; } to { opacity: .55; } }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .notice { color: var(--ink); background: var(--panel); border: var(--border-w) solid var(--ink); padding: 10px 14px; margin-bottom: 20px; }
 

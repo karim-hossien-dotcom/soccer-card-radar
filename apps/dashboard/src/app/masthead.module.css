@@ -2,11 +2,9 @@
    --mast-h is the stuck height; pages with their own sticky bar (Vault controls) sit below it. */
 .band { background: var(--paper); color: var(--ink); border-bottom: var(--border-w) solid var(--ink); position: sticky; top: 0; z-index: 40; }
 .top { display: flex; align-items: center; gap: 8px 28px; min-height: 60px; }
-/* Outlined wordmark: paper fill, ink stroke. Where text-stroke is missing it falls back to solid ink. */
-.mark { font-family: var(--display); font-size: 26px; letter-spacing: .04em; text-transform: uppercase; text-decoration: none; line-height: 1; white-space: nowrap; color: var(--ink); min-height: var(--hit); display: inline-flex; align-items: center; }
-@supports (-webkit-text-stroke: 1px black) {
-  .mark, .mark:hover { color: var(--paper); -webkit-text-stroke: 1.5px var(--ink); }
-}
+/* R5: the logo (roundel + wordmark, inline SVG in the text colour) links to the squad. */
+.mark { position: relative; text-decoration: none; line-height: 1; white-space: nowrap; color: var(--ink); min-height: var(--hit); display: inline-flex; align-items: center; flex: none; }
+.mark:hover { color: var(--red-dark); }
 .nav { display: flex; gap: 4px 22px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .nav::-webkit-scrollbar { display: none; }
 .logoutForm { margin: 0 0 0 auto; display: flex; }
@@ -29,9 +27,9 @@
   .top { flex-wrap: wrap; gap: 0 16px; padding: 4px 0 0; }
   .nav { order: 3; flex: 0 0 100%; flex-wrap: wrap; gap: 0 18px; overflow: visible; }
   .tab { flex: none; }
-  .mark { font-size: 22px; }
+  .mark svg { height: 26px; }
 }
 @media (max-width: 380px) {
   .tab { font-size: 15px; }
-  .mark { font-size: 19px; }
+  .mark svg { height: 22px; }
 }

@@ -1,0 +1,9 @@
+/* R5 logo (placeholder redraw, see logo.tsx). Sized by height; the colour is the text colour around it. */
+.logo { display: block; height: 30px; width: auto; flex: none; overflow: visible; }
+.word { font-family: var(--display); font-size: 36px; letter-spacing: .03em; }
+.loading { display: flex; align-items: center; gap: 12px; font-family: var(--label); font-weight: 700; font-size: 17px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); min-height: var(--hit); }
+.spin { width: 34px; height: 34px; flex: none; color: var(--red); }
+@media (prefers-reduced-motion: no-preference) {
+  .spin { animation: logo-turn 1.6s linear infinite; }
+}
+@keyframes logo-turn { to { rotate: 360deg; } }

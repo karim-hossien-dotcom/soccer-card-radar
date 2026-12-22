@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { loadShareCard } from "../../share-load";
+import CardPhoto from "../../../card-photo";
+import Logo, { LogoMark } from "../../../logo";
 import s from "../../share.module.css";
 
 export const dynamic = "force-dynamic";
@@ -17,13 +19,14 @@ export default async function SharePage({ params }: { params: { id: string } }) 
     <div className={s.stage}>
       <a className={s.back} href={back}>← Back to the squad</a>
       <article className={s.card} data-share-card aria-label={`Share card: ${c.player}, ${c.cardLine}`}>
+        <span className={s.crops} aria-hidden="true" data-crops />
         <div className={s.top}>
-          <a className={s.mark} href={back} aria-label="Futball Kollection: back to the squad">Futball Kollection</a>
+          <a className={s.mark} href={back} aria-label="Futball Kollection: back to the squad"><LogoMark /><span className={s.srOnly}>Futball Kollection</span></a>
           <span className="chip chip-red">From the squad</span>
         </div>
         <div className={s.photoWrap}>
           {c.kitNumber !== null && <div className={s.bigNum} aria-hidden="true" data-kit={c.kitNumber}>{c.kitNumber}</div>}
-          {c.imagePath && <div className={s.photo}><img src={c.imagePath} alt={`${c.player}, ${c.cardLine}`} /></div>}
+          {c.imagePath && <div className={s.photo}><CardPhoto src={c.imagePath} alt={`${c.player}, ${c.cardLine}`} loupe={false} lightbox={false} tilt /></div>}
         </div>
         <div className={s.names}>
           <h1>{c.player}</h1>
@@ -47,6 +50,7 @@ export default async function SharePage({ params }: { params: { id: string } }) 
           </div>
         )}
         {c.cta && <p className={s.cta} data-cta>{c.cta}</p>}
+        <div className={s.foot} data-share-foot><Logo label="Futball Kollection" /></div>
       </article>
     </div>
   );

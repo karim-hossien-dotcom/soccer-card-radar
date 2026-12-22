@@ -3,6 +3,7 @@ import { loadWatch } from "./watch-load";
 import { EMPTY_TEXT, RULE_LINE, bidLine, isStale, maxRuleText, photoText, popText, runLine, usd, valueText, type WatchTarget } from "@/lib/watch";
 import TimeLeft from "./time-left";
 import s from "./watch.module.css";
+import { uatDelay } from "@/lib/uat-delay";
 
 export const metadata: Metadata = { title: "Targets" };
 export const dynamic = "force-dynamic";
@@ -12,6 +13,7 @@ export const dynamic = "force-dynamic";
 export default async function SnipePage() {
   let view;
   try {
+    await uatDelay(); // UAT only; no wait in production
     view = await loadWatch();
   } catch (e) {
     return <p className="notice">Couldn&apos;t load the watchlist targets: {(e as Error).message}</p>;
@@ -31,7 +33,7 @@ export default async function SnipePage() {
           {picks === 0 && <p className="notice">No top picks in this run.</p>}
           {view.tiers.map(({ tier, label, targets }) => (
             <section key={tier} aria-label={`${label} targets`} data-tier={tier}>
-              <h2 className="section">{label} <span className={s.count}>{targets.length}</span></h2>
+              <h2 className={`section ${s.tierHead}`} data-tier-head>{label} <span className={s.count}>{targets.length}</span></h2>
               {targets.length === 0 ? <p className={s.none}>None in this run.</p> : (
                 <div className={s.grid}>
                   {targets.map((t) => <TargetCard key={t.id} t={t} renderedAt={renderedAt} />)}
@@ -41,7 +43,7 @@ export default async function SnipePage() {
           ))}
           {view.also.length > 0 && (
             <section aria-label="Also checked" data-also>
-              <h2 className="section">Also checked <span className={s.count}>{view.also.length}</span></h2>
+              <h2 className={`section ${s.tierHead}`} data-tier-head>Also checked <span className={s.count}>{view.also.length}</span></h2>
               <ul className={s.also}>
                 {view.also.map((t) => (
                   <li key={t.id}>
