@@ -9,6 +9,7 @@ const tabs = [
   { label: "Dips", href: "/dips" },
   { label: "Vault", href: "/collection" },
   { label: "Grading", href: "/grading" },
+  { label: "Scout", href: "/scout" },
 ];
 
 export default function NavBar() {

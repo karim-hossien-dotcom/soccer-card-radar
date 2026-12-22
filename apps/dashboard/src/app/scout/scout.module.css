@@ -1,0 +1,88 @@
+/* SC1 Scout map. Same language as the rest of the app: white panels on the cool ground, navy for the globe, one blue accent. */
+.layout { display: grid; grid-template-columns: 280px minmax(0, 1fr) 380px; gap: 20px; align-items: start; }
+.leagues, .panel, .globeBox { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); box-shadow: var(--shadow); }
+.none { color: var(--ink-3); font-size: var(--t-sm); padding: 6px 0; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* League list */
+.leagues { display: flex; flex-direction: column; max-height: calc(100vh - 120px); overflow-y: auto; position: sticky; top: 76px; }
+.league { padding: 10px 10px 12px; border-bottom: 1px solid var(--rule); }
+.league:last-child { border-bottom: 0; }
+.league .none { padding: 4px 8px; }
+.leagueHead { display: flex; flex-direction: column; align-items: flex-start; width: 100%; text-align: left; background: none; border: 0; border-radius: 8px; padding: 6px 8px; cursor: pointer; }
+.leagueHead:hover:not(:disabled) { background: var(--surface-2); }
+.leagueHead:disabled { cursor: default; }
+.leagueHead b { font-size: var(--t-md); font-weight: 750; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.leagueHead span { font-size: var(--t-xs); color: var(--ink-3); }
+.rookies { list-style: none; display: grid; gap: 2px; margin-top: 4px; }
+.rookie { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; min-height: 44px; text-align: left; background: none; border: 0; border-radius: 8px; padding: 6px 8px; cursor: pointer; transition: background .15s; }
+.rookie:hover { background: var(--surface-2); }
+.rookie[aria-pressed="true"] { background: var(--accent-soft); }
+.rank { color: var(--ink-3); font-weight: 600; font-size: var(--t-sm); }
+.who { display: grid; min-width: 0; }
+.who b { font-weight: 650; font-size: var(--t-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who span { font-size: var(--t-xs); color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rating { font-weight: 700; font-size: var(--t-sm); }
+
+/* Globe */
+.stage { position: sticky; top: 76px; min-width: 0; }
+.globeBox { position: relative; overflow: hidden; background: #f6f8fb; max-width: 640px; margin: 0 auto; }
+.globe { display: block; width: 100%; height: auto; aspect-ratio: 1; cursor: grab; touch-action: pan-y; /* phone: a sideways drag spins, a vertical swipe scrolls the page */ user-select: none; -webkit-user-select: none; }
+.globe:active { cursor: grabbing; }
+.grid { fill: none; stroke: rgba(174, 191, 215, 0.16); stroke-width: 0.6; }
+.land { fill: #3b4d6b; stroke: none; }
+.borders { fill: none; stroke: rgba(15, 22, 34, 0.55); stroke-width: 0.7; }
+.marker { cursor: pointer; }
+.marker:focus-visible { outline: none; }
+.marker:focus-visible .dot { stroke: #8fb0ff; stroke-width: 5; }
+.hit { fill: transparent; }
+.dot { fill: #5b83ff; stroke: #fff; stroke-width: 2.5; }
+.marker[data-on] .dot { fill: #fff; stroke: #5b83ff; stroke-width: 4; }
+.pulse { fill: none; stroke: #8fb0ff; stroke-width: 2; opacity: .7; animation: scout-pulse 1.8s ease-out infinite; }
+@keyframes scout-pulse { from { transform: scale(.6); opacity: .9; } to { transform: scale(1.5); opacity: 0; } }
+.cityLabel { fill: #fff; font-size: 19px; font-weight: 700; paint-order: stroke; stroke: rgba(15, 22, 34, 0.85); stroke-width: 4px; pointer-events: none; }
+.home { position: absolute; right: 10px; bottom: 10px; }
+
+/* Player panel */
+.panel { padding: 16px 18px 18px; min-width: 0; }
+.switch { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.chip { max-width: 100%; overflow-wrap: anywhere; text-align: left; border: 1px solid #c3ccd9; background: var(--surface); border-radius: 999px; padding: 5px 12px; font-size: var(--t-xs); font-weight: 600; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: var(--on-navy); }
+.name { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; overflow-wrap: anywhere; }
+.meta { color: var(--ink-2); margin-top: 4px; font-weight: 600; overflow-wrap: anywhere; }
+.sub { color: var(--ink-3); font-size: var(--t-sm); margin-top: 2px; overflow-wrap: anywhere; }
+.h { font-size: var(--t-xs); font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; margin: 18px 0 6px; }
+.cards { list-style: none; display: grid; gap: 4px; font-size: var(--t-sm); }
+.cards li { padding: 7px 10px; background: var(--surface-2); border-radius: 8px; overflow-wrap: anywhere; }
+.line { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.line div { background: var(--surface-2); border-radius: 8px; padding: 8px 4px; text-align: center; }
+.line dt { font-size: 11px; color: var(--ink-3); white-space: nowrap; }
+.line dd { font-size: var(--t-lg); font-weight: 750; }
+.games { list-style: none; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; }
+.game { flex: 0 0 168px; scroll-snap-align: start; display: grid; gap: 2px; align-content: start; border: 1px solid var(--rule); border-radius: 8px; padding: 10px; font-size: var(--t-sm); }
+.gDate { color: var(--ink-3); font-size: var(--t-xs); }
+.gOpp { font-weight: 650; overflow-wrap: anywhere; }
+.gScore { font-weight: 750; font-size: var(--t-lg); }
+.gStats { display: grid; grid-template-columns: repeat(3, auto); gap: 6px; justify-content: space-between; margin-top: 4px; }
+.gStats dt { font-size: 11px; color: var(--ink-3); }
+.gStats dd { font-weight: 650; white-space: nowrap; }
+.watch { margin-top: 8px; display: inline-flex; align-items: center; justify-content: center; min-height: 36px; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 650; text-decoration: none; }
+.watch:hover { background: var(--accent-2); }
+.ebay { display: flex; flex-wrap: wrap; gap: 8px; }
+.ebay a { text-decoration: none; min-height: 36px; display: inline-flex; align-items: center; max-width: 100%; overflow-wrap: anywhere; }
+.src { margin-top: 16px; font-size: var(--t-xs); color: var(--ink-3); }
+
+@media (max-width: 1100px) {
+  .layout { grid-template-columns: 260px minmax(0, 1fr); }
+  .panel { grid-column: 1 / -1; }
+  .stage { position: static; }
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  /* Leagues become one swipeable row so the globe stays near the top of a phone screen. */
+  .leagues { position: static; flex-direction: row; max-height: none; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; }
+  .league { flex: 0 0 min(78vw, 300px); scroll-snap-align: start; border-bottom: 0; border-right: 1px solid var(--rule); }
+  .league:last-child { border-right: 0; }
+  .stage { scroll-margin-top: 110px; }
+  .line dd { font-size: 17px; }
+}

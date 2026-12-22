@@ -1,0 +1,59 @@
+{
+  "updated": "2026-12-22",
+  "leagues": [
+    {
+      "league": "Sample League One",
+      "country": "Germany",
+      "players": [
+        {
+          "rank": 1,
+          "player": "Sample Player A",
+          "age": 19,
+          "club": "Sample Club A",
+          "city": "Dortmund",
+          "lat": 51.5136,
+          "lng": 7.4653,
+          "cards": [
+            { "set": "Sample Chrome Set", "season": "2025-26", "card_number": "101" },
+            { "set": "Sample Base Set", "season": "2025-26", "card_number": "27" }
+          ],
+          "stats": { "apps": 14, "starts": 11, "goals": 5, "assists": 3, "rating": 7.31 },
+          "games": [
+            { "date": "2026-12-13", "opponent": "Sample Club C", "score": "2-1", "rating": 7.9, "minutes": 90, "goals": 1, "assists": 0, "highlight_url": "https://example.com/sample-highlight" },
+            { "date": "2026-12-06", "opponent": "Sample Club D", "score": "0-0", "rating": 6.8, "minutes": 74, "goals": 0, "assists": 0, "highlight_url": null },
+            { "date": "2026-11-29", "opponent": "Sample Club E", "score": "3-2", "rating": null, "minutes": 21, "goals": 0, "assists": 1, "highlight_url": null }
+          ],
+          "ebay": [
+            { "label": "Numbered parallels", "url": "https://www.ebay.com/sch/i.html?_nkw=sample+player+a+numbered" },
+            { "label": "Autographs", "url": "https://www.ebay.com/sch/i.html?_nkw=sample+player+a+auto" }
+          ],
+          "source_url": "https://example.com/sample-player-a"
+        }
+      ]
+    },
+    {
+      "league": "Sample League Two",
+      "country": "Portugal",
+      "players": [
+        {
+          "rank": 1,
+          "player": "Sample Player B",
+          "age": 18,
+          "club": "Sample Club B",
+          "city": "Lisbon",
+          "lat": 38.7223,
+          "lng": -9.1393,
+          "cards": [
+            { "set": "Sample Chrome Set", "season": "2025-26", "card_number": "88" }
+          ],
+          "stats": { "apps": 3, "starts": 0, "goals": 0, "assists": 0, "rating": null },
+          "games": [],
+          "ebay": [
+            { "label": "Numbered parallels", "url": "https://www.ebay.com/sch/i.html?_nkw=sample+player+b+numbered" }
+          ],
+          "source_url": "https://example.com/sample-player-b"
+        }
+      ]
+    }
+  ]
+}
