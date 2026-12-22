@@ -4,6 +4,8 @@ import { getResearchActions } from "../research-engine";
 import { loadSnipe } from "../snipe/load";
 import PlayerFormTable from "../player-form";
 
+export const metadata = { title: "Form" };
+
 export const dynamic = "force-dynamic";
 
 const MAX_STALE_HOURS = 48;
@@ -112,7 +114,7 @@ export default async function DipsPage() {
   return (
     <>
       <header className="page-head">
-        <h1>Dips</h1>
+        <h1>Form</h1>
         <p>Players whose asking prices sit above what their cards actually sold for. Sellers haven&apos;t caught up yet, so offers below ask tend to land.</p>
       </header>
 

@@ -1,22 +1,25 @@
 import type { Metadata } from "next";
+import { Anton, Barlow, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 import NavBar from "./nav-bar";
 import ScanBtn from "./scan-btn";
 import m from "./masthead.module.css";
 
-export const metadata: Metadata = { title: "Card Radar" };
+// R2: the programme's three faces, self-hosted by next/font (no external stylesheet). globals.css reads the variables.
+const anton = Anton({ weight: "400", subsets: ["latin"], variable: "--font-anton", display: "swap" });
+const barlowCondensed = Barlow_Condensed({ weight: ["600", "700"], subsets: ["latin"], variable: "--font-barlow-condensed", display: "swap" });
+const barlow = Barlow({ weight: ["400", "500", "600", "700"], subsets: ["latin"], variable: "--font-barlow", display: "swap" });
+
+export const metadata: Metadata = { title: { default: "Futball Kollection", template: "%s · Futball Kollection" } };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${anton.variable} ${barlowCondensed.variable} ${barlow.variable}`}>
       <body>
-        <header className={m.band}>
+        <header className={m.band} data-masthead>
           <div className="shell">
             <div className={m.top}>
-              <a href="/" className={m.mark}>
-                <svg width="22" height="28" viewBox="0 0 22 28" aria-hidden="true"><rect x="1" y="1" width="20" height="26" rx="3" fill="none" stroke="currentColor" strokeWidth="2" /><rect x="1" y="1" width="20" height="7" rx="3" fill="#5b83ff" /></svg>
-                Card Radar
-              </a>
+              <a href="/" className={m.mark}>Futball Kollection</a>
               <NavBar />
               <div className={m.right}><ScanBtn /></div>
             </div>

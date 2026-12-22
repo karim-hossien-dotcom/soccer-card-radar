@@ -18,7 +18,7 @@ export default function LoginForm({ next }: { next: string }) {
   return (
     <main className={s.wrap}>
       <form className={s.card} onSubmit={submit}>
-        <h1>Card Radar</h1>
+        <h1>Futball Kollection</h1>
         <label>Username<input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} required /></label>
         <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>
         {err && <p className={s.err} role="alert">{err}</p>}

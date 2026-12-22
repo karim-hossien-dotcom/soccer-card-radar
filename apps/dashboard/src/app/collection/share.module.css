@@ -1,0 +1,40 @@
+/* R2 share card: one card on a 390 x 844 sheet, no price anywhere. On a wide screen the sheet sits under the masthead;
+   on a phone it covers the screen (fixed, above the masthead) so a screenshot is the card and nothing else. */
+.stage { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.back { align-self: flex-start; font-family: var(--label); font-weight: 600; font-size: 16px; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; min-height: var(--hit); display: inline-flex; align-items: center; }
+.card { width: 390px; height: 844px; max-width: 100%; box-sizing: border-box; background: var(--paper); outline: var(--border-w) solid var(--ink); box-shadow: 13px 13px 0 var(--ink); margin: 3px 13px 13px 3px; padding: 20px; display: flex; flex-direction: column; gap: 14px; position: relative; overflow: hidden; color: var(--ink); }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.top :global(.chip) { font-size: 14px; letter-spacing: .1em; padding: 4px 8px; }
+.mark { font-family: var(--display); font-size: 19px; letter-spacing: .04em; text-transform: uppercase; text-decoration: none; white-space: nowrap; color: var(--ink); min-height: var(--hit); display: inline-flex; align-items: center; }
+@supports (-webkit-text-stroke: 1px black) {
+  .mark, .mark:hover { color: var(--paper); -webkit-text-stroke: 1.2px var(--ink); }
+}
+.photoWrap { position: relative; flex: 1 1 0; min-height: 0; display: flex; justify-content: center; align-items: center; }
+/* Big shirt number behind the photo: decoration only (aria-hidden); absent when the matchday file has no number. */
+.bigNum { position: absolute; left: -6px; top: -18px; font-family: var(--display); font-size: 300px; line-height: 1; color: var(--gold-leaf); opacity: .4; pointer-events: none; }
+.photo { position: relative; height: calc(100% - 14px); max-height: 400px; aspect-ratio: 3 / 5; max-width: calc(100% - 24px); background: var(--ink); padding: 10px; box-sizing: border-box; box-shadow: 8px 8px 0 var(--gold-leaf); transform: rotate(2deg); }
+.photo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.names { display: flex; flex-direction: column; gap: 4px; }
+.names h1 { font-family: var(--display); font-weight: 400; font-size: 46px; line-height: 1; text-transform: uppercase; overflow-wrap: anywhere; }
+.names p { font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border: var(--border-w) solid var(--ink); background: var(--panel); }
+.strip > div { padding: 8px 10px; min-width: 0; }
+.strip > div + div { border-left: 2px solid var(--ink); }
+.strip dt { font-family: var(--label); font-weight: 600; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.strip dd { font-family: var(--display); font-size: 24px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rare { display: flex; flex-direction: column; gap: 6px; }
+.rare p { font-size: 12px; color: var(--muted); }
+.rare p.popLine { font-family: var(--label); font-weight: 700; font-size: 15px; color: var(--ink); }
+.bar { display: flex; height: 26px; border: 2px solid var(--ink); background: var(--panel); }
+.bar > div { flex: 1 1 0; min-width: 0; display: flex; align-items: center; overflow: hidden; white-space: nowrap; font-family: var(--label); font-weight: 700; font-size: 15px; color: var(--ink); }
+.bar > div > span { padding-left: 8px; }
+.bar > div + div { box-shadow: inset 2px 0 0 var(--ink); }
+.bar [data-seg="gem10"] { background: var(--gold-leaf); }
+.bar [data-seg="pop9"] { background: var(--paper-2); }
+.cta { margin-top: auto; background: var(--ink); color: var(--paper); font-family: var(--label); font-weight: 700; font-size: 18px; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; min-height: 48px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 4px 8px; flex: none; }
+
+@media (max-width: 480px) {
+  .back { display: none; }
+  .card { position: fixed; inset: 0; z-index: 100; width: 100%; height: 100%; max-width: none; margin: 0; outline: 0; box-shadow: none; }
+}

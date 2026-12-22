@@ -1,30 +1,37 @@
-.band { background: var(--navy); color: var(--on-navy); position: sticky; top: 0; z-index: 40; }
-.band::after { content: ""; position: absolute; inset: auto 0 -1px 0; height: 1px; background: rgba(174, 191, 215, 0.14); }
-.top { display: flex; align-items: center; gap: 28px; height: 60px; }
-.mark { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; letter-spacing: -0.01em; text-decoration: none; line-height: 1; white-space: nowrap; }
-.mark svg { flex: none; }
-.nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+/* R2 masthead: paper band, ink rule, outlined wordmark, label-type tabs with a red bar under the current one.
+   --mast-h is the stuck height; pages with their own sticky bar (Vault controls) sit below it. */
+.band { background: var(--paper); color: var(--ink); border-bottom: var(--border-w) solid var(--ink); position: sticky; top: 0; z-index: 40; }
+.top { display: flex; align-items: center; gap: 8px 28px; min-height: 60px; }
+/* Outlined wordmark: paper fill, ink stroke. Where text-stroke is missing it falls back to solid ink. */
+.mark { font-family: var(--display); font-size: 26px; letter-spacing: .04em; text-transform: uppercase; text-decoration: none; line-height: 1; white-space: nowrap; color: var(--ink); min-height: var(--hit); display: inline-flex; align-items: center; }
+@supports (-webkit-text-stroke: 1px black) {
+  .mark, .mark:hover { color: var(--paper); -webkit-text-stroke: 1.5px var(--ink); }
+}
+.nav { display: flex; gap: 4px 22px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .nav::-webkit-scrollbar { display: none; }
 .logoutForm { margin: 0 0 0 auto; display: flex; }
-.logoutForm button { border: 0; background: none; font: inherit; font-weight: 600; cursor: pointer; }
-.tab { position: relative; padding: 8px 12px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: var(--t-md); color: var(--on-navy-2); white-space: nowrap; transition: color .15s, background .15s; }
-.tab:hover { color: var(--on-navy); background: rgba(255, 255, 255, 0.06); }
-.tab[aria-current="page"] { color: var(--navy); background: var(--on-navy); }
-.tab:focus-visible, .scan:focus-visible { outline-color: #8fb0ff; }
+.logoutForm button { border: 0; border-bottom: 4px solid transparent; background: none; cursor: pointer; }
+.tab { flex: none; font-family: var(--label); font-weight: 600; font-size: 17px; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; color: var(--ink); white-space: nowrap; padding: 4px 4px 0; min-height: var(--hit); min-width: var(--hit); box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border-bottom: 4px solid transparent; transition: color .15s, border-color .15s; }
+.tab:hover { color: var(--red-dark); }
+.tab[aria-current="page"] { border-bottom-color: var(--red); }
+.tab:focus-visible, .mark:focus-visible { outline-offset: -3px; }
+/* On the ink button a red ring is too close to the ink: a paper ring inside it (far above 3:1 against the ink). */
+.scan:focus-visible { outline: 3px solid var(--paper); outline-offset: -7px; }
 .right { margin-left: auto; }
-.scanWrap { display: flex; align-items: center; gap: 10px; font-size: var(--t-xs); color: var(--on-navy-2); }
-.scan { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font-size: var(--t-sm); font-weight: 600; cursor: pointer; transition: background .15s, transform .15s var(--ease); }
-.scan:hover { background: #3a66f0; }
-.scan:active { transform: scale(.97); }
+.scanWrap { display: flex; align-items: center; gap: 10px; font-size: var(--t-sm); color: var(--ink-2); }
+.scan { background: var(--ink); color: var(--paper); border: 0; padding: 0 16px; min-height: var(--hit); font-family: var(--label); font-size: 16px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; cursor: pointer; transition: background .15s; }
+.scan:hover { background: var(--red-dark); }
 .scan:disabled { cursor: wait; opacity: .7; }
-@media (max-width: 720px) {
-  .top { height: auto; flex-wrap: wrap; gap: 8px 16px; padding: 12px 0 10px; }
-  /* SC1: five tabs plus Log out must fit a phone row (390 and 375 here, 360 with the smaller type below). On anything
-     narrower the tabs scroll and Log out stays pinned in view. */
-  .nav { order: 3; width: 100%; gap: 0; }
-  .tab { padding: 6px; }
-  .logoutForm { position: sticky; right: 0; background: var(--navy); padding-left: 4px; }
+@media (max-width: 900px) {
+  /* Narrow: wordmark and scan on the first row, the tabs wrap below (no sideways scroll, nothing hidden). Three rows
+     of 44px targets are too tall to keep stuck, so the masthead scrolls away with the page. */
+  .band { position: static; }
+  .top { flex-wrap: wrap; gap: 0 16px; padding: 4px 0 0; }
+  .nav { order: 3; flex: 0 0 100%; flex-wrap: wrap; gap: 0 18px; overflow: visible; }
+  .tab { flex: none; }
+  .mark { font-size: 22px; }
 }
 @media (max-width: 380px) {
-  .tab { font-size: 14px; }
+  .tab { font-size: 15px; }
+  .mark { font-size: 19px; }
 }

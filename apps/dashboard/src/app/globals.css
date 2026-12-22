@@ -1,34 +1,48 @@
 /*
- * UI-2 "Slab gallery" (2026-10-29). Light cool ground, navy shell, one blue accent.
- * Cards are the heroes: slab-style tiles that tilt toward the cursor. Colour goes on data
- * (gain/loss, selection), not chrome. One sans family (its tabular figures widen punctuation, so numbers stay proportional).
+ * R2 "Matchday programme" (2026-12-22). Beige paper, ink, one red accent, gold for decoration only.
+ * Square corners, ink borders, hard offset shadows (no blur, no gradients). Display type Anton, labels Barlow Condensed,
+ * body Barlow; the three fonts are loaded in layout.tsx with next/font and arrive here as --font-* variables.
+ * This block is the one place for the theme. Light theme only. The older token names below it are kept as aliases so
+ * every tab inherits the look without a rewrite. Contrast of the text pairs is checked in src/lib/theme.test.ts.
  */
-@import "@fontsource-variable/schibsted-grotesk/index.css";
-
 :root {
-  --navy: #0f1622;         /* shell band, primary ink surfaces */
-  --navy-2: #1b2535;
-  --ground: #eef1f5;       /* page */
-  --surface: #ffffff;      /* panels, tiles */
-  --surface-2: #e6ebf2;    /* photo mat, hover */
-  --ink: #0f1622;
-  --ink-2: #3e4c63;
-  --ink-3: #5a6880;        /* >= 4.5:1 on ground and white */
-  --rule: #d5dce6;
-  --accent: #2453e0;
-  --accent-2: #163baf;
-  --accent-soft: #e5ecff;
-  --on-navy: #f3f6fa;
-  --on-navy-2: #aebfd7;
-  --gain: #0b7d55;
-  --loss: #c2412d;
-  --amber: #b45309;         /* caution, not loss: 5.0:1 on white. One palette: the app has no dark theme */
-  --radius: 10px;
-  --shadow: 0 1px 2px rgba(15, 22, 34, 0.06), 0 8px 24px -12px rgba(15, 22, 34, 0.18);
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --paper: #F3E6C4;        /* page ground */
+  --panel: #FFF8E6;        /* panels, rows */
+  --paper-2: #E7D7A8;      /* hover, photo mat, second bar segment */
+  --ink: #16130F;
+  --gold-leaf: #C9A227;    /* decoration and large numbers only: never text on paper or panel */
+  --red: #B3261E;
+  --red-dark: #8E1F1F;
+  --muted: #5B4B2A;        /* secondary text */
+  --border-w: 3px;
+  --hard-shadow: 6px 6px 0 var(--ink);
+  --hit: 44px;             /* smallest tap target */
 
-  --sans: "Schibsted Grotesk Variable", "Schibsted Grotesk", system-ui, sans-serif;
+  --display: var(--font-anton), "Anton", Impact, "Arial Narrow", sans-serif;
+  --label: var(--font-barlow-condensed), "Barlow Condensed", "Arial Narrow", sans-serif;
+  --sans: var(--font-barlow), "Barlow", system-ui, sans-serif;
   --serif: var(--sans);    /* serif retired in UI-2; kept as an alias for older modules */
+
+  /* Names the tabs already use, pointed at the programme palette */
+  --navy: var(--ink);      /* dark bands */
+  --navy-2: #2A241B;
+  --ground: var(--paper);
+  --surface: var(--panel);
+  --surface-2: var(--paper-2);
+  --ink-2: #3D3220;
+  --ink-3: var(--muted);
+  --rule: #8C7A4B;         /* hairlines and input borders: >= 3:1 on paper and panel */
+  --accent: var(--red-dark);
+  --accent-2: #6E1616;
+  --accent-soft: var(--paper-2);
+  --on-navy: var(--paper);
+  --on-navy-2: #D9C9A0;
+  --gain: #0A6B48;
+  --loss: var(--red);
+  --amber: #8A4A00;        /* caution, not loss */
+  --radius: 0px;
+  --shadow: var(--hard-shadow);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
 
   --t-xs: 12px;
   --t-sm: 13px;
@@ -41,20 +55,22 @@
   --pitch-2: var(--accent-2);
   --chalk: var(--ground);
   --chalk-2: var(--surface-2);
-  --gold: var(--accent);
+  --gold: var(--accent);   /* legacy name used for text and lines: stays the accent. The gold colour is --gold-leaf */
   --bg: var(--ground);
   --border: var(--rule);
   --text: var(--ink);
   --text-2: var(--ink-2);
   --text-3: var(--ink-3);
   --green: var(--gain);
-  --red: var(--loss);
 }
+
+/* Stuck height of the masthead on wide screens (it is not stuck under 900px): masthead.module.css */
+:root { --mast-h: 63px; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 html { background: var(--ground); }
-::selection { background: var(--accent); color: #fff; }
+::selection { background: var(--ink); color: var(--paper); }
 body {
   background: var(--ground);
   color: var(--ink);
@@ -67,11 +83,12 @@ body {
 }
 
 a { color: inherit; }
+a:hover { color: var(--red-dark); }
 button, input, select, textarea { font: inherit; color: inherit; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb { background: #c3ccd9; border-radius: 10px; border: 2px solid var(--ground); }
-html { scrollbar-color: #c3ccd9 transparent; }
+::-webkit-scrollbar-thumb { background: var(--rule); border: 2px solid var(--ground); }
+html { scrollbar-color: var(--rule) transparent; }
 img { display: block; }
 
 .shell { max-width: 1240px; margin: 0 auto; padding: 0 16px; }
@@ -80,20 +97,20 @@ main.page { padding-top: 28px; padding-bottom: 72px; animation: page-in .35s var
 
 /* Page heading: programme section title + intro paragraph */
 .page-head { margin-bottom: 24px; max-width: 64ch; }
-.page-head h1 { font-size: var(--t-xl); font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
+.page-head h1 { font-family: var(--display); font-size: 56px; font-weight: 400; line-height: .95; letter-spacing: .01em; text-transform: uppercase; }
 .page-head p { font-size: 16px; color: var(--ink-2); margin-top: 8px; line-height: 1.5; }
 
-h2.section { font-size: var(--t-lg); font-weight: 750; letter-spacing: -0.01em; margin: 36px 0 10px; }
+h2.section { font-family: var(--label); font-size: 22px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin: 36px 0 10px; }
 
 /* Team sheet: hairline-ruled table */
 .sheet { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--t-sm); }
-.sheet th { text-align: left; font-weight: 600; color: var(--ink-3); padding: 11px 14px 9px; border-bottom: 1px solid var(--rule); white-space: nowrap; background: var(--surface); position: sticky; top: 0; z-index: 1; }
-.sheet td { padding: 12px 14px; border-bottom: 1px solid #e8edf3; vertical-align: baseline; background: var(--surface); transition: background .18s var(--ease); }
+.sheet th { text-align: left; font-family: var(--label); font-weight: 600; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); padding: 11px 14px 9px; border-bottom: 2px solid var(--ink); white-space: nowrap; background: var(--surface); position: sticky; top: 0; z-index: 1; }
+.sheet td { padding: 12px 14px; border-bottom: 1px solid var(--rule); vertical-align: baseline; background: var(--surface); transition: background .18s var(--ease); }
 .sheet tbody tr:last-child td { border-bottom: 0; }
-.sheet tbody tr:hover td { background: #f6f8fb; }
+.sheet tbody tr:hover td { background: var(--paper-2); }
 .sheet .num { text-align: right; }
 .sheet .rank { width: 2.5em; color: var(--ink-3); font-weight: 600; }
-.sheet-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); box-shadow: var(--shadow); }
+.sheet-wrap { overflow-x: auto; background: var(--surface); border: var(--border-w) solid var(--ink); }
 
 .gain { color: var(--gain); }
 .loss { color: var(--loss); }
@@ -101,21 +118,28 @@ h2.section { font-size: var(--t-lg); font-weight: 750; letter-spacing: -0.01em; 
 .serif { font-family: var(--sans); }
 
 /* Collapsible notes */
-details.notes { margin-top: 32px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 10px 16px; }
-details.notes summary { cursor: pointer; font-weight: 600; font-size: var(--t-sm); color: var(--ink-2); padding: 4px 0; }
+details.notes { margin-top: 32px; background: var(--surface); border: var(--border-w) solid var(--ink); padding: 10px 16px; }
+details.notes summary { cursor: pointer; font-family: var(--label); font-weight: 700; font-size: 16px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); padding: 4px 0; min-height: var(--hit); display: flex; align-items: center; }
 details.notes > div { color: var(--ink-2); padding: 8px 0 0; max-width: 68ch; display: grid; gap: 6px; }
 details.notes strong { font-family: var(--sans); font-weight: 650; color: var(--ink); }
 
-/* Buttons */
-.btn { background: var(--surface); border: 1px solid #c3ccd9; color: var(--ink); border-radius: 8px; padding: 7px 14px; font-size: var(--t-sm); font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s, transform .15s var(--ease); }
-.btn:active { transform: scale(.98); }
-.btn:hover { background: #f3f6fa; border-color: var(--ink-3); }
+/* Buttons: square, ink border, label type. Primary is the ink block. */
+.btn { background: transparent; border: var(--border-w) solid var(--ink); color: var(--ink); border-radius: 0; padding: 0 18px; min-height: var(--hit); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--label); font-size: 17px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; cursor: pointer; transition: background .15s, color .15s; }
+.btn:hover { background: var(--ink); color: var(--paper); }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
-.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-.btn-primary:hover { background: var(--accent-2); border-color: var(--accent-2); }
+.btn-primary { background: var(--ink); color: var(--paper); }
+.btn-primary:hover { background: var(--red-dark); border-color: var(--red-dark); color: var(--panel); }
 
-.notice { color: var(--ink-2); background: var(--accent-soft); border-radius: 8px; padding: 10px 14px; margin-bottom: 20px; }
+/* Chips: outline, ink block, red flag */
+.chip { display: inline-flex; align-items: center; font-family: var(--label); font-weight: 700; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; line-height: 1.2; border: 2px solid var(--ink); padding: 3px 10px; white-space: nowrap; }
+.chip-ink { background: var(--ink); color: var(--paper); }
+.chip-red { background: var(--red); border-color: var(--red); color: var(--panel); }
 
+.notice { color: var(--ink); background: var(--panel); border: var(--border-w) solid var(--ink); padding: 10px 14px; margin-bottom: 20px; }
+
+@media (max-width: 600px) {
+  .page-head h1 { font-size: 44px; }
+}
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

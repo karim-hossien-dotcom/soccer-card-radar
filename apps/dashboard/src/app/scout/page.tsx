@@ -4,7 +4,7 @@ import shipped from "@/data/scout.json";
 import { loadScout, fmtDay } from "@/lib/scout";
 import ScoutView from "./scout-view";
 
-export const metadata: Metadata = { title: "Scout · Card Radar" };
+export const metadata: Metadata = { title: "Scout" };
 
 /** SC1/SC2: rookie travel map. Data is the one static file src/data/scout.json (the coordinator replaces it); no
  * database, no API. The only price is the file's sourced market.gold50 (SC2); the app computes none. The login lock is src/middleware.ts, which covers every path not on its OPEN list. */

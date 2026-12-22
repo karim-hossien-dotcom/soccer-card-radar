@@ -4,7 +4,7 @@ import { EMPTY_TEXT, RULE_LINE, bidLine, isStale, maxRuleText, photoText, popTex
 import TimeLeft from "./time-left";
 import s from "./watch.module.css";
 
-export const metadata: Metadata = { title: "Snipe · Card Radar" };
+export const metadata: Metadata = { title: "Targets" };
 export const dynamic = "force-dynamic";
 
 /** W1: Karim's eBay watchlist targets from the newest run of the every-3-days watchlist job. Read only: the page shows

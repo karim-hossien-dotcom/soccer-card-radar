@@ -4,12 +4,13 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import m from "./masthead.module.css";
 
-const tabs = [
-  { label: "Snipe", href: "/snipe" },
-  { label: "Dips", href: "/dips" },
-  { label: "Vault", href: "/collection" },
-  { label: "Grading", href: "/grading" },
+// R2: programme labels. Routes are unchanged (Squad is the Vault at /collection, Targets is /snipe).
+// The Form tab (/dips) was retired from the nav (Karim, Dec 22 2026); the route itself still works.
+export const tabs = [
+  { label: "Squad", href: "/collection" },
+  { label: "Targets", href: "/snipe" },
   { label: "Scout", href: "/scout" },
+  { label: "Grading room", href: "/grading" },
 ];
 
 export default function NavBar() {

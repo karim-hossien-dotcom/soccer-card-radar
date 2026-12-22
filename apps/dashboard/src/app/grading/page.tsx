@@ -1,6 +1,8 @@
 import { loadGrading } from "./load";
 import GradingView from "./grading-view";
 
+export const metadata = { title: "Grading room" };
+
 export const dynamic = "force-dynamic";
 
 export default async function GradingPage() {

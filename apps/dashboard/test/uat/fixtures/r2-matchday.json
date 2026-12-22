@@ -1,0 +1,71 @@
+{
+ "updated": "2026-12-21",
+ "players": {
+  "Synthetic Nine": {
+   "club": "Synthetic Town",
+   "kitNumber": 9,
+   "status": "Fit",
+   "last": {
+    "date": "2026-12-20",
+    "opponent": "Example Rovers",
+    "competition": "Test League",
+    "minutes": 79,
+    "goals": 1,
+    "assists": 0
+   },
+   "next": {
+    "date": "2026-12-27",
+    "kickoffET": "11:30 AM",
+    "opponent": "Sample United",
+    "competition": "Test League",
+    "home": true
+   },
+   "source": "https://www.example.com/players/synthetic-nine"
+  },
+  "Synthetic Seven": {
+   "club": "Sample United",
+   "kitNumber": 7,
+   "status": null,
+   "last": null,
+   "next": {
+    "date": "2026-12-27",
+    "kickoffET": null,
+    "opponent": "Synthetic Town",
+    "competition": null,
+    "home": false
+   },
+   "source": "https://www.example.com/players/synthetic-seven"
+  },
+  "Synthetic Eleven": {
+   "club": null,
+   "kitNumber": 11,
+   "status": "Muscle injury, back early January (synthetic)",
+   "last": null,
+   "next": null,
+   "source": "https://www.example.com/players/synthetic-eleven"
+  },
+  "Synthetic Longname-Surname Of Many Letters": {
+   "club": null,
+   "kitNumber": null,
+   "status": null,
+   "last": {
+    "date": "2026-04-14",
+    "opponent": "Example Rovers",
+    "competition": "Test Cup",
+    "minutes": 90,
+    "goals": null,
+    "assists": null
+   },
+   "next": null,
+   "source": null
+  },
+  "Synthetic Sold": {
+   "club": "Example Rovers",
+   "kitNumber": 5,
+   "status": null,
+   "last": null,
+   "next": null,
+   "source": null
+  }
+ }
+}

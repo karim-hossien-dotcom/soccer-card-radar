@@ -41,17 +41,25 @@ export type CollectionCard = {
   compAsOf: string | null; // date of the comp behind valueNow
   stale: boolean; // compAsOf older than STALE_DAYS (or no comp)
   pop: PopRow | null; // latest PSA population for this card's spec
+  autoGrade: number | null; // R2: Card.autoGrade (1 to 10), null when not an autograph grade
+  printRun: number | null; // R2: Card.printRun
+  isAuto: boolean; // R2: Card.isAuto (autograph card); false when the column is null or missing
+  committedTo: string | null; // R2: Card.committedTo ("ebay" | "veriswap") when the row has it, else null
+  committedRef: string | null;
+  soldOn: string | null; // R2: date of the newest sale ledger row
   ledger: { kind: string; amount: number; occurredOn: string | null; source: string | null }[];
 };
 
 export const STALE_DAYS = 14;
-export type PopRow = { asOf: string; total: number | null; gem10: number | null; pop9: number | null; gemRate: number | null };
+export type PopRow = { asOf: string; total: number | null; gem10: number | null; pop9: number | null; gemRate: number | null; source?: string | null };
 
 type CardRow = {
   id: string; status: CardStatus; item: string; player: string | null; grader: string | null; grade: string | null;
   cert: string | null; qty: number; submissionId: string | null; dateAdded: string | null; imagePath: string | null; notes: string | null;
   sport?: string | null; // V2; fixtures may omit it (reads as soccer)
   photoSourceFront?: string | null; // full photo of this copy for grading (seller's listing photo); imagePath is the card-only crop
+  isAuto?: boolean | null; autoGrade?: number | string | null; printRun?: number | null;
+  committedTo?: string | null; committedRef?: string | null; // R2: read when the Card row has them (select *); absent = null
 };
 export type RawRows = {
   cards: CardRow[];
@@ -81,7 +89,7 @@ export async function fetchRows(): Promise<RawRows> {
     fetchAll((a, b) => supabase.from("LedgerEntry").select('"cardId", kind, amount, "occurredOn", source').order("id").range(a, b)),
     supabase.from("Assumption").select("key, value"),
     fetchAll((a, b) => supabase.from("CardValueSnapshot").select('"cardId", week, status, "valueNow", psa10, psa9, psa8, cost').gte("week", since).order("cardId").order("week").range(a, b)),
-    supabase.from("CardPop").select('"cardId", "asOf", total, gem10, pop9, "gemRate"'),
+    supabase.from("CardPop").select('"cardId", "asOf", total, gem10, pop9, "gemRate", source'),
   ]);
   for (const r of [cards, comps, ledger, assumptions, snapshots, pops]) if (r.error) throw new Error(r.error.message);
   const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
@@ -182,6 +190,12 @@ export function buildCollection(rows: RawRows, now: Date = new Date()): Collecti
       compAsOf,
       stale: !compAsOf || compAsOf < staleBefore,
       pop,
+      autoGrade: card.autoGrade === null || card.autoGrade === undefined || !Number.isFinite(Number(card.autoGrade)) ? null : Number(card.autoGrade),
+      printRun: typeof card.printRun === "number" ? card.printRun : null,
+      isAuto: card.isAuto === true,
+      committedTo: typeof card.committedTo === "string" ? card.committedTo : null,
+      committedRef: typeof card.committedRef === "string" ? card.committedRef : null,
+      soldOn: ledger.filter((l) => l.kind === "sale" && l.occurredOn).map((l) => l.occurredOn!).sort().pop() ?? null,
       ledger,
     };
   });

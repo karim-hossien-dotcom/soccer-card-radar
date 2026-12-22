@@ -45,7 +45,7 @@ export default function GradingView({ open, back, backTotals: t, vault, listings
   return (
     <>
       <header className="page-head">
-        <h1>Grading</h1>
+        <h1>Grading room</h1>
         <p>Pick cards, press Grade.</p>
       </header>
 

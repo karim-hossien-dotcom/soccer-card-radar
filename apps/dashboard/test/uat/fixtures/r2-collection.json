@@ -1,0 +1,353 @@
+{
+ "cards": [
+  {
+   "id": "00000000-0000-4000-8000-000000005101",
+   "qty": 1,
+   "cert": "00005101",
+   "submissionId": null,
+   "dateAdded": "2026-10-01",
+   "imagePath": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20500%22%3E%3Crect%20width%3D%22300%22%20height%3D%22500%22%20fill%3D%22%23d8d2c4%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%2290%22%20width%3D%22252%22%20height%3D%22386%22%20fill%3D%22%232c4a7c%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%2216%22%20width%3D%22252%22%20height%3D%2258%22%20fill%3D%22%23fff%22%2F%3E%3Ctext%20x%3D%22150%22%20y%3D%2252%22%20font-family%3D%22sans-serif%22%20font-size%3D%2222%22%20text-anchor%3D%22middle%22%20fill%3D%22%23222%22%3ESYNTHETIC%3C%2Ftext%3E%3Ctext%20x%3D%22150%22%20y%3D%22300%22%20font-family%3D%22sans-serif%22%20font-size%3D%2240%22%20font-weight%3D%22700%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fff%22%3EA%3C%2Ftext%3E%3C%2Fsvg%3E",
+   "notes": null,
+   "grader": "PSA",
+   "grade": "10",
+   "sport": "soccer",
+   "isAuto": true,
+   "autoGrade": 10,
+   "printRun": 49,
+   "protected": false,
+   "status": "graded",
+   "player": "Synthetic Nine",
+   "item": "SYNTHETIC 2022-23 TEST INCEPTION #ES-9 EMERGING AUTOGRAPH BLUE 19/49",
+   "committedTo": "ebay",
+   "committedRef": "https://www.example.com/itm/synthetic-5101"
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000005102",
+   "qty": 1,
+   "cert": "00005102",
+   "submissionId": null,
+   "dateAdded": "2026-10-01",
+   "imagePath": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20500%22%3E%3Crect%20width%3D%22300%22%20height%3D%22500%22%20fill%3D%22%23d8d2c4%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%2290%22%20width%3D%22252%22%20height%3D%22386%22%20fill%3D%22%238a6d1a%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%2216%22%20width%3D%22252%22%20height%3D%2258%22%20fill%3D%22%23fff%22%2F%3E%3Ctext%20x%3D%22150%22%20y%3D%2252%22%20font-family%3D%22sans-serif%22%20font-size%3D%2222%22%20text-anchor%3D%22middle%22%20fill%3D%22%23222%22%3ESYNTHETIC%3C%2Ftext%3E%3Ctext%20x%3D%22150%22%20y%3D%22300%22%20font-family%3D%22sans-serif%22%20font-size%3D%2240%22%20font-weight%3D%22700%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fff%22%3EB%3C%2Ftext%3E%3C%2Fsvg%3E",
+   "notes": null,
+   "grader": "PSA",
+   "grade": "10",
+   "sport": "soccer",
+   "isAuto": false,
+   "autoGrade": null,
+   "printRun": 50,
+   "protected": true,
+   "status": "graded",
+   "player": "Synthetic Seven",
+   "item": "SYNTHETIC 2025-26 TEST CHROME #7 GOLD REFRACTOR",
+   "committedTo": "veriswap",
+   "committedRef": "SYNTHETIC offer 12"
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000005103",
+   "qty": 1,
+   "cert": null,
+   "submissionId": null,
+   "dateAdded": "2026-12-01",
+   "imagePath": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20500%22%3E%3Crect%20width%3D%22300%22%20height%3D%22500%22%20fill%3D%22%23d8d2c4%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%2290%22%20width%3D%22252%22%20height%3D%22386%22%20fill%3D%22%233d6b4a%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%2216%22%20width%3D%22252%22%20height%3D%2258%22%20fill%3D%22%23fff%22%2F%3E%3Ctext%20x%3D%22150%22%20y%3D%2252%22%20font-family%3D%22sans-serif%22%20font-size%3D%2222%22%20text-anchor%3D%22middle%22%20fill%3D%22%23222%22%3ESYNTHETIC%3C%2Ftext%3E%3Ctext%20x%3D%22150%22%20y%3D%22300%22%20font-family%3D%22sans-serif%22%20font-size%3D%2240%22%20font-weight%3D%22700%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fff%22%3EC%3C%2Ftext%3E%3C%2Fsvg%3E",
+   "notes": null,
+   "grader": null,
+   "grade": null,
+   "sport": "soccer",
+   "isAuto": false,
+   "autoGrade": null,
+   "printRun": null,
+   "protected": false,
+   "status": "raw",
+   "player": "Synthetic Keeper",
+   "item": "SYNTHETIC 2024-25 TEST CHROME #1 BASE"
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000005104",
+   "qty": 1,
+   "cert": null,
+   "submissionId": "SYN-0001",
+   "dateAdded": "2026-10-01",
+   "imagePath": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20500%22%3E%3Crect%20width%3D%22300%22%20height%3D%22500%22%20fill%3D%22%23d8d2c4%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%2290%22%20width%3D%22252%22%20height%3D%22386%22%20fill%3D%22%237a2f2f%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%2216%22%20width%3D%22252%22%20height%3D%2258%22%20fill%3D%22%23fff%22%2F%3E%3Ctext%20x%3D%22150%22%20y%3D%2252%22%20font-family%3D%22sans-serif%22%20font-size%3D%2222%22%20text-anchor%3D%22middle%22%20fill%3D%22%23222%22%3ESYNTHETIC%3C%2Ftext%3E%3Ctext%20x%3D%22150%22%20y%3D%22300%22%20font-family%3D%22sans-serif%22%20font-size%3D%2240%22%20font-weight%3D%22700%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fff%22%3ED%3C%2Ftext%3E%3C%2Fsvg%3E",
+   "notes": null,
+   "grader": null,
+   "grade": null,
+   "sport": "soccer",
+   "isAuto": false,
+   "autoGrade": null,
+   "printRun": null,
+   "protected": false,
+   "status": "at_grader",
+   "player": "Synthetic Eleven",
+   "item": "SYNTHETIC 2023-24 TEST MERLIN #11 REFRACTOR"
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000005105",
+   "qty": 1,
+   "cert": "00005105",
+   "submissionId": null,
+   "dateAdded": "2026-10-01",
+   "imagePath": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20500%22%3E%3Crect%20width%3D%22300%22%20height%3D%22500%22%20fill%3D%22%23d8d2c4%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%2290%22%20width%3D%22252%22%20height%3D%22386%22%20fill%3D%22%23555%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%2216%22%20width%3D%22252%22%20height%3D%2258%22%20fill%3D%22%23fff%22%2F%3E%3Ctext%20x%3D%22150%22%20y%3D%2252%22%20font-family%3D%22sans-serif%22%20font-size%3D%2222%22%20text-anchor%3D%22middle%22%20fill%3D%22%23222%22%3ESYNTHETIC%3C%2Ftext%3E%3Ctext%20x%3D%22150%22%20y%3D%22300%22%20font-family%3D%22sans-serif%22%20font-size%3D%2240%22%20font-weight%3D%22700%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fff%22%3EE%3C%2Ftext%3E%3C%2Fsvg%3E",
+   "notes": null,
+   "grader": "PSA",
+   "grade": "9",
+   "sport": "soccer",
+   "isAuto": false,
+   "autoGrade": null,
+   "printRun": null,
+   "protected": false,
+   "status": "sold",
+   "player": "Synthetic Sold",
+   "item": "SYNTHETIC 2018 TEST CUP #5 SILVER"
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000005106",
+   "qty": 1,
+   "cert": "00005106",
+   "submissionId": null,
+   "dateAdded": "2026-10-01",
+   "imagePath": null,
+   "notes": null,
+   "grader": "BGS",
+   "grade": "9.5",
+   "sport": "soccer",
+   "isAuto": false,
+   "autoGrade": null,
+   "printRun": null,
+   "protected": false,
+   "status": "graded",
+   "player": "Synthetic Longname-Surname Of Many Letters",
+   "item": "SYNTHETIC 2019-20 TEST COLLECTION OF VERY LONG SET NAMES AND SUBSET NAMES #LONG-106 SUPERCALIFRAGILISTIC PARALLEL WITH A LONG NAME 3/5"
+  }
+ ],
+ "comps": [
+  {
+   "id": 5101,
+   "cardId": "00000000-0000-4000-8000-000000005101",
+   "grade": "PSA 10",
+   "price": 1200,
+   "method": "median",
+   "source": "ebay_sold",
+   "asOf": "2026-12-20"
+  },
+  {
+   "id": 5102,
+   "cardId": "00000000-0000-4000-8000-000000005102",
+   "grade": "PSA 10",
+   "price": 800,
+   "method": "median",
+   "source": "ebay_sold",
+   "asOf": "2026-12-20"
+  },
+  {
+   "id": 5103,
+   "cardId": "00000000-0000-4000-8000-000000005103",
+   "grade": "raw",
+   "price": 40,
+   "method": "thin_blend",
+   "source": "estimate",
+   "asOf": "2026-12-20",
+   "low": 30,
+   "high": 55,
+   "confidence": 2
+  },
+  {
+   "id": 5104,
+   "cardId": "00000000-0000-4000-8000-000000005104",
+   "grade": "raw",
+   "price": 150,
+   "method": "median",
+   "source": "ebay_sold",
+   "asOf": "2026-12-19"
+  },
+  {
+   "id": 5105,
+   "cardId": "00000000-0000-4000-8000-000000005105",
+   "grade": "PSA 9",
+   "price": 95,
+   "method": "median",
+   "source": "ebay_sold",
+   "asOf": "2026-12-01"
+  },
+  {
+   "id": 5106,
+   "cardId": "00000000-0000-4000-8000-000000005106",
+   "grade": "BGS 9.5",
+   "price": 300,
+   "method": "median",
+   "source": "ebay_sold",
+   "asOf": "2026-11-01"
+  }
+ ],
+ "compSales": [],
+ "ledger": [],
+ "assumptions": [],
+ "pops": [
+  {
+   "cardId": "00000000-0000-4000-8000-000000005101",
+   "asOf": "2026-12-01",
+   "total": 9,
+   "gem10": 6,
+   "pop9": 3,
+   "gemRate": 0.6667,
+   "source": "SYNTHETIC older row (must not show)"
+  },
+  {
+   "cardId": "00000000-0000-4000-8000-000000005101",
+   "asOf": "2026-12-20",
+   "total": 11,
+   "gem10": 8,
+   "pop9": 3,
+   "gemRate": 0.7273,
+   "source": "SYNTHETIC pop source, card grade"
+  },
+  {
+   "cardId": "00000000-0000-4000-8000-000000005102",
+   "asOf": "2026-12-20",
+   "total": 40,
+   "gem10": 12,
+   "pop9": null,
+   "gemRate": 0.3,
+   "source": "psa_api"
+  },
+  {
+   "cardId": "00000000-0000-4000-8000-000000005106",
+   "asOf": "2026-12-18",
+   "total": null,
+   "gem10": 2,
+   "pop9": null,
+   "gemRate": null,
+   "source": "psa_api"
+  }
+ ],
+ "submissions": [
+  {
+   "id": "SYN-0001",
+   "subNumber": "SYN-0001",
+   "grader": "PSA",
+   "serviceLevel": "Synthetic level",
+   "feePerCard": null,
+   "status": "Grading",
+   "arrivedOn": "2026-12-10",
+   "estComplete": "2027-01-15"
+  }
+ ],
+ "centeringChecks": [],
+ "jobRuns": [
+  {
+   "job": "prices",
+   "ranAt": "2026-12-21T00:43:00Z",
+   "finishedAt": "2026-12-21T01:20:00Z",
+   "status": "complete",
+   "openCount": 0,
+   "summary": "Complete\nSYNTHETIC run: 6 Vault cards checked; 1 card added.",
+   "reportPath": "audits/synthetic-prices.md",
+   "changes": [
+    {
+     "kind": "card_added",
+     "cardId": "00000000-0000-4000-8000-000000005103",
+     "card": "SYNTHETIC 2024-25 TEST CHROME #1 BASE",
+     "source": "synthetic"
+    }
+   ],
+   "photoList": []
+  },
+  {
+   "job": "players",
+   "ranAt": "2026-12-21T18:23:00Z",
+   "finishedAt": "2026-12-21T19:02:00Z",
+   "status": "incomplete",
+   "openCount": 1,
+   "summary": "Incomplete: 1 item open\n- SYNTHETIC: a made-up source was unreachable",
+   "reportPath": "research/synthetic-players.md",
+   "changes": [],
+   "photoList": []
+  },
+  {
+   "job": "photos",
+   "ranAt": "2026-12-01T01:19:00Z",
+   "finishedAt": "2026-12-01T01:40:00Z",
+   "status": "complete",
+   "openCount": 0,
+   "summary": "Complete\nSYNTHETIC run: all photos present.",
+   "reportPath": "audits/synthetic-photos.md",
+   "changes": [],
+   "photoList": []
+  }
+ ],
+ "openItems": [
+  {
+   "id": "oi-r2-1",
+   "job": "players",
+   "cardId": null,
+   "title": "SYNTHETIC open item",
+   "reason": "made-up reason A",
+   "firstSeen": "2026-12-08T12:00:00Z",
+   "lastSeen": "2026-12-21T19:00:00Z",
+   "closedAt": null,
+   "closedHow": null
+  },
+  {
+   "id": "oi-r2-2",
+   "job": "prices",
+   "cardId": "00000000-0000-4000-8000-000000005106",
+   "title": "SYNTHETIC card item",
+   "reason": "made-up reason B",
+   "firstSeen": "2026-12-19T12:00:00Z",
+   "lastSeen": "2026-12-21T01:00:00Z",
+   "closedAt": null,
+   "closedHow": null
+  }
+ ],
+ "snapshots": [
+  {
+   "cardId": "00000000-0000-4000-8000-000000005101",
+   "week": "2026-12-14",
+   "status": "graded",
+   "valueNow": 1150,
+   "psa10": null,
+   "psa9": null,
+   "psa8": null,
+   "cost": null
+  },
+  {
+   "cardId": "00000000-0000-4000-8000-000000005102",
+   "week": "2026-12-14",
+   "status": "graded",
+   "valueNow": 820,
+   "psa10": null,
+   "psa9": null,
+   "psa8": null,
+   "cost": null
+  },
+  {
+   "cardId": "00000000-0000-4000-8000-000000005103",
+   "week": "2026-12-14",
+   "status": "raw",
+   "valueNow": 40,
+   "psa10": null,
+   "psa9": null,
+   "psa8": null,
+   "cost": null
+  },
+  {
+   "cardId": "00000000-0000-4000-8000-000000005104",
+   "week": "2026-12-14",
+   "status": "at_grader",
+   "valueNow": 150,
+   "psa10": null,
+   "psa9": null,
+   "psa8": null,
+   "cost": null
+  },
+  {
+   "cardId": "00000000-0000-4000-8000-000000005106",
+   "week": "2026-12-14",
+   "status": "graded",
+   "valueNow": 300,
+   "psa10": null,
+   "psa9": null,
+   "psa8": null,
+   "cost": null
+  }
+ ]
+}

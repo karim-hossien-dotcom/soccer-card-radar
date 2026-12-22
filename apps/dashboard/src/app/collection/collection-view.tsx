@@ -13,6 +13,8 @@ import {
 } from "@/lib/vault-scenario";
 import { type ShowFilter, matchesShow, sportCount, isSold } from "@/lib/vault-filter";
 import { soldProfit, soldTotals } from "@/lib/vault-sold";
+import { serialOf, autoGradeText, popView, boardLines } from "@/lib/squad";
+import { fmtDay, matchdayFor, matchdayView, nowChip, type Matchday, type MatchdayPlayer, type MatchLine } from "@/lib/matchday";
 
 type SortKey = "value" | "gain" | "upside" | "cost" | "date" | "name";
 
@@ -23,7 +25,7 @@ const signed = (n: number | null | undefined) => (n === null || n === undefined 
 const tone = (n: number | null | undefined) => (n === null || n === undefined ? "" : n >= 0 ? s.pos : s.neg);
 const storage = () => { try { return window.sessionStorage; } catch { return null; } };
 
-export default function CollectionView({ cards: allCards, weeks, trends, openId }: CollectionData & { openId?: string }) {
+export default function CollectionView({ cards: allCards, weeks, trends, openId, matchday }: CollectionData & { openId?: string; matchday: Matchday }) {
   // V4: sold cards are out of the collection (counts, totals, players, movers). They are listed only under Show: Sold.
   const owned = useMemo(() => allCards.filter((c) => !isSold(c)), [allCards]);
   const soldCount = allCards.length - owned.length;
@@ -118,8 +120,9 @@ export default function CollectionView({ cards: allCards, weeks, trends, openId 
     <div className={s.wrap} ref={wrapRef}>
       <section className={s.hero} aria-label="Collection totals">
         <div className={s.heroHead}>
-          <h1>Vault</h1>
-          <p>{owned.length} cards. Values from 90-day sales, else Card Ladder.</p>
+          <p className={s.kicker}>The Vault</p>
+          <h1>The squad</h1>
+          <p>{owned.length} cards. Values from 90-day sales of the exact card; otherwise an older sale adjusted by the player&apos;s index, or an estimate from the raw price.</p>
         </div>
         <div className={s.heroKpis}>
           {soldView ? (<>
@@ -171,20 +174,25 @@ export default function CollectionView({ cards: allCards, weeks, trends, openId 
         </div>
       </div>
 
+      {/* R2: the squad sheet. One row per card: shirt number (only when the matchday file has one), photo, name, card
+          line, serial chip (only when the card line carries one), grade chip, value. */}
       <section className={s.grid} aria-label="Cards">
         {list.map((c) => {
           const v = scenarioValue(c, scen);
           const g = soldView ? soldProfit(c) : cardGain(c, scen);
           const on = selSet.has(c.id);
-          // V1: the tile is a wrapper; the open button and the select checkbox are siblings (no control inside a button).
+          const kit = matchdayFor(matchday, c.player)?.kitNumber ?? null;
+          const serial = serialOf(c.item, c.printRun);
+          const auto = autoGradeText(c.autoGrade);
+          // V1: the row is a wrapper; the open button and the select checkbox are siblings (no control inside a button).
           return (
-            <div key={c.id} className={`${s.tile} ${on ? s.tileOn : ""}`} data-tile onMouseMove={tilt} onMouseLeave={untilt}>
-            <button type="button" className={s.open} onClick={() => { setZoom(null); setOpen(c); }} aria-label={`${c.player}, ${c.item}`}>
-              <div className={s.label}>
-                <span className={s.labelSet}>{c.item}</span>
-                <span className={s.labelGrade} data-status={c.status}><small>{c.status === "graded" ? c.gradeLabel.split(" ")[0] : STATUS_LABEL[c.status]}</small>{c.status === "graded" ? c.gradeLabel.split(" ").slice(1).join(" ") : "—"}</span>
-              </div>
-              <div
+            <div key={c.id} className={`${s.tile} ${on ? s.tileOn : ""}`} data-tile>
+            <label className={s.pick} title="Select to add up">
+              <input type="checkbox" checked={on} onChange={() => changeSel(toggleSelection(selected, c.id))} aria-label={`Select ${c.player}, ${c.item}`} />
+            </label>
+            <button type="button" className={s.open} onClick={() => { setZoom(null); setOpen(c); }} aria-label={`${c.player}, ${c.item}${kit !== null ? `, shirt number now ${kit}` : ""}`}>
+              <span className={s.kit} aria-hidden="true" data-kit={kit ?? undefined}>{kit ?? ""}</span>
+              <span
                 className={s.shot}
                 onMouseMove={(e) => {
                   if (!c.imagePath || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
@@ -192,22 +200,25 @@ export default function CollectionView({ cards: allCards, weeks, trends, openId 
                 }}
                 onMouseLeave={() => setZoom(null)}
               >
-                {c.imagePath ? <img src={c.imagePath} alt="" loading="lazy" /> : <div className={s.ph}><span>{c.player}</span></div>}
-              </div>
-              <div className={s.meta}>
-                <div className={s.pl}>{c.player}{c.stale && !soldView && <span className={s.staleTag}>stale</span>}</div>
-                <div className={s.nums}>
-                  <span className={s.val}>{soldView ? <>{usd(c.soldFor)}<small>cost {usd(c.cost ?? 0)}</small></> : scen !== "now" && missingGradeValue(c, scen) ? <small data-missing>{noGradeValueText(scen)}</small> : usd(v)}{scen === "now" && c.valueEst ? <small>{estTileTag(c.valueEst)}</small> : null}</span>
-                  <span className={tone(g)}>{signed(g)}</span>
-                </div>
-                {trends[c.id]?.wow ? <div className={`${s.sub} ${tone(trends[c.id].wow)}`}>{signed(trends[c.id].wow)} this week</div> : null}
-                {sort === "date" && <div className={s.sub}>Added {c.dateAdded ?? "date unknown"}</div>}
-                {c.status === "raw" && c.decision && <div className={s.sub}>{c.decision}</div>}
-              </div>
+                {c.imagePath ? <img src={c.imagePath} alt="" loading="lazy" /> : null}
+              </span>
+              <span className={s.meta}>
+                <span className={s.pl}>{c.player}</span>
+                <span className={s.labelSet}>{c.item}</span>
+                {c.stale && !soldView && <span className={s.staleTag}>stale</span>}
+                {trends[c.id]?.wow ? <span className={`${s.sub} ${tone(trends[c.id].wow)}`}>{signed(trends[c.id].wow)} this week</span> : null}
+                {sort === "date" && <span className={s.sub}>Added {c.dateAdded ?? "date unknown"}</span>}
+                {c.status === "raw" && c.decision && <span className={s.sub}>{c.decision}</span>}
+              </span>
+              <span className={s.chips}>
+                {serial && <span className="chip" data-serial>{serial}</span>}
+                <span className="chip chip-ink" data-status={c.status}>{c.gradeLabel}{auto ? ` · Auto ${auto}` : ""}</span>
+              </span>
+              <span className={s.nums}>
+                <span className={s.val}>{soldView ? <>{usd(c.soldFor)}<small>cost {usd(c.cost ?? 0)}</small></> : scen !== "now" && missingGradeValue(c, scen) ? <small data-missing>{noGradeValueText(scen)}</small> : usd(v)}{scen === "now" && c.valueEst ? <small>{estTileTag(c.valueEst)}</small> : null}</span>
+                <span className={`${s.gainLine} ${tone(g)}`}>{signed(g)}</span>
+              </span>
             </button>
-            <label className={s.pick} title="Select to add up">
-              <input type="checkbox" checked={on} onChange={() => changeSel(toggleSelection(selected, c.id))} aria-label={`Select ${c.player}, ${c.item}`} />
-            </label>
             </div>
           );
         })}
@@ -216,24 +227,9 @@ export default function CollectionView({ cards: allCards, weeks, trends, openId 
 
       {zoom && <Zoom {...zoom} />}
       {compsOpen && <CompsPanel cards={cards} inView={list} onClose={() => setCompsOpen(false)} />}
-      {open && <Drawer card={open} series={trends[open.id]?.series ?? []} onClose={closeDrawer} />}
+      {open && <Drawer card={open} series={trends[open.id]?.series ?? []} md={matchdayFor(matchday, open.player)} mdUpdated={matchday.updated} onClose={closeDrawer} />}
     </div>
   );
-}
-
-/** Slab tilt: the tile leans toward the cursor and a light sheen follows it. CSS vars only, no re-render. */
-function tilt(e: React.MouseEvent<HTMLElement>) {
-  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-  const el = e.currentTarget, r = el.getBoundingClientRect();
-  const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-  el.style.setProperty("--ry", `${(x - 0.5) * 10}deg`);
-  el.style.setProperty("--rx", `${(0.5 - y) * 8}deg`);
-  el.style.setProperty("--mx", `${x * 100}%`);
-  el.style.setProperty("--my", `${y * 100}%`);
-}
-function untilt(e: React.MouseEvent<HTMLElement>) {
-  const el = e.currentTarget;
-  for (const k of ["--rx", "--ry", "--mx", "--my"]) el.style.removeProperty(k);
 }
 
 /** Totals count up when they change, so a filter switch reads as movement, not a jump. */
@@ -279,8 +275,9 @@ function Zoom({ src, x, y }: { src: string; x: number; y: number }) {
   );
 }
 
-function Drawer({ card: c, series, onClose }: { card: CollectionCard; series: { week: string; value: number }[]; onClose: () => void }) {
+function Drawer({ card: c, series, md, mdUpdated, onClose }: { card: CollectionCard; series: { week: string; value: number }[]; md: MatchdayPlayer | null; mdUpdated: string | null; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
+  const salesRef = useRef<HTMLHeadingElement>(null);
   const [zoomed, setZoomed] = useState(false);
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -290,6 +287,14 @@ function Drawer({ card: c, series, onClose }: { card: CollectionCard; series: { 
   }, [onClose]);
   const sales = useCompSales(c.id);
   const showScen = c.status === "raw" || c.status === "at_grader";
+  // R2: every block below is built from data the card already has; a block with no data is not rendered.
+  const auto = autoGradeText(c.autoGrade);
+  const serial = serialOf(c.item, c.printRun);
+  const nowComp = vaultComp(c.comps, c.compGrade);
+  const rare = popView(c.pop, c.isAuto);
+  const match = matchdayView(md, mdUpdated);
+  const board = boardLines(c);
+  const chip = nowChip(md); // the big number is decoration (aria-hidden): this chip is its text
   return (
     <div className={s.backdrop} onClick={onClose}>
       <div className={s.drawer} role="dialog" aria-modal aria-label={c.item} tabIndex={-1} ref={ref} onClick={(e) => e.stopPropagation()}>
@@ -299,11 +304,62 @@ function Drawer({ card: c, series, onClose }: { card: CollectionCard; series: { 
             <img src={c.imagePath} alt={c.item} />
           </div>
         )}
-        <h2>{c.player}</h2>
-        <p className={s.full}>{c.item}</p>
+        <div className={s.dhead} data-has-kit={md?.kitNumber != null ? "" : undefined}>
+          {md?.kitNumber != null && <div className={s.heroNum} aria-hidden="true" data-kit={md.kitNumber}>{md.kitNumber}</div>}
+          {chip && <div className={s.chips}><span className="chip" data-club>{chip}</span></div>}
+          <h2>{c.player}</h2>
+          <p className={s.full}>{c.item}</p>
+        </div>
+        <dl className={s.strip} data-strip>
+          {serial && <div><dt>Serial</dt><dd>{serial}</dd></div>}
+          <div><dt>Card grade</dt><dd>{c.gradeLabel}</dd></div>
+          {auto && <div><dt>Autograph</dt><dd>{auto}</dd></div>}
+          {c.cert && <div><dt>Cert</dt><dd className={s.cert}>{c.cert}</dd></div>}
+        </dl>
+        <div className={s.valueRow}>
+          <div data-value>
+            <div className={s.cellLbl}>Value</div>
+            <div className={s.bigVal}>{usd(c.valueNow, 2)}</div>
+            {c.valueEst && <div className={s.valSrc}>{estDrawerText(c.valueNow, c.valueEst)}</div>}
+            <div className={`${s.valSrc} ${c.stale ? s.warn : ""}`}>{c.compAsOf ? `${nowComp ? `${compLabel(nowComp)} · ` : ""}${c.compGrade} comp, ${fmtDay(c.compAsOf)}${c.stale ? " (stale)" : ""}` : "no comp yet"}</div>
+          </div>
+          <div className={s.actions}>
+            {c.status !== "sold" && <a className="btn btn-primary" href={`/collection/${encodeURIComponent(c.id)}/share`}>Share this card</a>}
+            <button type="button" className="btn" onClick={() => salesRef.current?.scrollIntoView({ block: "start" })}>See the sales</button>
+          </div>
+        </div>
+        {rare && (
+          <article className={s.block} data-block="rare">
+            <h3>How rare</h3>
+            <p>{rare.sentence}</p>
+            {rare.segments.length > 0 && (
+              <div className={s.bar} role="img" aria-label={rare.barLabel}>
+                {rare.segments.map((g) => <div key={g.key} data-seg={g.key} style={{ flexGrow: g.count }}><span>{g.label}</span></div>)}
+              </div>
+            )}
+            <p className={s.cap}>{rare.caption}</p>
+          </article>
+        )}
+        {match && (
+          <article className={s.block} data-block="matchday">
+            <h3>Matchday</h3>
+            <div className={s.matches}>
+              {match.last && <Match line={match.last} />}
+              {match.next && <Match line={match.next} next />}
+            </div>
+            {match.status && <p><span className={s.cellLbl}>Status</span> {match.status}</p>}
+            {match.caption && <p className={s.cap}>{match.caption}</p>}
+          </article>
+        )}
+        {board.length > 0 && (
+          <article className={`${s.block} ${s.board}`} data-block="board">
+            <h3>On the board</h3>
+            <ul>
+              {board.map((b, i) => <li key={i}>{b.label}{b.ref && <>{" · "}{b.href ? <a href={b.href} target="_blank" rel="noopener noreferrer">{b.ref}</a> : b.ref}</>}</li>)}
+            </ul>
+          </article>
+        )}
         <table className={s.tbl}><tbody>
-          <tr><td>Grade</td><td>{c.gradeLabel}</td></tr>
-          {c.cert && <tr><td>Cert</td><td>{c.cert}</td></tr>}
           {c.qty > 1 && <tr><td>Quantity</td><td>{c.qty}</td></tr>}
           {c.submissionId && <tr><td>PSA order</td><td>{c.submissionId}</td></tr>}
           <tr><td>Status</td><td>{STATUS_LABEL[c.status]}</td></tr>
@@ -311,9 +367,6 @@ function Drawer({ card: c, series, onClose }: { card: CollectionCard; series: { 
           <tr><td>Cost basis</td><td>{usd(c.cost, 2)}</td></tr>
           {c.status === "sold" && <tr><td>Sold for</td><td>{usd(c.soldFor, 2)}</td></tr>}
           {c.status === "sold" && <tr><td>Profit</td><td className={tone(soldProfit(c))}>{soldProfit(c) !== null ? signed(soldProfit(c)!) : "—"}</td></tr>}
-          <tr><td>Value now</td><td>{estDrawerText(c.valueNow, c.valueEst)}</td></tr>
-          <tr><td>Priced</td><td className={c.stale ? s.warn : undefined}>{c.compAsOf ? `${c.compGrade} comp, ${c.compAsOf}${c.stale ? " (stale)" : ""}` : "no comp yet"}</td></tr>
-          {c.pop && <tr><td>PSA pop</td><td>{c.pop.gem10 ?? "—"} PSA 10 of {c.pop.total ?? "—"} graded{c.pop.gemRate !== null ? ` (${Math.round(c.pop.gemRate * 100)}% gem)` : ""}</td></tr>}
           <tr><td>Gain or loss now</td><td className={tone(c.valueNow !== null && c.cost !== null ? c.valueNow - c.cost : null)}>{c.valueNow !== null && c.cost !== null ? signed(c.valueNow - c.cost) : "—"}</td></tr>
         </tbody></table>
         {series.length >= 2 && <Spark series={series} />}
@@ -331,7 +384,7 @@ function Drawer({ card: c, series, onClose }: { card: CollectionCard; series: { 
         {c.maxBid !== null && showScen && (
           <p className={s.note}>Snipe max bid for another copy: {usd(c.maxBid, 2)} (expected value if graded, after selling and grading fees, ÷ your target multiple, capped at a share of the raw price). This is the Vault&apos;s own number; the Snipe tab&apos;s watchlist max follows a different rule.</p>
         )}
-        <h3>Price records</h3>
+        <h3 ref={salesRef}>Price records</h3>
         <table className={`${s.tbl} ${s.records}`}><tbody>
           {c.comps.map((p, i) => (
             <Fragment key={i}>
@@ -348,6 +401,19 @@ function Drawer({ card: c, series, onClose }: { card: CollectionCard; series: { 
         </>)}
         {c.notes && <p className={s.note}>{c.notes}</p>}
       </div>
+    </div>
+  );
+}
+
+function Match({ line, next = false }: { line: MatchLine; next?: boolean }) {
+  return (
+    <div className={s.match} data-match={next ? "next" : "last"}>
+      <div>
+        <div className={`${s.cellLbl} ${next ? s.nextLbl : ""}`}>{line.label}</div>
+        <div className={s.fixture}>{line.fixture}</div>
+        {line.detail && <div className={s.cap}>{line.detail}</div>}
+      </div>
+      {line.right && <div className={s.matchNum}>{line.right}</div>}
     </div>
   );
 }
