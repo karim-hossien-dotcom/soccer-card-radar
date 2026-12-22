@@ -30,8 +30,8 @@
      "games": [
       {
        "date": "2026-12-21",
-       "opponent": "Chelsea (away)",
-       "score": "Chelsea 0-2 Aston Villa",
+       "opponent": "Chelsea",
+       "score": "0-2",
        "rating": 8.5,
        "minutes": 78,
        "goals": 0,
@@ -40,8 +40,8 @@
       },
       {
        "date": "2026-12-13",
-       "opponent": "Coventry City (away)",
-       "score": "Coventry City 0-6 Aston Villa",
+       "opponent": "Coventry City",
+       "score": "0-6",
        "rating": 8.7,
        "minutes": 56,
        "goals": 1,
@@ -50,8 +50,8 @@
       },
       {
        "date": "2026-12-05",
-       "opponent": "Crystal Palace (home)",
-       "score": "Aston Villa 3-3 Crystal Palace",
+       "opponent": "Crystal Palace",
+       "score": "3-3",
        "rating": 7.0,
        "minutes": 45,
        "goals": 0,
@@ -60,8 +60,8 @@
       },
       {
        "date": "2026-12-02",
-       "opponent": "Everton (home)",
-       "score": "Aston Villa 2-1 Everton",
+       "opponent": "Everton",
+       "score": "2-1",
        "rating": 6.9,
        "minutes": 85,
        "goals": 0,
@@ -70,8 +70,8 @@
       },
       {
        "date": "2026-11-28",
-       "opponent": "Ipswich Town (away)",
-       "score": "Ipswich Town 2-2 Aston Villa",
+       "opponent": "Ipswich Town",
+       "score": "2-2",
        "rating": 8.5,
        "minutes": 90,
        "goals": 0,
@@ -139,8 +139,8 @@
      "games": [
       {
        "date": "2026-12-20",
-       "opponent": "Ipswich Town (home)",
-       "score": "Brighton & Hove Albion 4-0 Ipswich Town",
+       "opponent": "Ipswich Town",
+       "score": "4-0",
        "rating": 8.1,
        "minutes": 90,
        "goals": 0,
@@ -149,8 +149,8 @@
       },
       {
        "date": "2026-12-13",
-       "opponent": "Everton (home)",
-       "score": "Brighton & Hove Albion 2-1 Everton",
+       "opponent": "Everton",
+       "score": "2-1",
        "rating": 8.5,
        "minutes": 90,
        "goals": 0,
@@ -159,8 +159,8 @@
       },
       {
        "date": "2026-12-05",
-       "opponent": "Nottingham Forest (away)",
-       "score": "Nottingham Forest 0-0 Brighton & Hove Albion",
+       "opponent": "Nottingham Forest",
+       "score": "0-0",
        "rating": 8.1,
        "minutes": 90,
        "goals": 0,
@@ -169,8 +169,8 @@
       },
       {
        "date": "2026-12-02",
-       "opponent": "AFC Bournemouth (away)",
-       "score": "AFC Bournemouth 0-0 Brighton & Hove Albion",
+       "opponent": "AFC Bournemouth",
+       "score": "0-0",
        "rating": 7.6,
        "minutes": 90,
        "goals": 0,
@@ -179,8 +179,8 @@
       },
       {
        "date": "2026-11-29",
-       "opponent": "Newcastle United (home)",
-       "score": "Brighton & Hove Albion 0-1 Newcastle United",
+       "opponent": "Newcastle United",
+       "score": "0-1",
        "rating": 6.1,
        "minutes": 44,
        "goals": 0,
@@ -253,8 +253,8 @@
      "games": [
       {
        "date": "2026-12-19",
-       "opponent": "Tottenham Hotspur (home)",
-       "score": "Liverpool 2-1 Tottenham Hotspur",
+       "opponent": "Tottenham Hotspur",
+       "score": "2-1",
        "rating": 7.6,
        "minutes": 90,
        "goals": 0,
@@ -263,8 +263,8 @@
       },
       {
        "date": "2026-12-12",
-       "opponent": "Leeds United (home)",
-       "score": "Liverpool 0-0 Leeds United",
+       "opponent": "Leeds United",
+       "score": "0-0",
        "rating": 7.6,
        "minutes": 90,
        "goals": 0,
@@ -273,8 +273,8 @@
       },
       {
        "date": "2026-12-05",
-       "opponent": "Chelsea (away)",
-       "score": "Chelsea 3-0 Liverpool",
+       "opponent": "Chelsea",
+       "score": "3-0",
        "rating": 6.0,
        "minutes": 90,
        "goals": 0,
@@ -283,8 +283,8 @@
       },
       {
        "date": "2026-12-02",
-       "opponent": "Sunderland (home)",
-       "score": "Liverpool 2-1 Sunderland",
+       "opponent": "Sunderland",
+       "score": "2-1",
        "rating": 7.7,
        "minutes": 90,
        "goals": 0,
@@ -293,8 +293,8 @@
       },
       {
        "date": "2026-11-29",
-       "opponent": "Everton (away)",
-       "score": "Everton 1-1 Liverpool",
+       "opponent": "Everton",
+       "score": "1-1",
        "rating": 7.4,
        "minutes": 90,
        "goals": 0,
@@ -352,8 +352,8 @@
      "games": [
       {
        "date": "2026-12-21",
-       "opponent": "Chelsea (away)",
-       "score": "Chelsea 0-2 Aston Villa",
+       "opponent": "Chelsea",
+       "score": "0-2",
        "rating": 8.8,
        "minutes": 73,
        "goals": 2,
@@ -362,8 +362,8 @@
       },
       {
        "date": "2026-12-13",
-       "opponent": "Coventry City (away)",
-       "score": "Coventry City 0-6 Aston Villa",
+       "opponent": "Coventry City",
+       "score": "0-6",
        "rating": 8.6,
        "minutes": 15,
        "goals": 2,
@@ -372,8 +372,8 @@
       },
       {
        "date": "2026-12-05",
-       "opponent": "Crystal Palace (home)",
-       "score": "Aston Villa 3-3 Crystal Palace",
+       "opponent": "Crystal Palace",
+       "score": "3-3",
        "rating": 8.0,
        "minutes": 45,
        "goals": 1,
@@ -382,8 +382,8 @@
       },
       {
        "date": "2026-12-02",
-       "opponent": "Everton (home)",
-       "score": "Aston Villa 2-1 Everton",
+       "opponent": "Everton",
+       "score": "2-1",
        "rating": 6.9,
        "minutes": 45,
        "goals": 0,
@@ -392,8 +392,8 @@
       },
       {
        "date": "2026-11-28",
-       "opponent": "Ipswich Town (away)",
-       "score": "Ipswich Town 2-2 Aston Villa",
+       "opponent": "Ipswich Town",
+       "score": "2-2",
        "rating": 7.8,
        "minutes": 68,
        "goals": 1,
@@ -496,8 +496,8 @@
      "games": [
       {
        "date": "2026-12-14",
-       "opponent": "Hull City (away)",
-       "score": "Hull City 2-0 Tottenham Hotspur",
+       "opponent": "Hull City",
+       "score": "2-0",
        "rating": 6.5,
        "minutes": 80,
        "goals": 0,
@@ -506,8 +506,8 @@
       },
       {
        "date": "2026-12-06",
-       "opponent": "Arsenal (home)",
-       "score": "Tottenham Hotspur 1-1 Arsenal",
+       "opponent": "Arsenal",
+       "score": "1-1",
        "rating": null,
        "minutes": 1,
        "goals": 0,
@@ -516,8 +516,8 @@
       },
       {
        "date": "2026-12-03",
-       "opponent": "Fulham (home)",
-       "score": "Tottenham Hotspur 1-1 Fulham",
+       "opponent": "Fulham",
+       "score": "1-1",
        "rating": 7.4,
        "minutes": 90,
        "goals": 0,
@@ -526,8 +526,8 @@
       },
       {
        "date": "2026-11-29",
-       "opponent": "Sunderland (away)",
-       "score": "Sunderland 0-2 Tottenham Hotspur",
+       "opponent": "Sunderland",
+       "score": "0-2",
        "rating": 7.7,
        "minutes": 90,
        "goals": 0,
@@ -536,8 +536,8 @@
       },
       {
        "date": "2026-11-21",
-       "opponent": "Ipswich Town (home)",
-       "score": "Tottenham Hotspur 2-0 Ipswich Town",
+       "opponent": "Ipswich Town",
+       "score": "2-0",
        "rating": null,
        "minutes": 1,
        "goals": 0,
@@ -596,8 +596,8 @@
      "games": [
       {
        "date": "2026-12-19",
-       "opponent": "Sevilla (away)",
-       "score": "Sevilla 4-0 Racing Santander",
+       "opponent": "Sevilla",
+       "score": "4-0",
        "rating": 6.6,
        "minutes": 85,
        "goals": 0,
@@ -606,8 +606,8 @@
       },
       {
        "date": "2026-12-12",
-       "opponent": "Real Betis (away)",
-       "score": "Real Betis 1-1 Racing Santander",
+       "opponent": "Real Betis",
+       "score": "1-1",
        "rating": 8.1,
        "minutes": 89,
        "goals": 1,
@@ -616,8 +616,8 @@
       },
       {
        "date": "2026-12-05",
-       "opponent": "Deportivo La Coruna (home)",
-       "score": "Racing Santander 1-2 Deportivo La Coruna",
+       "opponent": "Deportivo La Coruna",
+       "score": "1-2",
        "rating": 6.2,
        "minutes": 90,
        "goals": 0,
@@ -626,8 +626,8 @@
       },
       {
        "date": "2026-11-27",
-       "opponent": "Levante (away)",
-       "score": "Levante 1-3 Racing Santander",
+       "opponent": "Levante",
+       "score": "1-3",
        "rating": 8.2,
        "minutes": 89,
        "goals": 1,
@@ -636,8 +636,8 @@
       },
       {
        "date": "2026-11-22",
-       "opponent": "Real Sociedad (home)",
-       "score": "Racing Santander 3-2 Real Sociedad",
+       "opponent": "Real Sociedad",
+       "score": "3-2",
        "rating": 9.1,
        "minutes": 86,
        "goals": 2,
@@ -725,8 +725,8 @@
      "games": [
       {
        "date": "2026-12-12",
-       "opponent": "Málaga (away)",
-       "score": "Málaga 0-6 Barcelona",
+       "opponent": "Málaga",
+       "score": "0-6",
        "rating": 6.6,
        "minutes": 45,
        "goals": 0,
@@ -735,8 +735,8 @@
       },
       {
        "date": "2026-11-22",
-       "opponent": "Villarreal (home)",
-       "score": "Barcelona 3-2 Villarreal",
+       "opponent": "Villarreal",
+       "score": "3-2",
        "rating": 7.4,
        "minutes": 89,
        "goals": 0,
@@ -745,8 +745,8 @@
       },
       {
        "date": "2026-11-08",
-       "opponent": "Atlético Madrid (away)",
-       "score": "Atlético Madrid 1-2 Barcelona",
+       "opponent": "Atlético Madrid",
+       "score": "1-2",
        "rating": 7.6,
        "minutes": 74,
        "goals": 0,
@@ -755,8 +755,8 @@
       },
       {
        "date": "2026-10-31",
-       "opponent": "Deportivo Alavés (home)",
-       "score": "Barcelona 6-1 Alavés",
+       "opponent": "Deportivo Alavés",
+       "score": "6-1",
        "rating": 6.8,
        "minutes": 45,
        "goals": 0,
@@ -765,8 +765,8 @@
       },
       {
        "date": "2026-10-10",
-       "opponent": "Getafe (home)",
-       "score": "Barcelona 3-0 Getafe",
+       "opponent": "Getafe",
+       "score": "3-0",
        "rating": 6.2,
        "minutes": 19,
        "goals": 0,
@@ -829,8 +829,8 @@
      "games": [
       {
        "date": "2026-12-19",
-       "opponent": "Barcelona (away)",
-       "score": "Barcelona 3-0 Real Sociedad",
+       "opponent": "Barcelona",
+       "score": "3-0",
        "rating": 6.1,
        "minutes": 90,
        "goals": 0,
@@ -839,8 +839,8 @@
       },
       {
        "date": "2026-12-13",
-       "opponent": "Getafe (home)",
-       "score": "Real Sociedad 2-0 Getafe",
+       "opponent": "Getafe",
+       "score": "2-0",
        "rating": 7.4,
        "minutes": 90,
        "goals": 0,
@@ -849,8 +849,8 @@
       },
       {
        "date": "2026-12-05",
-       "opponent": "Villarreal (away)",
-       "score": "Villarreal 3-1 Real Sociedad",
+       "opponent": "Villarreal",
+       "score": "3-1",
        "rating": 6.2,
        "minutes": 62,
        "goals": 0,
@@ -859,8 +859,8 @@
       },
       {
        "date": "2026-12-02",
-       "opponent": "Real Madrid (home)",
-       "score": "Real Sociedad 0-4 Real Madrid",
+       "opponent": "Real Madrid",
+       "score": "0-4",
        "rating": 5.7,
        "minutes": 90,
        "goals": 0,
@@ -869,8 +869,8 @@
       },
       {
        "date": "2026-11-29",
-       "opponent": "Sevilla (home)",
-       "score": "Real Sociedad 2-4 Sevilla",
+       "opponent": "Sevilla",
+       "score": "2-4",
        "rating": 6.9,
        "minutes": 90,
        "goals": 0,
@@ -928,8 +928,8 @@
      "games": [
       {
        "date": "2026-12-19",
-       "opponent": "Osasuna (away)",
-       "score": "Osasuna 1-3 Villarreal",
+       "opponent": "Osasuna",
+       "score": "1-3",
        "rating": 6.2,
        "minutes": null,
        "goals": 0,
@@ -938,8 +938,8 @@
       },
       {
        "date": "2026-12-12",
-       "opponent": "Rayo Vallecano (home)",
-       "score": "Villarreal 2-0 Rayo Vallecano",
+       "opponent": "Rayo Vallecano",
+       "score": "2-0",
        "rating": 7.7,
        "minutes": null,
        "goals": 0,
@@ -948,8 +948,8 @@
       },
       {
        "date": "2026-12-05",
-       "opponent": "Real Sociedad (home)",
-       "score": "Villarreal 3-1 Real Sociedad",
+       "opponent": "Real Sociedad",
+       "score": "3-1",
        "rating": 6.8,
        "minutes": 68,
        "goals": 0,
@@ -958,8 +958,8 @@
       },
       {
        "date": "2026-11-29",
-       "opponent": "Celta Vigo (away)",
-       "score": "Celta Vigo 1-2 Villarreal",
+       "opponent": "Celta Vigo",
+       "score": "1-2",
        "rating": 6.9,
        "minutes": 90,
        "goals": 0,
@@ -968,8 +968,8 @@
       },
       {
        "date": "2026-11-22",
-       "opponent": "Barcelona (away)",
-       "score": "Barcelona 3-2 Villarreal",
+       "opponent": "Barcelona",
+       "score": "3-2",
        "rating": 5.9,
        "minutes": 25,
        "goals": 0,
@@ -1052,8 +1052,8 @@
      "games": [
       {
        "date": "2026-11-27",
-       "opponent": "Levante (away)",
-       "score": "Levante 1-3 Racing Santander",
+       "opponent": "Levante",
+       "score": "1-3",
        "rating": 8.6,
        "minutes": 29,
        "goals": 2,
@@ -1062,8 +1062,8 @@
       },
       {
        "date": "2026-11-22",
-       "opponent": "Real Sociedad (home)",
-       "score": "Racing Santander 3-2 Real Sociedad",
+       "opponent": "Real Sociedad",
+       "score": "3-2",
        "rating": 6.6,
        "minutes": 14,
        "goals": 0,
@@ -1072,8 +1072,8 @@
       },
       {
        "date": "2026-11-07",
-       "opponent": "Málaga (away)",
-       "score": "Málaga 1-2 Racing Santander",
+       "opponent": "Málaga",
+       "score": "1-2",
        "rating": 6.6,
        "minutes": 45,
        "goals": 0,
@@ -1082,8 +1082,8 @@
       },
       {
        "date": "2026-11-01",
-       "opponent": "Real Madrid (home)",
-       "score": "Racing Santander 0-3 Real Madrid",
+       "opponent": "Real Madrid",
+       "score": "0-3",
        "rating": 6.5,
        "minutes": 30,
        "goals": 0,
@@ -1093,7 +1093,7 @@
       {
        "date": "2026-10-24",
        "opponent": "Espanyol",
-       "score": "2-1 (FotMob row; home side and winner not confirmed)",
+       "score": "2-1",
        "rating": 6.4,
        "minutes": 23,
        "goals": 0,
@@ -1188,7 +1188,7 @@
       {
        "date": "2026-12-18",
        "opponent": "Lecce",
-       "score": "Lecce 1-5 Inter",
+       "score": "1-5",
        "rating": 8.4,
        "minutes": 76,
        "goals": 1,
@@ -1198,7 +1198,7 @@
       {
        "date": "2026-12-13",
        "opponent": "Torino",
-       "score": "Inter 3-3 Torino",
+       "score": "3-3",
        "rating": 6.6,
        "minutes": 90,
        "goals": 0,
@@ -1208,7 +1208,7 @@
       {
        "date": "2026-12-05",
        "opponent": "Frosinone",
-       "score": "Frosinone 4-4 Inter",
+       "score": "4-4",
        "rating": 8.7,
        "minutes": 34,
        "goals": 2,
@@ -1218,7 +1218,7 @@
       {
        "date": "2026-11-28",
        "opponent": "Genoa",
-       "score": "Inter 4-0 Genoa",
+       "score": "4-0",
        "rating": 6.5,
        "minutes": 31,
        "goals": 0,
@@ -1228,7 +1228,7 @@
       {
        "date": "2026-11-22",
        "opponent": "Atalanta",
-       "score": "Atalanta 4-4 Inter",
+       "score": "4-4",
        "rating": 9.6,
        "minutes": 77,
        "goals": 3,
@@ -1312,7 +1312,7 @@
       {
        "date": "2026-12-20",
        "opponent": "Fiorentina",
-       "score": "Fiorentina 1-3 Bologna",
+       "score": "1-3",
        "rating": 8.2,
        "minutes": 88,
        "goals": 0,
@@ -1322,7 +1322,7 @@
       {
        "date": "2026-11-27",
        "opponent": "Venezia",
-       "score": "0-0 (venue not confirmed)",
+       "score": "0-0",
        "rating": 6.6,
        "minutes": 56,
        "goals": 0,
@@ -1332,7 +1332,7 @@
       {
        "date": "2026-11-22",
        "opponent": "Udinese",
-       "score": "1-1 (venue not confirmed)",
+       "score": "1-1",
        "rating": 6.1,
        "minutes": 11,
        "goals": 0,
@@ -1342,7 +1342,7 @@
       {
        "date": "2026-11-07",
        "opponent": "Parma",
-       "score": "Parma 1-2 Bologna",
+       "score": "1-2",
        "rating": 7.2,
        "minutes": 64,
        "goals": 0,
@@ -1352,7 +1352,7 @@
       {
        "date": "2026-10-31",
        "opponent": "Monza",
-       "score": "Bologna 2-1 Monza",
+       "score": "2-1",
        "rating": 6.3,
        "minutes": 26,
        "goals": 0,
@@ -1416,7 +1416,7 @@
       {
        "date": "2026-12-20",
        "opponent": "Bologna",
-       "score": "Fiorentina 1-3 Bologna",
+       "score": "1-3",
        "rating": 7.4,
        "minutes": 73,
        "goals": 0,
@@ -1426,7 +1426,7 @@
       {
        "date": "2026-12-13",
        "opponent": "Parma",
-       "score": "Parma 1-0 Fiorentina",
+       "score": "1-0",
        "rating": 7.4,
        "minutes": 90,
        "goals": 0,
@@ -1436,7 +1436,7 @@
       {
        "date": "2026-12-07",
        "opponent": "Cagliari",
-       "score": "Fiorentina 3-1 Cagliari",
+       "score": "3-1",
        "rating": 8.3,
        "minutes": 90,
        "goals": 0,
@@ -1446,7 +1446,7 @@
       {
        "date": "2026-11-29",
        "opponent": "Udinese",
-       "score": "Udinese 1-0 Fiorentina",
+       "score": "1-0",
        "rating": 6.7,
        "minutes": 90,
        "goals": 0,
@@ -1456,7 +1456,7 @@
       {
        "date": "2026-11-23",
        "opponent": "Monza",
-       "score": "Monza 3-0 Fiorentina",
+       "score": "3-0",
        "rating": 8.3,
        "minutes": 90,
        "goals": 0,
@@ -1510,7 +1510,7 @@
       {
        "date": "2026-12-11",
        "opponent": "Udinese",
-       "score": "Udinese 2-3 Frosinone",
+       "score": "2-3",
        "rating": 5.9,
        "minutes": 19,
        "goals": 0,
@@ -1520,7 +1520,7 @@
       {
        "date": "2026-12-05",
        "opponent": "Inter",
-       "score": "Frosinone 4-4 Inter",
+       "score": "4-4",
        "rating": 5.9,
        "minutes": 21,
        "goals": 0,
@@ -1530,7 +1530,7 @@
       {
        "date": "2026-11-01",
        "opponent": "Torino",
-       "score": "Frosinone 2-0 Torino",
+       "score": "2-0",
        "rating": 6.2,
        "minutes": 30,
        "goals": 0,
@@ -1540,7 +1540,7 @@
       {
        "date": "2026-10-29",
        "opponent": "Lecce",
-       "score": "Frosinone 5-1 Lecce",
+       "score": "5-1",
        "rating": 7.8,
        "minutes": 70,
        "goals": 1,
@@ -1550,7 +1550,7 @@
       {
        "date": "2026-10-25",
        "opponent": "Atalanta",
-       "score": "Atalanta 4-4 Frosinone",
+       "score": "4-4",
        "rating": 6.3,
        "minutes": 90,
        "goals": 0,
@@ -1604,7 +1604,7 @@
       {
        "date": "2026-12-19",
        "opponent": "Como",
-       "score": "Milan 1-1 Como",
+       "score": "1-1",
        "rating": 6.8,
        "minutes": 85,
        "goals": 0,
@@ -1614,7 +1614,7 @@
       {
        "date": "2026-12-13",
        "opponent": "Napoli",
-       "score": "Napoli 1-1 Milan",
+       "score": "1-1",
        "rating": 6.6,
        "minutes": 24,
        "goals": 0,
@@ -1624,7 +1624,7 @@
       {
        "date": "2026-12-06",
        "opponent": "Parma",
-       "score": "Milan 1-0 Parma",
+       "score": "1-0",
        "rating": 6.7,
        "minutes": 34,
        "goals": 0,
@@ -1634,7 +1634,7 @@
       {
        "date": "2026-11-30",
        "opponent": "Cagliari",
-       "score": "Cagliari 0-1 Milan",
+       "score": "0-1",
        "rating": 6.8,
        "minutes": 18,
        "goals": 0,
@@ -1644,7 +1644,7 @@
       {
        "date": "2026-11-22",
        "opponent": "Frosinone",
-       "score": "Milan 5-1 Frosinone",
+       "score": "5-1",
        "rating": 6.9,
        "minutes": 39,
        "goals": 1,
@@ -1708,8 +1708,8 @@
      "games": [
       {
        "date": "2026-12-19",
-       "opponent": "Mainz 05 (away)",
-       "score": "Mainz 05 2-2 1. FC Köln",
+       "opponent": "Mainz 05",
+       "score": "2-2",
        "rating": 7.8,
        "minutes": 90,
        "goals": 1,
@@ -1718,8 +1718,8 @@
       },
       {
        "date": "2026-12-12",
-       "opponent": "RB Leipzig (home)",
-       "score": "1. FC Köln 4-1 RB Leipzig",
+       "opponent": "RB Leipzig",
+       "score": "4-1",
        "rating": 9.2,
        "minutes": 76,
        "goals": 1,
@@ -1728,8 +1728,8 @@
       },
       {
        "date": "2026-12-05",
-       "opponent": "Augsburg (away)",
-       "score": "Augsburg 2-0 1. FC Köln",
+       "opponent": "Augsburg",
+       "score": "2-0",
        "rating": 6.8,
        "minutes": 90,
        "goals": 0,
@@ -1738,8 +1738,8 @@
       },
       {
        "date": "2026-11-28",
-       "opponent": "Elversberg (home)",
-       "score": "1. FC Köln 5-0 Elversberg",
+       "opponent": "Elversberg",
+       "score": "5-0",
        "rating": 9.1,
        "minutes": 78,
        "goals": 2,
@@ -1748,8 +1748,8 @@
       },
       {
        "date": "2026-11-20",
-       "opponent": "Bayern München (away)",
-       "score": "Bayern München 1-1 1. FC Köln",
+       "opponent": "Bayern München",
+       "score": "1-1",
        "rating": 7.3,
        "minutes": 85,
        "goals": 0,
@@ -1822,8 +1822,8 @@
      "games": [
       {
        "date": "2026-12-19",
-       "opponent": "Bayer Leverkusen (away)",
-       "score": "Bayer Leverkusen 4-1 Eintracht Frankfurt",
+       "opponent": "Bayer Leverkusen",
+       "score": "4-1",
        "rating": 7.9,
        "minutes": 90,
        "goals": 0,
@@ -1832,8 +1832,8 @@
       },
       {
        "date": "2026-12-12",
-       "opponent": "Borussia Mönchengladbach (away)",
-       "score": "Borussia Mönchengladbach 2-2 Eintracht Frankfurt",
+       "opponent": "Borussia Mönchengladbach",
+       "score": "2-2",
        "rating": 8.1,
        "minutes": 90,
        "goals": 0,
@@ -1842,8 +1842,8 @@
       },
       {
        "date": "2026-12-05",
-       "opponent": "Werder Bremen (home)",
-       "score": "Eintracht Frankfurt 2-1 Werder Bremen",
+       "opponent": "Werder Bremen",
+       "score": "2-1",
        "rating": 7.2,
        "minutes": 90,
        "goals": 0,
@@ -1852,8 +1852,8 @@
       },
       {
        "date": "2026-11-07",
-       "opponent": "Paderborn (away)",
-       "score": "Paderborn 2-2 Eintracht Frankfurt",
+       "opponent": "Paderborn",
+       "score": "2-2",
        "rating": 6.6,
        "minutes": 64,
        "goals": 0,
@@ -1862,8 +1862,8 @@
       },
       {
        "date": "2026-11-01",
-       "opponent": "Hamburger SV (home)",
-       "score": "Eintracht Frankfurt 3-1 Hamburger SV",
+       "opponent": "Hamburger SV",
+       "score": "3-1",
        "rating": 7.8,
        "minutes": 89,
        "goals": 0,
@@ -1981,8 +1981,8 @@
      "games": [
       {
        "date": "2026-12-19",
-       "opponent": "RB Leipzig (away)",
-       "score": "RB Leipzig 2-0 Borussia Dortmund",
+       "opponent": "RB Leipzig",
+       "score": "2-0",
        "rating": 6.9,
        "minutes": 90,
        "goals": 0,
@@ -1991,8 +1991,8 @@
       },
       {
        "date": "2026-12-12",
-       "opponent": "Augsburg (home)",
-       "score": "Borussia Dortmund 4-2 Augsburg",
+       "opponent": "Augsburg",
+       "score": "4-2",
        "rating": 7.2,
        "minutes": 90,
        "goals": 0,
@@ -2001,8 +2001,8 @@
       },
       {
        "date": "2026-12-06",
-       "opponent": "Schalke 04 (away)",
-       "score": "Schalke 04 0-1 Borussia Dortmund",
+       "opponent": "Schalke 04",
+       "score": "0-1",
        "rating": 6.7,
        "minutes": 69,
        "goals": 0,
@@ -2011,8 +2011,8 @@
       },
       {
        "date": "2026-11-29",
-       "opponent": "Bayer Leverkusen (home)",
-       "score": "Borussia Dortmund 1-2 Bayer Leverkusen",
+       "opponent": "Bayer Leverkusen",
+       "score": "1-2",
        "rating": 7.2,
        "minutes": 70,
        "goals": 0,
@@ -2021,8 +2021,8 @@
       },
       {
        "date": "2026-11-21",
-       "opponent": "Borussia Mönchengladbach (away)",
-       "score": "Borussia Mönchengladbach 0-1 Borussia Dortmund",
+       "opponent": "Borussia Mönchengladbach",
+       "score": "0-1",
        "rating": 7.0,
        "minutes": 60,
        "goals": 0,
@@ -2125,8 +2125,8 @@
      "games": [
       {
        "date": "2026-12-18",
-       "opponent": "Werder Bremen (home)",
-       "score": "Bayern München 2-0 Werder Bremen",
+       "opponent": "Werder Bremen",
+       "score": "2-0",
        "rating": 7.2,
        "minutes": 81,
        "goals": 0,
@@ -2135,8 +2135,8 @@
       },
       {
        "date": "2026-12-13",
-       "opponent": "Hoffenheim (away)",
-       "score": "Hoffenheim 3-1 Bayern München",
+       "opponent": "Hoffenheim",
+       "score": "3-1",
        "rating": 7.5,
        "minutes": 84,
        "goals": 0,
@@ -2145,8 +2145,8 @@
       },
       {
        "date": "2026-12-04",
-       "opponent": "Paderborn (home)",
-       "score": "Bayern München 1-0 Paderborn",
+       "opponent": "Paderborn",
+       "score": "1-0",
        "rating": 7.8,
        "minutes": 59,
        "goals": 0,
@@ -2155,8 +2155,8 @@
       },
       {
        "date": "2026-11-28",
-       "opponent": "Hamburger SV (away)",
-       "score": "Hamburger SV 0-0 Bayern München",
+       "opponent": "Hamburger SV",
+       "score": "0-0",
        "rating": 6.6,
        "minutes": 52,
        "goals": 0,
@@ -2165,8 +2165,8 @@
       },
       {
        "date": "2026-11-20",
-       "opponent": "1. FC Köln (home)",
-       "score": "Bayern München 1-1 1. FC Köln",
+       "opponent": "1. FC Köln",
+       "score": "1-1",
        "rating": 6.9,
        "minutes": 90,
        "goals": 0,
@@ -2224,8 +2224,8 @@
      "games": [
       {
        "date": "2026-12-19",
-       "opponent": "Borussia Dortmund (home)",
-       "score": "RB Leipzig 2-0 Borussia Dortmund",
+       "opponent": "Borussia Dortmund",
+       "score": "2-0",
        "rating": null,
        "minutes": null,
        "goals": 0,
@@ -2234,8 +2234,8 @@
       },
       {
        "date": "2026-12-12",
-       "opponent": "1. FC Köln (away)",
-       "score": "1. FC Köln 4-1 RB Leipzig",
+       "opponent": "1. FC Köln",
+       "score": "4-1",
        "rating": 7.4,
        "minutes": 90,
        "goals": 0,
@@ -2244,8 +2244,8 @@
       },
       {
        "date": "2026-11-29",
-       "opponent": "Freiburg (away)",
-       "score": "Freiburg 2-2 RB Leipzig",
+       "opponent": "Freiburg",
+       "score": "2-2",
        "rating": 6.7,
        "minutes": 66,
        "goals": 0,
@@ -2254,8 +2254,8 @@
       },
       {
        "date": "2026-11-21",
-       "opponent": "Union Berlin (away)",
-       "score": "Union Berlin 1-5 RB Leipzig",
+       "opponent": "Union Berlin",
+       "score": "1-5",
        "rating": 7.1,
        "minutes": 61,
        "goals": 0,
@@ -2264,8 +2264,8 @@
       },
       {
        "date": "2026-11-07",
-       "opponent": "Augsburg (home)",
-       "score": "RB Leipzig 5-2 Augsburg",
+       "opponent": "Augsburg",
+       "score": "5-2",
        "rating": 8.0,
        "minutes": 90,
        "goals": 1,
@@ -2360,7 +2360,7 @@
       {
        "date": "2026-12-04",
        "opponent": "Toulouse FC",
-       "score": "Toulouse 0-2 Paris Saint-Germain",
+       "score": "0-2",
        "rating": 6.4,
        "minutes": 64,
        "goals": 0,
@@ -2370,7 +2370,7 @@
       {
        "date": "2026-11-28",
        "opponent": "FC Lorient",
-       "score": "Paris Saint-Germain 2-0 Lorient",
+       "score": "2-0",
        "rating": 8.4,
        "minutes": 75,
        "goals": 1,
@@ -2380,7 +2380,7 @@
       {
        "date": "2026-11-21",
        "opponent": "OGC Nice",
-       "score": "Nice 2-3 Paris Saint-Germain",
+       "score": "2-3",
        "rating": 7.9,
        "minutes": 61,
        "goals": 1,
@@ -2390,7 +2390,7 @@
       {
        "date": "2026-11-07",
        "opponent": "ESTAC Troyes",
-       "score": "Paris Saint-Germain 1-0 Troyes",
+       "score": "1-0",
        "rating": 8.3,
        "minutes": 86,
        "goals": 0,
@@ -2400,7 +2400,7 @@
       {
        "date": "2026-10-26",
        "opponent": "Olympique Lyonnais",
-       "score": "Paris Saint-Germain 2-0 Lyon",
+       "score": "2-0",
        "rating": null,
        "minutes": null,
        "goals": 1,
@@ -2454,7 +2454,7 @@
       {
        "date": "2026-12-12",
        "opponent": "Angers SCO",
-       "score": "Angers 1-0 Strasbourg",
+       "score": "1-0",
        "rating": 7.5,
        "minutes": 87,
        "goals": 0,
@@ -2464,7 +2464,7 @@
       {
        "date": "2026-12-05",
        "opponent": "FC Lorient",
-       "score": "Strasbourg 0-2 Lorient",
+       "score": "0-2",
        "rating": 6.8,
        "minutes": 69,
        "goals": 0,
@@ -2474,7 +2474,7 @@
       {
        "date": "2026-11-28",
        "opponent": "Le Havre AC",
-       "score": "Le Havre 1-3 Strasbourg",
+       "score": "1-3",
        "rating": 7.9,
        "minutes": 79,
        "goals": 0,
@@ -2484,7 +2484,7 @@
       {
        "date": "2026-11-21",
        "opponent": "Stade Brestois 29",
-       "score": "Strasbourg 0-1 Brest",
+       "score": "0-1",
        "rating": 6.4,
        "minutes": 66,
        "goals": 0,
@@ -2494,7 +2494,7 @@
       {
        "date": "2026-11-06",
        "opponent": "Toulouse FC",
-       "score": "Toulouse 3-1 Strasbourg",
+       "score": "3-1",
        "rating": 6.6,
        "minutes": 62,
        "goals": 0,
@@ -2553,7 +2553,7 @@
       {
        "date": "2026-12-13",
        "opponent": "Lille OSC",
-       "score": "Lorient 2-0 Lille",
+       "score": "2-0",
        "rating": 8.4,
        "minutes": 90,
        "goals": 0,
@@ -2563,7 +2563,7 @@
       {
        "date": "2026-12-05",
        "opponent": "RC Strasbourg Alsace",
-       "score": "Strasbourg 0-2 Lorient",
+       "score": "0-2",
        "rating": 7.8,
        "minutes": 90,
        "goals": 0,
@@ -2573,7 +2573,7 @@
       {
        "date": "2026-11-28",
        "opponent": "Paris Saint-Germain",
-       "score": "Paris Saint-Germain 2-0 Lorient",
+       "score": "2-0",
        "rating": 7.3,
        "minutes": 90,
        "goals": 0,
@@ -2583,7 +2583,7 @@
       {
        "date": "2026-11-22",
        "opponent": "Stade Rennais FC",
-       "score": "Lorient 1-1 Rennes",
+       "score": "1-1",
        "rating": 8.1,
        "minutes": 90,
        "goals": 0,
@@ -2593,7 +2593,7 @@
       {
        "date": "2026-11-08",
        "opponent": "Le Havre AC",
-       "score": "Le Havre 0-2 Lorient",
+       "score": "0-2",
        "rating": 7.0,
        "minutes": 90,
        "goals": 0,
@@ -2657,7 +2657,7 @@
       {
        "date": "2026-12-13",
        "opponent": "Stade Rennais FC",
-       "score": "Rennes 4-2 Monaco",
+       "score": "4-2",
        "rating": 6.3,
        "minutes": 34,
        "goals": 0,
@@ -2667,7 +2667,7 @@
       {
        "date": "2026-12-05",
        "opponent": "Angers SCO",
-       "score": "Monaco 2-1 Angers",
+       "score": "2-1",
        "rating": 7.9,
        "minutes": 27,
        "goals": 0,
@@ -2677,7 +2677,7 @@
       {
        "date": "2026-10-10",
        "opponent": "Toulouse FC",
-       "score": "Monaco 2-2 Toulouse",
+       "score": "2-2",
        "rating": 6.9,
        "minutes": 32,
        "goals": 0,
@@ -2687,7 +2687,7 @@
       {
        "date": "2026-09-12",
        "opponent": "RC Strasbourg Alsace",
-       "score": "Strasbourg 1-1 Monaco",
+       "score": "1-1",
        "rating": 7.5,
        "minutes": 72,
        "goals": 0,
@@ -2697,7 +2697,7 @@
       {
        "date": "2026-09-04",
        "opponent": "Paris Saint-Germain",
-       "score": "Paris Saint-Germain 1-2 Monaco",
+       "score": "1-2",
        "rating": 8.2,
        "minutes": 87,
        "goals": 1,
@@ -2756,7 +2756,7 @@
       {
        "date": "2026-12-13",
        "opponent": "Stade Rennais FC",
-       "score": "Rennes 4-2 Monaco",
+       "score": "4-2",
        "rating": 6.2,
        "minutes": 90,
        "goals": 0,
@@ -2766,7 +2766,7 @@
       {
        "date": "2026-12-05",
        "opponent": "Angers SCO",
-       "score": "Monaco 2-1 Angers",
+       "score": "2-1",
        "rating": 7.5,
        "minutes": 90,
        "goals": 0,
@@ -2776,7 +2776,7 @@
       {
        "date": "2026-11-29",
        "opponent": "Olympique Lyonnais",
-       "score": "Lyon 1-3 Monaco",
+       "score": "1-3",
        "rating": 7.4,
        "minutes": 90,
        "goals": 0,
@@ -2786,7 +2786,7 @@
       {
        "date": "2026-11-21",
        "opponent": "AJ Auxerre",
-       "score": "Monaco 1-1 Auxerre",
+       "score": "1-1",
        "rating": 8.4,
        "minutes": 90,
        "goals": 0,
@@ -2796,7 +2796,7 @@
       {
        "date": "2026-11-08",
        "opponent": "Le Mans FC",
-       "score": "Le Mans 1-1 Monaco",
+       "score": "1-1",
        "rating": 6.8,
        "minutes": 90,
        "goals": 0,
@@ -2876,7 +2876,7 @@
       {
        "date": "2026-12-21",
        "opponent": "Rio Ave",
-       "score": "Rio Ave 2-5 Benfica",
+       "score": "2-5",
        "rating": 7.2,
        "minutes": 77,
        "goals": 0,
@@ -2886,7 +2886,7 @@
       {
        "date": "2026-12-14",
        "opponent": "Braga",
-       "score": "Benfica 3-2 Braga",
+       "score": "3-2",
        "rating": 8.1,
        "minutes": 89,
        "goals": 0,
@@ -2896,7 +2896,7 @@
       {
        "date": "2026-12-05",
        "opponent": "Nacional",
-       "score": "Nacional 0-4 Benfica",
+       "score": "0-4",
        "rating": 8.2,
        "minutes": 75,
        "goals": 1,
@@ -2906,7 +2906,7 @@
       {
        "date": "2026-11-30",
        "opponent": "Famalicão",
-       "score": "Benfica 4-0 Famalicão",
+       "score": "4-0",
        "rating": 7.3,
        "minutes": 90,
        "goals": 0,
@@ -2916,7 +2916,7 @@
       {
        "date": "2026-11-08",
        "opponent": "Estrela da Amadora",
-       "score": "2-3 (home-away order as shown; venue not confirmed)",
+       "score": "2-3",
        "rating": 8.6,
        "minutes": 90,
        "goals": 1,
@@ -2985,7 +2985,7 @@
       {
        "date": "2026-12-21",
        "opponent": "Famalicão",
-       "score": "Famalicão 3-4 FC Porto",
+       "score": "3-4",
        "rating": 6.4,
        "minutes": null,
        "goals": 0,
@@ -2995,7 +2995,7 @@
       {
        "date": "2026-12-13",
        "opponent": "Estrela da Amadora",
-       "score": "FC Porto 3-2 Estrela da Amadora",
+       "score": "3-2",
        "rating": 9.0,
        "minutes": 90,
        "goals": 2,
@@ -3005,7 +3005,7 @@
       {
        "date": "2026-12-05",
        "opponent": "Santa Clara",
-       "score": "Santa Clara 2-2 FC Porto",
+       "score": "2-2",
        "rating": 8.0,
        "minutes": 90,
        "goals": 0,
@@ -3015,7 +3015,7 @@
       {
        "date": "2026-11-29",
        "opponent": "Sporting CP",
-       "score": "FC Porto 2-0 Sporting CP",
+       "score": "2-0",
        "rating": 7.8,
        "minutes": 90,
        "goals": 0,
@@ -3025,7 +3025,7 @@
       {
        "date": "2026-11-08",
        "opponent": "Vitória de Guimarães",
-       "score": "1-2 (home-away order as shown; venue not confirmed)",
+       "score": "1-2",
        "rating": 6.6,
        "minutes": 90,
        "goals": 0,
@@ -3114,7 +3114,7 @@
       {
        "date": "2026-12-19",
        "opponent": "Arouca",
-       "score": "Arouca 1-1 Casa Pia AC",
+       "score": "1-1",
        "rating": 7.0,
        "minutes": null,
        "goals": 0,
@@ -3124,7 +3124,7 @@
       {
        "date": "2026-12-13",
        "opponent": "Nacional",
-       "score": "Casa Pia AC 0-1 Nacional",
+       "score": "0-1",
        "rating": 6.7,
        "minutes": null,
        "goals": 0,
@@ -3134,7 +3134,7 @@
       {
        "date": "2026-12-06",
        "opponent": "Rio Ave",
-       "score": "Rio Ave 2-2 Casa Pia AC",
+       "score": "2-2",
        "rating": 7.6,
        "minutes": null,
        "goals": 0,
@@ -3144,7 +3144,7 @@
       {
        "date": "2026-11-30",
        "opponent": "Braga",
-       "score": "Casa Pia AC 1-1 Braga",
+       "score": "1-1",
        "rating": 8.0,
        "minutes": 90,
        "goals": 0,
@@ -3154,7 +3154,7 @@
       {
        "date": "2026-11-07",
        "opponent": "Alverca",
-       "score": "Alverca 1-1 Casa Pia AC",
+       "score": "1-1",
        "rating": 7.9,
        "minutes": 90,
        "goals": 0,
@@ -3208,7 +3208,7 @@
       {
        "date": "2026-12-05",
        "opponent": "Arouca",
-       "score": "Braga 3-2 Arouca",
+       "score": "3-2",
        "rating": 6.8,
        "minutes": 86,
        "goals": 0,
@@ -3218,7 +3218,7 @@
       {
        "date": "2026-11-30",
        "opponent": "Casa Pia AC",
-       "score": "Casa Pia AC 1-1 Braga",
+       "score": "1-1",
        "rating": 6.3,
        "minutes": 30,
        "goals": 0,
@@ -3228,7 +3228,7 @@
       {
        "date": "2026-11-08",
        "opponent": "Rio Ave",
-       "score": "0-1 (home-away order as shown; venue not confirmed)",
+       "score": "0-1",
        "rating": 6.7,
        "minutes": 30,
        "goals": 0,
@@ -3248,7 +3248,7 @@
       {
        "date": "2026-10-25",
        "opponent": "Nacional",
-       "score": "1-0 (home-away order as shown; venue not confirmed)",
+       "score": "1-0",
        "rating": 6.2,
        "minutes": 45,
        "goals": 0,
@@ -3307,7 +3307,7 @@
       {
        "date": "2026-12-13",
        "opponent": "Estrela da Amadora",
-       "score": "FC Porto 3-2 Estrela da Amadora",
+       "score": "3-2",
        "rating": 6.8,
        "minutes": 80,
        "goals": 0,
@@ -3317,7 +3317,7 @@
       {
        "date": "2026-12-05",
        "opponent": "Santa Clara",
-       "score": "Santa Clara 2-2 FC Porto",
+       "score": "2-2",
        "rating": 7.3,
        "minutes": 76,
        "goals": 0,
@@ -3327,7 +3327,7 @@
       {
        "date": "2026-11-29",
        "opponent": "Sporting CP",
-       "score": "FC Porto 2-0 Sporting CP",
+       "score": "2-0",
        "rating": 6.0,
        "minutes": 15,
        "goals": 0,
@@ -3337,7 +3337,7 @@
       {
        "date": "2026-11-08",
        "opponent": "Vitória de Guimarães",
-       "score": "1-2 (home-away order as shown; venue not confirmed)",
+       "score": "1-2",
        "rating": 7.5,
        "minutes": 32,
        "goals": 1,
@@ -3402,7 +3402,7 @@
       {
        "date": "2026-12-20",
        "opponent": "FC Twente",
-       "score": "Feyenoord 1-4 FC Twente",
+       "score": "1-4",
        "rating": 5.3,
        "minutes": 74,
        "goals": 0,
@@ -3412,7 +3412,7 @@
       {
        "date": "2026-12-13",
        "opponent": "FC Groningen",
-       "score": "FC Groningen 6-5 Feyenoord",
+       "score": "6-5",
        "rating": 6.4,
        "minutes": 90,
        "goals": 0,
@@ -3422,7 +3422,7 @@
       {
        "date": "2026-12-05",
        "opponent": "Willem II",
-       "score": "Willem II 1-0 Feyenoord",
+       "score": "1-0",
        "rating": 7.7,
        "minutes": 90,
        "goals": 0,
@@ -3432,7 +3432,7 @@
       {
        "date": "2026-11-29",
        "opponent": "Ajax",
-       "score": "Feyenoord 1-1 Ajax",
+       "score": "1-1",
        "rating": 7.1,
        "minutes": 90,
        "goals": 0,
@@ -3442,7 +3442,7 @@
       {
        "date": "2026-11-21",
        "opponent": "Excelsior",
-       "score": "Feyenoord 2-3 Excelsior",
+       "score": "2-3",
        "rating": 8.3,
        "minutes": 90,
        "goals": 1,
@@ -3501,7 +3501,7 @@
       {
        "date": "2026-12-13",
        "opponent": "Cambuur",
-       "score": "Ajax 2-1 Cambuur",
+       "score": "2-1",
        "rating": 7.0,
        "minutes": 90,
        "goals": 0,
@@ -3511,7 +3511,7 @@
       {
        "date": "2026-12-06",
        "opponent": "FC Utrecht",
-       "score": "Ajax 4-0 FC Utrecht",
+       "score": "4-0",
        "rating": 8.0,
        "minutes": 90,
        "goals": 0,
@@ -3521,7 +3521,7 @@
       {
        "date": "2026-11-29",
        "opponent": "Feyenoord",
-       "score": "Feyenoord 1-1 Ajax",
+       "score": "1-1",
        "rating": 6.4,
        "minutes": 90,
        "goals": 0,
@@ -3531,7 +3531,7 @@
       {
        "date": "2026-11-22",
        "opponent": "ADO Den Haag",
-       "score": "Ajax won 3-0 (venue not confirmed)",
+       "score": "3-0",
        "rating": 8.0,
        "minutes": 90,
        "goals": 0,
@@ -3600,7 +3600,7 @@
       {
        "date": "2026-12-20",
        "opponent": "Cambuur",
-       "score": "Cambuur 1-2 FC Groningen",
+       "score": "1-2",
        "rating": 6.8,
        "minutes": 90,
        "goals": 0,
@@ -3610,7 +3610,7 @@
       {
        "date": "2026-12-13",
        "opponent": "Feyenoord",
-       "score": "FC Groningen 6-5 Feyenoord",
+       "score": "6-5",
        "rating": 7.2,
        "minutes": 77,
        "goals": 0,
@@ -3620,7 +3620,7 @@
       {
        "date": "2026-12-04",
        "opponent": "Telstar",
-       "score": "Telstar 1-1 FC Groningen",
+       "score": "1-1",
        "rating": 7.6,
        "minutes": 79,
        "goals": 0,
@@ -3630,7 +3630,7 @@
       {
        "date": "2026-11-27",
        "opponent": "Willem II",
-       "score": "FC Groningen 1-1 Willem II",
+       "score": "1-1",
        "rating": 6.8,
        "minutes": 24,
        "goals": 0,
@@ -3640,7 +3640,7 @@
       {
        "date": "2026-11-21",
        "opponent": "SC Heerenveen",
-       "score": "FC Groningen 1-3 SC Heerenveen",
+       "score": "1-3",
        "rating": null,
        "minutes": 4,
        "goals": 0,
@@ -3694,7 +3694,7 @@
       {
        "date": "2026-10-24",
        "opponent": "Cambuur",
-       "score": "Willem II 1-6 Cambuur",
+       "score": "1-6",
        "rating": 6.5,
        "minutes": 68,
        "goals": 0,
@@ -3704,7 +3704,7 @@
       {
        "date": "2026-10-17",
        "opponent": "Sparta Rotterdam",
-       "score": "Sparta Rotterdam 3-2 Willem II",
+       "score": "3-2",
        "rating": 6.7,
        "minutes": 81,
        "goals": 0,
@@ -3714,7 +3714,7 @@
       {
        "date": "2026-10-11",
        "opponent": "FC Utrecht",
-       "score": "FC Utrecht 3-1 Willem II",
+       "score": "3-1",
        "rating": 6.9,
        "minutes": 72,
        "goals": 1,
@@ -3724,7 +3724,7 @@
       {
        "date": "2026-09-19",
        "opponent": "Fortuna Sittard",
-       "score": "Willem II 0-1 Fortuna Sittard",
+       "score": "0-1",
        "rating": 6.9,
        "minutes": 82,
        "goals": 0,
@@ -3734,7 +3734,7 @@
       {
        "date": "2026-09-15",
        "opponent": "Ajax",
-       "score": "Ajax 5-1 Willem II",
+       "score": "5-1",
        "rating": 6.4,
        "minutes": 70,
        "goals": 0,
@@ -3794,7 +3794,7 @@
       {
        "date": "2026-12-20",
        "opponent": "Standard Liège",
-       "score": "Standard Liège 0-2 Anderlecht",
+       "score": "0-2",
        "rating": 8.3,
        "minutes": 90,
        "goals": 0,
@@ -3804,7 +3804,7 @@
       {
        "date": "2026-12-13",
        "opponent": "Sporting Charleroi",
-       "score": "Anderlecht 3-0 Sporting Charleroi",
+       "score": "3-0",
        "rating": 7.4,
        "minutes": 89,
        "goals": 0,
@@ -3814,7 +3814,7 @@
       {
        "date": "2026-11-29",
        "opponent": "Royal Antwerp",
-       "score": "Royal Antwerp 0-1 Anderlecht",
+       "score": "0-1",
        "rating": 7.3,
        "minutes": 90,
        "goals": 0,
@@ -3824,7 +3824,7 @@
       {
        "date": "2026-11-22",
        "opponent": "OH Leuven",
-       "score": "Anderlecht 1-0 OH Leuven",
+       "score": "1-0",
        "rating": 7.7,
        "minutes": 90,
        "goals": 0,
@@ -3834,7 +3834,7 @@
       {
        "date": "2026-11-08",
        "opponent": "Club Brugge",
-       "score": "Club Brugge 1-1 Anderlecht",
+       "score": "1-1",
        "rating": 6.5,
        "minutes": 58,
        "goals": 0,
@@ -3888,7 +3888,7 @@
       {
        "date": "2026-11-21",
        "opponent": "KV Mechelen",
-       "score": "KV Mechelen 1-5 Club Brugge",
+       "score": "1-5",
        "rating": 6.0,
        "minutes": 13,
        "goals": 0,
@@ -3898,7 +3898,7 @@
       {
        "date": "2026-10-30",
        "opponent": "Zulte Waregem",
-       "score": "Zulte Waregem 2-4 Club Brugge",
+       "score": "2-4",
        "rating": 6.4,
        "minutes": 20,
        "goals": 0,
@@ -3908,7 +3908,7 @@
       {
        "date": "2026-10-25",
        "opponent": "St.Truiden",
-       "score": "Club Brugge 3-2 St.Truiden",
+       "score": "3-2",
        "rating": 6.7,
        "minutes": 45,
        "goals": 0,
@@ -3982,7 +3982,7 @@
       {
        "date": "2026-12-18",
        "opponent": "Royal Antwerp",
-       "score": "Royal Antwerp 1-0 OH Leuven",
+       "score": "1-0",
        "rating": 6.4,
        "minutes": 60,
        "goals": 0,
@@ -3992,7 +3992,7 @@
       {
        "date": "2026-12-11",
        "opponent": "Genk",
-       "score": "Genk 0-2 OH Leuven",
+       "score": "0-2",
        "rating": 6.6,
        "minutes": null,
        "goals": 0,
@@ -4002,7 +4002,7 @@
       {
        "date": "2026-11-27",
        "opponent": "Kortrijk",
-       "score": "OH Leuven 2-2 Kortrijk",
+       "score": "2-2",
        "rating": 7.8,
        "minutes": 90,
        "goals": 1,
@@ -4012,7 +4012,7 @@
       {
        "date": "2026-11-22",
        "opponent": "Anderlecht",
-       "score": "Anderlecht 1-0 OH Leuven",
+       "score": "1-0",
        "rating": 6.2,
        "minutes": 87,
        "goals": 0,
@@ -4022,7 +4022,7 @@
       {
        "date": "2026-11-07",
        "opponent": "KV Mechelen",
-       "score": "OH Leuven 2-0 KV Mechelen",
+       "score": "2-0",
        "rating": 8.0,
        "minutes": 90,
        "goals": 0,
@@ -4096,7 +4096,7 @@
       {
        "date": "2026-12-19",
        "opponent": "Sporting Charleroi",
-       "score": "Sporting Charleroi 2-3 Genk",
+       "score": "2-3",
        "rating": 7.1,
        "minutes": 45,
        "goals": 0,
@@ -4106,7 +4106,7 @@
       {
        "date": "2026-12-11",
        "opponent": "OH Leuven",
-       "score": "Genk 0-2 OH Leuven",
+       "score": "0-2",
        "rating": 6.9,
        "minutes": 75,
        "goals": 0,
@@ -4116,7 +4116,7 @@
       {
        "date": "2026-11-29",
        "opponent": "St.Truiden",
-       "score": "St.Truiden 3-3 Genk",
+       "score": "3-3",
        "rating": 7.0,
        "minutes": 89,
        "goals": 0,
@@ -4126,7 +4126,7 @@
       {
        "date": "2026-11-21",
        "opponent": "RAAL La Louvière",
-       "score": "Genk 3-0 RAAL La Louvière",
+       "score": "3-0",
        "rating": 7.0,
        "minutes": 60,
        "goals": 0,
@@ -4136,7 +4136,7 @@
       {
        "date": "2026-11-08",
        "opponent": "Union St.Gilloise",
-       "score": "Union St.Gilloise 1-0 Genk",
+       "score": "1-0",
        "rating": null,
        "minutes": 6,
        "goals": 0,
@@ -4190,7 +4190,7 @@
       {
        "date": "2026-12-20",
        "opponent": "Standard Liège",
-       "score": "Standard Liège 0-2 Anderlecht",
+       "score": "0-2",
        "rating": 7.4,
        "minutes": 82,
        "goals": 0,
@@ -4200,7 +4200,7 @@
       {
        "date": "2026-12-13",
        "opponent": "Sporting Charleroi",
-       "score": "Anderlecht 3-0 Sporting Charleroi",
+       "score": "3-0",
        "rating": 8.1,
        "minutes": 90,
        "goals": 1,
@@ -4210,7 +4210,7 @@
       {
        "date": "2026-11-29",
        "opponent": "Royal Antwerp",
-       "score": "Royal Antwerp 0-1 Anderlecht",
+       "score": "0-1",
        "rating": 7.8,
        "minutes": 90,
        "goals": 1,
@@ -4220,7 +4220,7 @@
       {
        "date": "2026-11-22",
        "opponent": "OH Leuven",
-       "score": "Anderlecht 1-0 OH Leuven",
+       "score": "1-0",
        "rating": 6.7,
        "minutes": 81,
        "goals": 0,
@@ -4230,7 +4230,7 @@
       {
        "date": "2026-11-08",
        "opponent": "Club Brugge",
-       "score": "Club Brugge 1-1 Anderlecht",
+       "score": "1-1",
        "rating": 8.0,
        "minutes": 90,
        "goals": 1,
@@ -4320,7 +4320,7 @@
       {
        "date": "2026-11-07",
        "opponent": "Toronto FC",
-       "score": "4-1 (home win)",
+       "score": "4-1",
        "rating": 9.3,
        "minutes": 89,
        "goals": 2,
@@ -4409,7 +4409,7 @@
       {
        "date": "2026-11-07",
        "opponent": "Toronto FC",
-       "score": "4-1 (home win)",
+       "score": "4-1",
        "rating": 7.5,
        "minutes": 90,
        "goals": 0,
@@ -4513,7 +4513,7 @@
       {
        "date": "2026-11-07",
        "opponent": "Atlanta United",
-       "score": "3-0 (home win)",
+       "score": "3-0",
        "rating": 8.3,
        "minutes": 84,
        "goals": 1,
@@ -4523,7 +4523,7 @@
       {
        "date": "2026-11-01",
        "opponent": "Nashville SC",
-       "score": "2-3 (away loss)",
+       "score": "2-3",
        "rating": 7.6,
        "minutes": 90,
        "goals": 0,
@@ -4533,7 +4533,7 @@
       {
        "date": "2026-10-28",
        "opponent": "New England Revolution",
-       "score": "2-3 (away loss)",
+       "score": "2-3",
        "rating": 7.3,
        "minutes": 90,
        "goals": 0,
@@ -4543,7 +4543,7 @@
       {
        "date": "2026-10-24",
        "opponent": "Inter Miami CF",
-       "score": "2-0 (home win)",
+       "score": "2-0",
        "rating": 7.9,
        "minutes": 85,
        "goals": 0,
@@ -4553,7 +4553,7 @@
       {
        "date": "2026-10-17",
        "opponent": "Toronto FC",
-       "score": "0-2 (home loss)",
+       "score": "0-2",
        "rating": 6.7,
        "minutes": 45,
        "goals": 0,
@@ -4622,7 +4622,7 @@
       {
        "date": "2026-11-02",
        "opponent": "Inter Miami CF",
-       "score": "1-2 (home loss)",
+       "score": "1-2",
        "rating": 7.0,
        "minutes": 90,
        "goals": 0,
@@ -4632,7 +4632,7 @@
       {
        "date": "2026-10-28",
        "opponent": "Red Bull New York",
-       "score": "3-2 (home win)",
+       "score": "3-2",
        "rating": 7.1,
        "minutes": 28,
        "goals": 0,
@@ -4642,7 +4642,7 @@
       {
        "date": "2026-10-24",
        "opponent": "Philadelphia Union",
-       "score": "2-1 (away win)",
+       "score": "2-1",
        "rating": 8.1,
        "minutes": 90,
        "goals": 0,
@@ -4652,7 +4652,7 @@
       {
        "date": "2026-10-17",
        "opponent": "Chicago Fire FC",
-       "score": "1-0 (win; FotMob prose says home, match URL suggests away: venue not confirmed)",
+       "score": "1-0",
        "rating": 7.6,
        "minutes": 90,
        "goals": 0,
@@ -4811,7 +4811,7 @@
       {
        "date": "2026-12-06",
        "opponent": "Incheon United",
-       "score": "2-1 (home win)",
+       "score": "2-1",
        "rating": 7.2,
        "minutes": 90,
        "goals": 0,
@@ -4821,7 +4821,7 @@
       {
        "date": "2026-11-29",
        "opponent": "Ulsan HD FC",
-       "score": "2-1 (away win)",
+       "score": "2-1",
        "rating": 7.1,
        "minutes": 90,
        "goals": 0,
@@ -4831,7 +4831,7 @@
       {
        "date": "2026-11-21",
        "opponent": "FC Seoul",
-       "score": "0-1 (home loss)",
+       "score": "0-1",
        "rating": 7.0,
        "minutes": 86,
        "goals": 0,
@@ -4841,7 +4841,7 @@
       {
        "date": "2026-11-08",
        "opponent": "Gangwon FC",
-       "score": "2-3 (away loss)",
+       "score": "2-3",
        "rating": 6.9,
        "minutes": 90,
        "goals": 0,
@@ -4851,7 +4851,7 @@
       {
        "date": "2026-10-31",
        "opponent": "Daejeon Hana Citizen",
-       "score": "0-0 (home draw)",
+       "score": "0-0",
        "rating": 7.6,
        "minutes": 90,
        "goals": 0,
@@ -4905,7 +4905,7 @@
       {
        "date": "2026-12-06",
        "opponent": "FC Seoul",
-       "score": "1-1 (draw)",
+       "score": "1-1",
        "rating": 7.1,
        "minutes": 90,
        "goals": 0,
@@ -4915,7 +4915,7 @@
       {
        "date": "2026-11-29",
        "opponent": "Incheon United",
-       "score": "4-1 (away win)",
+       "score": "4-1",
        "rating": 8.4,
        "minutes": 90,
        "goals": 0,
@@ -4925,7 +4925,7 @@
       {
        "date": "2026-11-08",
        "opponent": "Jeonbuk Hyundai Motors",
-       "score": "3-2 (home win)",
+       "score": "3-2",
        "rating": 7.9,
        "minutes": 90,
        "goals": 1,
@@ -4935,7 +4935,7 @@
       {
        "date": "2026-11-01",
        "opponent": "Ulsan HD FC",
-       "score": "1-2 (away loss)",
+       "score": "1-2",
        "rating": 5.2,
        "minutes": 90,
        "goals": 0,
@@ -4945,7 +4945,7 @@
       {
        "date": "2026-10-24",
        "opponent": "FC Seoul",
-       "score": "1-1 (draw)",
+       "score": "1-1",
        "rating": 7.2,
        "minutes": 90,
        "goals": 0,
@@ -4999,7 +4999,7 @@
       {
        "date": "2026-12-06",
        "opponent": "Incheon United",
-       "score": "2-1 (home win)",
+       "score": "2-1",
        "rating": 7.5,
        "minutes": 83,
        "goals": 0,
@@ -5009,7 +5009,7 @@
       {
        "date": "2026-11-29",
        "opponent": "Ulsan HD FC",
-       "score": "2-1 (away win)",
+       "score": "2-1",
        "rating": 6.9,
        "minutes": 89,
        "goals": 0,
@@ -5019,7 +5019,7 @@
       {
        "date": "2026-11-21",
        "opponent": "FC Seoul",
-       "score": "0-1 (home loss)",
+       "score": "0-1",
        "rating": 6.9,
        "minutes": 90,
        "goals": 0,
@@ -5029,7 +5029,7 @@
       {
        "date": "2026-11-08",
        "opponent": "Gangwon FC",
-       "score": "2-3 (away loss)",
+       "score": "2-3",
        "rating": 5.5,
        "minutes": 90,
        "goals": 0,
@@ -5039,7 +5039,7 @@
       {
        "date": "2026-10-31",
        "opponent": "Daejeon Hana Citizen",
-       "score": "0-0 (home draw)",
+       "score": "0-0",
        "rating": 7.0,
        "minutes": 90,
        "goals": 0,
@@ -5093,7 +5093,7 @@
       {
        "date": "2026-11-07",
        "opponent": "Jeju SK",
-       "score": "1-1 (away draw)",
+       "score": "1-1",
        "rating": 6.4,
        "minutes": 18,
        "goals": 0,
@@ -5103,7 +5103,7 @@
       {
        "date": "2026-10-31",
        "opponent": "Gimcheon Sangmu",
-       "score": "1-1 (draw)",
+       "score": "1-1",
        "rating": 6.2,
        "minutes": 53,
        "goals": 0,
@@ -5113,7 +5113,7 @@
       {
        "date": "2026-10-24",
        "opponent": "Bucheon FC 1995",
-       "score": "3-0 (win; venue not confirmed)",
+       "score": "3-0",
        "rating": 6.5,
        "minutes": 13,
        "goals": 0,
@@ -5123,7 +5123,7 @@
       {
        "date": "2026-10-18",
        "opponent": "Daejeon Hana Citizen",
-       "score": "2-3 (away loss)",
+       "score": "2-3",
        "rating": 5.4,
        "minutes": 29,
        "goals": 0,
@@ -5133,7 +5133,7 @@
       {
        "date": "2026-10-11",
        "opponent": "Ulsan HD FC",
-       "score": "4-3 (win per FotMob prose; venue not confirmed)",
+       "score": "4-3",
        "rating": 6.6,
        "minutes": 26,
        "goals": 0,
@@ -5187,7 +5187,7 @@
       {
        "date": "2026-12-06",
        "opponent": "Gangwon FC",
-       "score": "1-1 (draw)",
+       "score": "1-1",
        "rating": 6.7,
        "minutes": 77,
        "goals": 0,
@@ -5197,7 +5197,7 @@
       {
        "date": "2026-11-28",
        "opponent": "Daejeon Hana Citizen",
-       "score": "4-1 (home win)",
+       "score": "4-1",
        "rating": 8.8,
        "minutes": 90,
        "goals": 2,
@@ -5207,7 +5207,7 @@
       {
        "date": "2026-11-21",
        "opponent": "Jeonbuk Hyundai Motors",
-       "score": "1-0 (away win)",
+       "score": "1-0",
        "rating": 6.4,
        "minutes": 45,
        "goals": 0,
@@ -5217,7 +5217,7 @@
       {
        "date": "2026-11-01",
        "opponent": "Incheon United",
-       "score": "0-1 (home loss)",
+       "score": "0-1",
        "rating": 6.6,
        "minutes": 82,
        "goals": 0,
@@ -5227,7 +5227,7 @@
       {
        "date": "2026-10-24",
        "opponent": "Gangwon FC",
-       "score": "1-1 (draw)",
+       "score": "1-1",
        "rating": 6.0,
        "minutes": 45,
        "goals": 0,
