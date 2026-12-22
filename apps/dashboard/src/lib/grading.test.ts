@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildGrading, snipeHref, prefillFromComps, findTarget, type GCard, type Submission } from "./grading.ts";
+import { buildGrading, findTarget, type GCard, type Submission } from "./grading.ts";
 
 const card = (o: Partial<GCard>): GCard => ({
   id: o.id ?? "x", status: "raw", item: "item", player: "P", gradeLabel: "Raw", submissionId: null, cost: null, valueNow: null,
@@ -44,21 +44,6 @@ test("buildGrading: candidates are raw, not yet submitted, engine says grade; be
     [],
   );
   assert.deepEqual(g.candidates.map((c) => c.id), ["g2", "g1"]);
-});
-
-test("prefillFromComps + snipeHref: latest real comp per grade, oldest date, PSA cert only", () => {
-  const p = prefillFromComps("2019 Chrome #33 Vinicius Blue", "Vinicius Jr", "71600501", "PSA", [
-    { grade: "raw", price: 40, method: "median", asOf: "2026-10-01" },
-    { grade: "raw", price: 55, method: "median", asOf: "2026-10-20" },
-    { grade: "PSA 9", price: 90, method: "value_used", asOf: "2026-10-25" },
-    { grade: "PSA 9", price: 80, method: "median", asOf: "2026-10-10" },
-  ]);
-  assert.deepEqual(p, { card: "2019 Chrome #33 Vinicius Blue", player: "Vinicius Jr", raw: 55, psa9: 80, psa10: undefined, asOf: "2026-10-10", cert: "71600501" });
-  const u = new URL(snipeHref(p), "http://x");
-  assert.equal(u.pathname, "/snipe");
-  assert.equal(u.searchParams.get("add"), p.card);
-  assert.equal(u.searchParams.get("psa10"), null);
-  assert.equal(prefillFromComps("c", "p", "123", "SGC", []).cert, undefined);
 });
 
 test("findTarget: by PSA cert or same card text", () => {

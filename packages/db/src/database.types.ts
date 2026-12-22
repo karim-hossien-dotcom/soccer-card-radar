@@ -657,6 +657,26 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["OpenItem"]["Insert"]>;
         Relationships: [];
       };
+      WatchTarget: {
+        Row: {
+          id: string; runAt: string; tier: string | null; rank: number | null; shown: boolean; ebayItemId: string; card: string;
+          player: string | null; url: string; currentBid: number | null; shipping: number | null; endsAt: string | null; kind: string | null;
+          raw: number | null; rawN: number | null; psa9: number | null; psa9N: number | null; psa10: number | null; psa10N: number | null;
+          valuesNote: string | null; popTotal: number | null; pop10: number | null; gemRate: number | null; gradingFee: number | null;
+          maxAllIn: number | null; maxBid: number | null; maxRule: string | null; why: string | null;
+          photoNotes: string | null; photoVerdict: string | null; createdAt: string | null;
+        };
+        Insert: {
+          id?: string; runAt: string; tier?: string | null; rank?: number | null; shown?: boolean; ebayItemId: string; card: string;
+          player?: string | null; url: string; currentBid?: number | null; shipping?: number | null; endsAt?: string | null; kind?: string | null;
+          raw?: number | null; rawN?: number | null; psa9?: number | null; psa9N?: number | null; psa10?: number | null; psa10N?: number | null;
+          valuesNote?: string | null; popTotal?: number | null; pop10?: number | null; gemRate?: number | null; gradingFee?: number | null;
+          maxAllIn?: number | null; maxBid?: number | null; maxRule?: string | null; why?: string | null;
+          photoNotes?: string | null; photoVerdict?: string | null; createdAt?: string | null;
+        };
+        Update: Partial<Database["public"]["Tables"]["WatchTarget"]["Insert"]>;
+        Relationships: [];
+      };
       AlertSent: {
         Row: {
           id: string;

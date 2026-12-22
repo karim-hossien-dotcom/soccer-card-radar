@@ -5,7 +5,6 @@ import type { CollectionCard, CollectionData } from "./load";
 import Tracker from "./tracker";
 import CompsPanel from "./comps-panel";
 import s from "./collection.module.css";
-import { snipeHref, prefillFromComps } from "@/lib/grading";
 import { compLabel, vaultComp } from "@/lib/vault-comp";
 import { compEvidence, evidenceLine, rejectedLine, safeUrl, SOURCE_LABEL, type CompSaleRow } from "@/lib/comp-evidence";
 import { estTileTag, estDrawerText } from "@/lib/value-est";
@@ -329,10 +328,9 @@ function Drawer({ card: c, series, onClose }: { card: CollectionCard; series: { 
           </table>
         )}
         {c.decision && <div className={s.dec}>{c.decision}</div>}
-        <p className={s.note}>
-          {c.maxBid !== null && showScen && <>Snipe max bid for another copy: {usd(c.maxBid, 2)} (expected value if graded, after selling and grading fees, ÷ your target multiple, capped at a share of the raw price; same rule and settings as the Snipe board). </>}
-          <a href={snipeHref(prefillFromComps(c.item, c.player, c.cert, c.gradeLabel.split(" ")[0], c.comps))}>Snipe another copy →</a>
-        </p>
+        {c.maxBid !== null && showScen && (
+          <p className={s.note}>Snipe max bid for another copy: {usd(c.maxBid, 2)} (expected value if graded, after selling and grading fees, ÷ your target multiple, capped at a share of the raw price). This is the Vault&apos;s own number; the Snipe tab&apos;s watchlist max follows a different rule.</p>
+        )}
         <h3>Price records</h3>
         <table className={`${s.tbl} ${s.records}`}><tbody>
           {c.comps.map((p, i) => (

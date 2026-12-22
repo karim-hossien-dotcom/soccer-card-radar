@@ -60,25 +60,6 @@ export function buildGrading(cards: GCard[], subs: Submission[]): Grading {
   };
 }
 
-/** G1: Vault card -> Snipe "add target" link, prefilled with the latest real comp per grade. */
-export type SnipePrefill = { card: string; player: string; raw?: number; psa9?: number; psa10?: number; asOf?: string; cert?: string };
-export function snipeHref(p: SnipePrefill): string {
-  const q = new URLSearchParams({ add: p.card, player: p.player });
-  for (const k of ["raw", "psa9", "psa10", "asOf", "cert"] as const) if (p[k] !== undefined && p[k] !== null && p[k] !== "") q.set(k, String(p[k]));
-  return `/snipe?${q.toString()}`;
-}
-export function prefillFromComps(card: string, player: string, cert: string | null, grader: string | null, comps: { grade: string; price: number; method: string; asOf: string }[]): SnipePrefill {
-  const real = comps.filter((c) => c.method !== "value_used").sort((a, b) => b.asOf.localeCompare(a.asOf));
-  const at = (g: string) => real.find((c) => c.grade === g);
-  const picks = [at("raw"), at("PSA 9"), at("PSA 10")];
-  const dates = picks.filter(Boolean).map((c) => c!.asOf).sort();
-  return {
-    card, player,
-    raw: picks[0]?.price, psa9: picks[1]?.price, psa10: picks[2]?.price,
-    asOf: dates[0], // oldest of the three, so the board flags it stale if any is old
-    cert: grader === "PSA" && cert ? cert : undefined,
-  };
-}
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9/#]+/g, " ").trim();
 /** An existing target for the same card: same PSA cert, or the same card text. */
 export function findTarget<T extends { id: string; card: string; psaCert: string | null }>(targets: T[], card: string, cert?: string | null): T | null {
