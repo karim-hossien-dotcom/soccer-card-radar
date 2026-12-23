@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { originPercent, tiltFor, largerSrc, countAt, MAX_TILT, LOUPE_SCALE } from "./photo-zoom.ts";
+import { originPercent, tiltFor, largerSrc, countAt, tiltOn, MAX_TILT, LOUPE_SCALE } from "./photo-zoom.ts";
 
 const box = { left: 100, top: 50, width: 200, height: 400 };
 
@@ -41,4 +41,11 @@ test("count-up: starts at from, ends exactly on the value, never overshoots", ()
   let prev = 0;
   for (let k = 0; k <= 1; k += 0.05) { const v = countAt(0, 1200, k); assert.ok(v >= prev && v <= 1200); prev = v; }
   assert.ok(countAt(500, -100, 0.5) < 500 && countAt(500, -100, 0.5) > -100);
+});
+
+test("R7: tilt and glare are off wherever the loupe is on, and on only where it was asked for", () => {
+  assert.equal(tiltOn(true, true), false); // drawer photo: loupe wins
+  assert.equal(tiltOn(true, false), true); // share card: no loupe, tilt stays
+  assert.equal(tiltOn(false, false), false);
+  assert.equal(tiltOn(false, true), false);
 });

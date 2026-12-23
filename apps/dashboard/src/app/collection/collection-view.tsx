@@ -324,7 +324,7 @@ function Drawer({ card: c, morphed, series, md, mdUpdated, onClose }: { card: Co
         <button className={s.close} onClick={onClose} aria-label="Close">×</button>
         {c.imagePath && (
           <div className={s.dimg}>
-            <CardPhoto src={c.imagePath} alt={c.item} title={`${c.player}: ${c.item}`} tilt vtName="card-photo" />
+            <CardPhoto src={c.imagePath} alt={c.item} title={`${c.player}: ${c.item}`} vtName="card-photo" />
           </div>
         )}
         <div className={s.dhead} data-has-kit={md?.kitNumber != null ? "" : undefined}>

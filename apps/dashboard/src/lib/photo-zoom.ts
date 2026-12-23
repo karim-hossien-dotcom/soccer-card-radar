@@ -22,6 +22,10 @@ export function tiltFor(xPct: number, yPct: number, max = MAX_TILT): { rx: numbe
   return { rx: r(-k(yPct) * m), ry: r(k(xPct) * m) };
 }
 
+/** R7: tilt and glare are off wherever the loupe is on. Both answer to the same hover, so a photo with the loupe never
+ * tilts (the drawer photo); a photo without it does (the share card). At rest nothing tilts either way. */
+export const tiltOn = (tilt: boolean, loupe: boolean): boolean => tilt && !loupe;
+
 /**
  * The larger version of a small image variant, or the same address when there is none. Only one rule is known to be
  * true: eBay serves the same photo at s-l1600 (tools/grade-screen screen_listings.py). Vault photos (/cards/<id>.webp),

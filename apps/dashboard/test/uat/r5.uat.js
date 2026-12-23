@@ -129,21 +129,19 @@ async function run(b, name, viewport, { reduced = false, touch = false } = {}) {
 
   // ---- loupe, tilt, glare (mouse only; off under reduced motion and on touch)
   const img = photo.locator('img'), tiltBox = photo.locator('[class*="tiltBox"]'), glare = photo.locator('[data-glare]');
-  ok(await glare.count() === 1 && await css(glare, 'pointerEvents') === 'none' && await css(glare, 'mixBlendMode') === 'overlay' && await css(glare, 'opacity') === '0' && await css(img, 'transform') === 'none', `${name}: at rest: no zoom; the glare is its own layer above the photo (overlay, no pointer events, hidden)`);
+  // R7: the drawer photo has the loupe, so it has no tilt and no glare layer (the share card keeps both).
+  ok(await glare.count() === 0 && await photo.getAttribute('data-tilt') === null && await css(img, 'transform') === 'none', `${name}: at rest: no zoom; no glare layer on the drawer photo (R7: the loupe is on)`);
   if (!touch) {
     const pb = await photo.locator('[class*="loupe"]').boundingBox();
     await p.mouse.move(pb.x + pb.width * 0.3, pb.y + pb.height * 0.25); await p.mouse.move(pb.x + pb.width * 0.3 + 2, pb.y + pb.height * 0.25 + 2);
     await p.waitForTimeout(450);
-    const st = { t: await css(img, 'transform'), o: await photo.evaluate((e) => [e.style.getPropertyValue('--x'), e.style.getPropertyValue('--y')].join(' ')), tilt: await css(tiltBox, 'transform'), g: await css(glare, 'opacity') };
+    const st = { t: await css(img, 'transform'), o: await photo.evaluate((e) => [e.style.getPropertyValue('--x'), e.style.getPropertyValue('--y')].join(' ')), tilt: await css(tiltBox, 'transform'), g: '0' };
     if (reduced || !fine) {
       ok(st.t === 'none' && st.tilt === 'none' && st.g === '0', `${name}: reduced motion: hover gives no zoom, no tilt, no glare (${st.t}, ${st.tilt}, ${st.g})`);
     } else {
       ok(/^matrix\(2\.5, 0, 0, 2\.5, 0, 0\)$/.test(st.t), `${name}: loupe: the photo is scaled 2.5x on hover (${st.t})`);
       ok(/^3\d(\.\d)?% 2\d(\.\d)?%$/.test(st.o), `${name}: loupe origin follows the pointer (${st.o})`);
-      const m = /matrix3d\(([^)]+)\)/.exec(st.tilt);
-      ok(!!m && Number(st.g) > 0 && Number(st.g) <= 0.3, `${name}: tilt is on and the glare shows at low opacity (${st.g})`);
-      const ang = await photo.evaluate((e) => [parseFloat(e.style.getPropertyValue('--rx')), parseFloat(e.style.getPropertyValue('--ry'))]);
-      ok(ang.every((a) => Math.abs(a) <= 6) && ang.some((a) => a !== 0), `${name}: tilt stays within 6 degrees (${ang.join(', ')})`);
+      ok(st.tilt === 'none' && await photo.evaluate((e) => e.style.getPropertyValue('--rx') === ''), `${name}: R7: no tilt while the loupe is on (${st.tilt})`);
       const clip = await d.locator('[class*="dimg"]').boundingBox();
       await p.screenshot({ path: shot('card-drawer-loupe'), clip: { x: Math.max(0, clip.x - 20), y: Math.max(0, clip.y - 20), width: Math.min(viewport.width - Math.max(0, clip.x - 20), clip.width + 50), height: Math.min(viewport.height - Math.max(0, clip.y - 20), clip.height + 50) } });
     }

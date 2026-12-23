@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { originPercent, tiltFor, largerSrc } from "@/lib/photo-zoom";
+import { originPercent, tiltFor, largerSrc, tiltOn } from "@/lib/photo-zoom";
 import s from "./card-photo.module.css";
 
 type Props = {
@@ -12,7 +12,7 @@ type Props = {
   loupe?: boolean;
   /** Full-screen view: the photo is a button (click, Enter, tap). Without it the photo is a plain figure. */
   lightbox?: boolean;
-  /** Pointer tilt and the one glare layer (drawer photo and share card only). */
+  /** Pointer tilt and the one glare layer. R7: ignored while the loupe is on (see tiltOn), so in effect the share card. */
   tilt?: boolean;
   /** view-transition-name for the thumbnail-to-photo morph. */
   vtName?: string;
@@ -26,7 +26,8 @@ type Props = {
  * off under reduced motion: the rules are in the stylesheet); the full-screen view is the keyboard and touch path. The
  * glare is a separate layer above the photo (pointer-events: none): nothing is ever drawn into the photo itself.
  */
-export default function CardPhoto({ src, alt, title, loupe = true, lightbox = true, tilt = false, vtName, trigger, className }: Props) {
+export default function CardPhoto({ src, alt, title, loupe = true, lightbox = true, tilt: wantTilt = false, vtName, trigger, className }: Props) {
+  const tilt = tiltOn(wantTilt, loupe);
   const frame = useRef<HTMLElement | null>(null);
   const box = useRef<HTMLSpanElement>(null);
   const dlg = useRef<HTMLDialogElement>(null);
