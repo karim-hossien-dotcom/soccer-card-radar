@@ -6,7 +6,11 @@ import {
   fmtRating, leagueGroups, marketLine, marketRead, markerOf, shownPlayers,
   type ClassFilter, type GlobeView, type MarketRead, type ScoutData, type ScoutMarker, type ScoutPlayer,
 } from "@/lib/scout";
+import { MAP_WAIT_MS, chooseEngine, loadStadiums, nextPress, stadiumFor, type EngineFacts } from "@/lib/stadium";
+import stadiumsRaw from "@/data/stadiums.json";
 import Globe, { cityTarget, type FlyTarget } from "./globe";
+import type StadiumMapType from "./stadium-map";
+import type { MapFlight } from "./stadium-map";
 import s from "./scout.module.css";
 
 /** The gold /50 read. The panel shows the full phrase. The list shows the short word to sighted users and gives screen
@@ -48,7 +52,10 @@ function LeagueCard({ league, view, children }: { league: string; view: ClassFil
   );
 }
 
-export default function ScoutView({ data }: { data: ScoutData }) {
+/** R6: club -> stadium rows (src/data/stadiums.json). A club with no row flies to its city only. */
+const STADIUMS = loadStadiums(stadiumsRaw);
+
+export default function ScoutView({ data, mapOff = false }: { data: ScoutData; mapOff?: boolean }) {
   const [filter, setFilter] = useState<ClassFilter>("all");
   // The globe shows the cities of the players the list shows under the filter, and no others.
   const shown = useMemo(() => shownPlayers(data, filter), [data, filter]);
@@ -62,11 +69,40 @@ export default function ScoutView({ data }: { data: ScoutData }) {
   const marker = markerOf(markers, selectedId);
   const start = useMemo<GlobeView>(() => ({ lng: markers[0]?.lng ?? 10, lat: 25, zoom: HOME_ZOOM }), [markers]);
 
+  // R6: the street map (MapLibre) arrives by a dynamic import, in the browser only, so no other page carries it. The
+  // SVG globe is on screen until the map has drawn its first full frame, and stays for good if it cannot.
+  const [StadiumMap, setStadiumMap] = useState<typeof StadiumMapType | null>(null);
+  const [facts, setFacts] = useState<EngineFacts>({ started: null, loaded: false, failed: false, waitedMs: 0 });
+  useEffect(() => {
+    if (mapOff) { setFacts((f) => ({ ...f, started: false })); return; }
+    let live = true;
+    import("./stadium-map").then((m) => { if (live) setStadiumMap(() => m.default); }).catch(() => { if (live) setFacts((f) => ({ ...f, started: false })); });
+    const t = setTimeout(() => { if (live) setFacts((f) => ({ ...f, waitedMs: MAP_WAIT_MS })); }, MAP_WAIT_MS);
+    return () => { live = false; clearTimeout(t); };
+  }, [mapOff]);
+  const engine = chooseEngine(facts);
+  const [flight, setFlight] = useState<MapFlight | null>(null);
+  /** true once a flight has gone in to a club; a second press on the same player, or "Whole globe", flies back out. */
+  const [away, setAway] = useState(false);
+  const flyOut = (m: { lat: number; lng: number } | null) => {
+    const n = ++nonce.current;
+    setAway(false);
+    setFlight((f) => (f ? { ...f, nonce: n, out: true } : null));
+    if (m) setTarget({ lat: m.lat, lng: m.lng, zoom: HOME_ZOOM, nonce: n });
+  };
+
   /** The one way anything is picked: list row, league name, marker or the panel's city switcher. */
   const select = (id: string, fromList = false) => {
+    const dir = nextPress(id, selectedId, away);
     setSelectedId(id);
     const m = markerOf(markers, id);
-    if (m) setTarget(cityTarget(m, ++nonce.current));
+    if (m && dir === "out") flyOut(m);
+    else if (m) {
+      const n = ++nonce.current, club = findPlayer(data, id)?.club ?? "";
+      setTarget(cityTarget(m, n));
+      setFlight({ nonce: n, out: false, city: { lat: m.lat, lng: m.lng }, club, stadium: stadiumFor(STADIUMS, club) });
+      setAway(true);
+    }
     if (fromList && m) setReveal((n) => n + 1);
   };
   // Phone: the list sits above the globe, so bring the globe into view to show the flight. Runs after the panel has
@@ -77,10 +113,17 @@ export default function ScoutView({ data }: { data: ScoutData }) {
     stageRef.current?.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
   }, [reveal]);
 
+  /** A marker opens its best-rated player; pressing the open club's marker again flies back out. */
+  const pickMarker = (id: string) => {
+    const m = markers.find((x) => x.id === id);
+    const pid = m && selectedId && m.playerIds.includes(selectedId) ? selectedId : m?.playerIds[0];
+    if (pid) select(pid);
+  };
+
   /** A player the new filter does not show cannot stay open: his city is no longer on the globe. */
   const pickFilter = (f: ClassFilter) => {
     setFilter(f);
-    if (selectedId && !shownPlayers(data, f).some((p) => p.id === selectedId)) setSelectedId(null);
+    if (selectedId && !shownPlayers(data, f).some((p) => p.id === selectedId)) { setSelectedId(null); if (away) flyOut(marker); }
   };
 
   return (
@@ -126,22 +169,31 @@ export default function ScoutView({ data }: { data: ScoutData }) {
       </div>
 
       <div className={s.stage} ref={stageRef}>
-        <Globe markers={markers} selectedId={marker?.id ?? null} target={target} start={start} onPick={(id) => { const m = markers.find((x) => x.id === id); if (m?.playerIds[0]) select(m.playerIds[0]); }} />
+        <div className={s.stageBox} data-stage data-engine={engine === "map" ? "map" : "globe"} data-map-state={engine}>
+          {engine !== "map" && <Globe markers={markers} selectedId={marker?.id ?? null} target={target} start={start} onPick={pickMarker} onHome={() => setAway(false)} />}
+          {StadiumMap && engine !== "globe" && (
+            <StadiumMap
+              markers={markers} selectedId={marker?.id ?? null} flight={flight} home={{ lat: start.lat, lng: start.lng }} shown={engine === "map"}
+              onPick={pickMarker} onHome={() => flyOut(marker)}
+              onReady={() => setFacts((f) => ({ ...f, started: true, loaded: true }))} onFail={() => setFacts((f) => ({ ...f, failed: true }))}
+            />
+          )}
+        </div>
         {markers.length === 0 && <p className={s.none}>{filter === "all" ? "No club cities with coordinates yet." : `No ${FILTER_LABEL[filter].toLowerCase()} players on the map yet.`}</p>}
       </div>
 
       <aside className={s.panel} aria-label="Player">
         {/* Only the name is announced on a pick, not the whole panel. Always mounted so screen readers hear the change. */}
-        <p className={s.srOnly} aria-live="polite" data-announce>{player ? `${player.player}${player.club ? `, ${player.club}` : ""}` : ""}</p>
+        <p className={s.srOnly} aria-live="polite" data-announce>{player ? [player.player, player.club, stadiumFor(STADIUMS, player.club)?.stadium].filter(Boolean).join(", ") : ""}</p>
         {player
-          ? <PlayerPanel player={player} marker={marker} data={data} onSelect={(id) => select(id)} />
+          ? <PlayerPanel player={player} marker={marker} data={data} ground={stadiumFor(STADIUMS, player.club)?.stadium ?? null} onSelect={(id) => select(id)} />
           : <p className={s.none}>Pick a league, a player or a marker on the globe.</p>}
       </aside>
     </div>
   );
 }
 
-function PlayerPanel({ player: p, marker, data, onSelect }: { player: ScoutPlayer; marker: ScoutMarker | null; data: ScoutData; onSelect: (id: string) => void }) {
+function PlayerPanel({ player: p, marker, data, ground, onSelect }: { player: ScoutPlayer; marker: ScoutMarker | null; data: ScoutData; ground: string | null; onSelect: (id: string) => void }) {
   const here = (marker?.playerIds ?? []).map((id) => findPlayer(data, id)).filter((x): x is ScoutPlayer => !!x);
   const st = p.stats;
   const read = marketRead(p.market);
@@ -158,6 +210,7 @@ function PlayerPanel({ player: p, marker, data, onSelect }: { player: ScoutPlaye
         {[p.age === null ? null : `Age ${p.age}`, p.club || null, p.city || null].filter(Boolean).join(" · ") || "Club not listed"}
       </p>
       <p className={s.sub}>{[p.league, p.country].filter(Boolean).join(", ")} · ranked {p.rank} in his class by season rating</p>
+      {ground && <p className={s.sub} data-ground>Home ground: {ground}</p>}
       <p className={s.tags}><span className={s.classTag} data-class-tag={p.cls}>{CLASS_TAG[p.cls]}</span></p>
       {!marker && <p className={s.none}>No map location for this club yet.</p>}
 

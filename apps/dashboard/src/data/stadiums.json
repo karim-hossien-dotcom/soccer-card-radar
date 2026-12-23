@@ -1,0 +1,476 @@
+{
+ "1. FC Köln": {
+  "stadium": "RheinEnergieSTADION",
+  "lat": 50.93351,
+  "lng": 6.87512,
+  "source": "https://www.openstreetmap.org/way/145246719"
+ },
+ "1. FC Union Berlin": {
+  "stadium": "Stadion An der Alten Försterei",
+  "lat": 52.45697,
+  "lng": 13.56808,
+  "source": "https://www.openstreetmap.org/way/43127006"
+ },
+ "AFC Bournemouth": {
+  "stadium": "Vitality Stadium",
+  "lat": 50.73518,
+  "lng": -1.83833,
+  "source": "https://www.openstreetmap.org/way/612208694"
+ },
+ "AS Monaco": {
+  "stadium": "Louis II Stadium",
+  "lat": 43.72757,
+  "lng": 7.41546,
+  "source": "https://www.openstreetmap.org/way/49209155"
+ },
+ "Ajax": {
+  "stadium": "Johan Cruijff ArenA",
+  "lat": 52.31435,
+  "lng": 4.94284,
+  "source": "https://www.openstreetmap.org/relation/1458682"
+ },
+ "Anderlecht": {
+  "stadium": "Lotto Park",
+  "lat": 50.83402,
+  "lng": 4.29786,
+  "source": "https://www.openstreetmap.org/way/241845074"
+ },
+ "Aston Villa": {
+  "stadium": "Villa Park",
+  "lat": 52.50913,
+  "lng": -1.88504,
+  "source": "https://www.openstreetmap.org/way/23136743"
+ },
+ "Athletic Club": {
+  "stadium": "San Mames",
+  "lat": 43.2642,
+  "lng": -2.94939,
+  "source": "https://www.openstreetmap.org/way/59171758"
+ },
+ "Atlético de Madrid": {
+  "stadium": "Riyadh Air Metropolitano",
+  "lat": 40.43601,
+  "lng": -3.5997,
+  "source": "https://www.openstreetmap.org/way/458731140"
+ },
+ "Benfica": {
+  "stadium": "Estádio da Luz",
+  "lat": 38.75269,
+  "lng": -9.18469,
+  "source": "https://www.openstreetmap.org/way/71229178"
+ },
+ "Bologna": {
+  "stadium": "Stadio Renato Dall'Ara",
+  "lat": 44.49232,
+  "lng": 11.31,
+  "source": "https://www.openstreetmap.org/way/823094953"
+ },
+ "Borussia Dortmund": {
+  "stadium": "SIGNAL IDUNA PARK",
+  "lat": 51.49249,
+  "lng": 7.45185,
+  "source": "https://www.openstreetmap.org/way/17235929"
+ },
+ "Borussia Mönchengladbach": {
+  "stadium": "ista-Borussia-Park",
+  "lat": 51.17462,
+  "lng": 6.38541,
+  "source": "https://www.openstreetmap.org/way/41910550"
+ },
+ "Braga": {
+  "stadium": "Estádio Municipal de Braga",
+  "lat": 41.5625,
+  "lng": -8.42987,
+  "source": "https://www.openstreetmap.org/way/116650252"
+ },
+ "Brighton & Hove Albion": {
+  "stadium": "American Express Stadium",
+  "lat": 50.86155,
+  "lng": -0.08369,
+  "source": "https://www.openstreetmap.org/way/28537290"
+ },
+ "Celta Vigo": {
+  "stadium": "Estadio Abanca-Balaídos",
+  "lat": 42.21177,
+  "lng": -8.73967,
+  "source": "https://www.openstreetmap.org/relation/2651229"
+ },
+ "Chicago Fire FC": {
+  "stadium": "Soldier Field",
+  "lat": 41.86245,
+  "lng": -87.61672,
+  "source": "https://www.openstreetmap.org/way/24587933"
+ },
+ "Club Brugge": {
+  "stadium": "Jan Breydel Stadium",
+  "lat": 51.19335,
+  "lng": 3.18059,
+  "source": "https://www.openstreetmap.org/way/184958291"
+ },
+ "Coventry City": {
+  "stadium": "Coventry Building Society Arena",
+  "lat": 52.44816,
+  "lng": -1.49702,
+  "source": "https://www.openstreetmap.org/relation/1832945"
+ },
+ "Eintracht Frankfurt": {
+  "stadium": "Deutsche Bank Park",
+  "lat": 50.06861,
+  "lng": 8.64542,
+  "source": "https://www.openstreetmap.org/way/5117941"
+ },
+ "Everton": {
+  "stadium": "Hill Dickinson Stadium",
+  "lat": 53.425,
+  "lng": -3.00271,
+  "source": "https://www.openstreetmap.org/way/1367633428"
+ },
+ "FC Anyang": {
+  "stadium": "Anyang Stadium",
+  "lat": 37.40531,
+  "lng": 126.94642,
+  "source": "https://www.openstreetmap.org/way/66420914"
+ },
+ "FC Augsburg": {
+  "stadium": "WWK ARENA",
+  "lat": 48.32312,
+  "lng": 10.88588,
+  "source": "https://www.openstreetmap.org/way/38532924"
+ },
+ "FC Barcelona": {
+  "stadium": "Spotify Camp Nou",
+  "lat": 41.38088,
+  "lng": 2.12282,
+  "source": "https://www.openstreetmap.org/way/34607291"
+ },
+ "FC Bayern München": {
+  "stadium": "Allianz Arena",
+  "lat": 48.21879,
+  "lng": 11.62363,
+  "source": "https://www.openstreetmap.org/relation/22227981"
+ },
+ "FC Groningen": {
+  "stadium": "Euroborg",
+  "lat": 53.2062,
+  "lng": 6.59147,
+  "source": "https://www.openstreetmap.org/way/268957094"
+ },
+ "FC Lorient": {
+  "stadium": "Stade du Moustoir – Yves Allainmat",
+  "lat": 47.7488,
+  "lng": -3.36954,
+  "source": "https://www.openstreetmap.org/way/28305037"
+ },
+ "FC Porto": {
+  "stadium": "Dragon Stadium",
+  "lat": 41.16182,
+  "lng": -8.58375,
+  "source": "https://www.openstreetmap.org/way/547707192"
+ },
+ "FC Schalke 04": {
+  "stadium": "VELTINS-Arena",
+  "lat": 51.55459,
+  "lng": 7.0676,
+  "source": "https://www.openstreetmap.org/way/147192563"
+ },
+ "FC Seoul": {
+  "stadium": "Seoul World Cup Stadium",
+  "lat": 37.5683,
+  "lng": 126.89725,
+  "source": "https://www.openstreetmap.org/way/168102974"
+ },
+ "FK Crvena Zvezda": {
+  "stadium": "Rajko Mitić Stadium",
+  "lat": 44.78322,
+  "lng": 20.46468,
+  "source": "https://www.openstreetmap.org/way/26763283"
+ },
+ "FK Radnički 1923": {
+  "stadium": "Стадион Чика Дача",
+  "lat": 44.02079,
+  "lng": 20.89952,
+  "source": "https://www.openstreetmap.org/way/85259470"
+ },
+ "Feyenoord": {
+  "stadium": "Feijenoord Stadium",
+  "lat": 51.89386,
+  "lng": 4.52323,
+  "source": "https://www.openstreetmap.org/way/54096891"
+ },
+ "Fiorentina": {
+  "stadium": "Stadio comunale Artemio Franchi",
+  "lat": 43.78088,
+  "lng": 11.28282,
+  "source": "https://www.openstreetmap.org/way/28653500"
+ },
+ "Frosinone": {
+  "stadium": "Stadio Benito Stirpe",
+  "lat": 41.63401,
+  "lng": 13.3218,
+  "source": "https://www.openstreetmap.org/way/41813956"
+ },
+ "Fulham": {
+  "stadium": "Craven Cottage",
+  "lat": 51.47492,
+  "lng": -0.22174,
+  "source": "https://www.openstreetmap.org/way/4380344"
+ },
+ "Gangwon FC": {
+  "stadium": "Chuncheon Songam Sports Town",
+  "lat": 37.85608,
+  "lng": 127.69105,
+  "source": "https://en.wikipedia.org/wiki/Chuncheon_Songam_Sports_Town"
+ },
+ "Genk": {
+  "stadium": "Cegeka Arena",
+  "lat": 51.00496,
+  "lng": 5.53419,
+  "source": "https://www.openstreetmap.org/relation/1368410"
+ },
+ "Getafe CF": {
+  "stadium": "Coliseum",
+  "lat": 40.32572,
+  "lng": -3.71493,
+  "source": "https://www.openstreetmap.org/way/380991629"
+ },
+ "Gil Vicente": {
+  "stadium": "Estádio Cidade de Barcelos",
+  "lat": 41.5511,
+  "lng": -8.62309,
+  "source": "https://www.openstreetmap.org/way/107680289"
+ },
+ "Gwangju FC": {
+  "stadium": "Gwangju World Cup Stadium",
+  "lat": 35.13377,
+  "lng": 126.875,
+  "source": "https://www.openstreetmap.org/way/489466785"
+ },
+ "Inter": {
+  "stadium": "Giuseppe Meazza Stadium",
+  "lat": 45.4782,
+  "lng": 9.12396,
+  "source": "https://www.openstreetmap.org/way/218520505"
+ },
+ "Inter Miami CF": {
+  "stadium": "Nu Stadium",
+  "lat": 25.79245,
+  "lng": -80.26029,
+  "source": "https://www.openstreetmap.org/relation/20585093"
+ },
+ "Jeju SK FC": {
+  "stadium": "Jeju World Cup Stadium",
+  "lat": 33.24627,
+  "lng": 126.50911,
+  "source": "https://www.openstreetmap.org/way/175919449"
+ },
+ "Jeonbuk Hyundai Motors": {
+  "stadium": "Jeonju World Cup Stadium",
+  "lat": 35.86821,
+  "lng": 127.06455,
+  "source": "https://www.openstreetmap.org/way/655672992"
+ },
+ "Lille OSC": {
+  "stadium": "Decathlon Arena-Pierre Mauroy Stadium",
+  "lat": 50.6119,
+  "lng": 3.13051,
+  "source": "https://www.openstreetmap.org/way/151494291"
+ },
+ "Liverpool": {
+  "stadium": "Anfield",
+  "lat": 53.4309,
+  "lng": -2.96097,
+  "source": "https://www.openstreetmap.org/way/4830206"
+ },
+ "Lommel": {
+  "stadium": "Soevereinstadion",
+  "lat": 51.23956,
+  "lng": 5.30731,
+  "source": "https://www.openstreetmap.org/way/663134990"
+ },
+ "Middlesbrough": {
+  "stadium": "Riverside stadium",
+  "lat": 54.57831,
+  "lng": -1.21692,
+  "source": "https://www.openstreetmap.org/way/554223290"
+ },
+ "Milan": {
+  "stadium": "Giuseppe Meazza Stadium",
+  "lat": 45.4782,
+  "lng": 9.12396,
+  "source": "https://www.openstreetmap.org/way/218520505"
+ },
+ "NEC Nijmegen": {
+  "stadium": "Goffertstadion",
+  "lat": 51.82248,
+  "lng": 5.83716,
+  "source": "https://www.openstreetmap.org/way/663046810"
+ },
+ "New England Revolution": {
+  "stadium": "Gillette Stadium",
+  "lat": 42.09089,
+  "lng": -71.26417,
+  "source": "https://www.openstreetmap.org/relation/18511570"
+ },
+ "Nottingham Forest": {
+  "stadium": "The City Ground",
+  "lat": 52.93994,
+  "lng": -1.1329,
+  "source": "https://www.openstreetmap.org/way/24724754"
+ },
+ "OH Leuven": {
+  "stadium": "King Power at Den Dreef",
+  "lat": 50.86841,
+  "lng": 4.6943,
+  "source": "https://www.openstreetmap.org/way/78626091"
+ },
+ "Olympique Lyonnais": {
+  "stadium": "Groupama Stadium",
+  "lat": 45.76536,
+  "lng": 4.98205,
+  "source": "https://www.openstreetmap.org/way/353267337"
+ },
+ "Orlando City SC": {
+  "stadium": "Inter.co Stadium",
+  "lat": 28.5411,
+  "lng": -81.38914,
+  "source": "https://www.openstreetmap.org/relation/9219427"
+ },
+ "PSV Eindhoven": {
+  "stadium": "Philips Stadion",
+  "lat": 51.44171,
+  "lng": 5.46743,
+  "source": "https://www.openstreetmap.org/way/270383267"
+ },
+ "Paris Saint-Germain": {
+  "stadium": "Parc des Princes",
+  "lat": 48.84136,
+  "lng": 2.25307,
+  "source": "https://www.openstreetmap.org/way/53559935"
+ },
+ "Philadelphia Union": {
+  "stadium": "Subaru Park",
+  "lat": 39.83291,
+  "lng": -75.37847,
+  "source": "https://www.openstreetmap.org/way/158031721"
+ },
+ "RB Leipzig": {
+  "stadium": "Red Bull Arena",
+  "lat": 51.34571,
+  "lng": 12.34824,
+  "source": "https://www.openstreetmap.org/way/8015060"
+ },
+ "RC Strasbourg Alsace": {
+  "stadium": "Stade de la Meinau",
+  "lat": 48.55995,
+  "lng": 7.75512,
+  "source": "https://www.openstreetmap.org/relation/3856635"
+ },
+ "Racing Santander": {
+  "stadium": "Estadio El Sardinero",
+  "lat": 43.47626,
+  "lng": -3.79395,
+  "source": "https://www.openstreetmap.org/relation/11678725"
+ },
+ "Racing de Santander": {
+  "stadium": "Estadio El Sardinero",
+  "lat": 43.47626,
+  "lng": -3.79395,
+  "source": "https://www.openstreetmap.org/relation/11678725"
+ },
+ "Real Madrid": {
+  "stadium": "Bernabéu",
+  "lat": 40.45304,
+  "lng": -3.6882,
+  "source": "https://www.openstreetmap.org/way/1507411898"
+ },
+ "Real Sociedad": {
+  "stadium": "Estadio Municipal de Anoeta",
+  "lat": 43.30139,
+  "lng": -1.97357,
+  "source": "https://www.openstreetmap.org/way/1426500083"
+ },
+ "Red Bull New York": {
+  "stadium": "Sports Illustrated Stadium",
+  "lat": 40.73689,
+  "lng": -74.15026,
+  "source": "https://www.openstreetmap.org/way/75692796"
+ },
+ "Roma": {
+  "stadium": "Olympic Stadium",
+  "lat": 41.93394,
+  "lng": 12.45477,
+  "source": "https://www.openstreetmap.org/way/117457119"
+ },
+ "SC Paderborn 07": {
+  "stadium": "Home Deluxe Arena",
+  "lat": 51.7309,
+  "lng": 8.71096,
+  "source": "https://www.openstreetmap.org/way/175029195"
+ },
+ "SV Elversberg": {
+  "stadium": "Ursapharm-Arena",
+  "lat": 49.3188,
+  "lng": 7.12157,
+  "source": "https://www.openstreetmap.org/way/1154632806"
+ },
+ "San Jose Earthquakes": {
+  "stadium": "PayPal Park",
+  "lat": 37.35131,
+  "lng": -121.92467,
+  "source": "https://www.openstreetmap.org/way/329840159"
+ },
+ "Sporting CP": {
+  "stadium": "Estádio José Alvalade",
+  "lat": 38.7612,
+  "lng": -9.16078,
+  "source": "https://www.openstreetmap.org/way/657418772"
+ },
+ "Swansea City": {
+  "stadium": "Swansea.com Stadium",
+  "lat": 51.64281,
+  "lng": -3.93474,
+  "source": "https://www.openstreetmap.org/way/23211181"
+ },
+ "Tottenham Hotspur": {
+  "stadium": "Tottenham Hotspur Stadium",
+  "lat": 51.60416,
+  "lng": -0.06626,
+  "source": "https://www.openstreetmap.org/way/538300255"
+ },
+ "Ulsan HD FC": {
+  "stadium": "Ulsan Munsu Football Stadium",
+  "lat": 35.53526,
+  "lng": 129.25949,
+  "source": "https://www.openstreetmap.org/way/154286470"
+ },
+ "Vancouver Whitecaps FC": {
+  "stadium": "BC Place",
+  "lat": 49.27669,
+  "lng": -123.11201,
+  "source": "https://www.openstreetmap.org/way/24705904"
+ },
+ "Villarreal CF": {
+  "stadium": "Estadio de la Cerámica",
+  "lat": 39.94421,
+  "lng": -0.1034,
+  "source": "https://www.openstreetmap.org/way/21875758"
+ },
+ "West Ham United": {
+  "stadium": "London Stadium",
+  "lat": 51.53862,
+  "lng": -0.01662,
+  "source": "https://www.openstreetmap.org/way/486297861"
+ },
+ "Willem II": {
+  "stadium": "Koning Willem II Stadion",
+  "lat": 51.54269,
+  "lng": 5.06681,
+  "source": "https://www.openstreetmap.org/way/568445979"
+ },
+ "Wolverhampton Wanderers": {
+  "stadium": "Molineux Stadium",
+  "lat": 52.59027,
+  "lng": -2.13041,
+  "source": "https://www.openstreetmap.org/way/124646599"
+ }
+}

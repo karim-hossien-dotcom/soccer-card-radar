@@ -18,3 +18,8 @@ last 5 league games with a real highlight link or null, source link. Never a mad
 Ranking file shape: `{"league","country","classes":{"rookie":[...],"second":[...],"third":[...]}}`, each list best first,
 each player `{"player","age","club","city","lat","lng","cards":[],"stats":{"apps","starts","goals","assists","rating"},
 "games":[{"date","opponent","score","rating","minutes","goals","assists","highlight_url"}],"source_url"}`.
+
+## Stadiums (R6)
+`stadiums.py` fills `apps/dashboard/src/data/stadiums.json` (club -> stadium name, lat, lng, two colours, source) from
+OpenStreetMap Nominatim, one spaced request per club that has no row yet. The weekly job runs it after adding a new
+club's ground to `QUERIES`; a club without a row flies to its city only. Details: `docs/backlog/R6-scout-stadium.md`.

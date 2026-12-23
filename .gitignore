@@ -18,3 +18,6 @@ __pycache__/
 
 # G9c calibration scans (PSA cert pages of Karim's own cards): never commit, the repo is public
 tools/grade-screen/calibration/
+
+# R6: MapLibre worker, copied from node_modules by apps/dashboard/next.config.js
+apps/dashboard/public/maplibre-gl-worker.mjs

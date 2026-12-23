@@ -16,6 +16,7 @@
     "@soccer-card-radar/db": "workspace:*",
     "@soccer-card-radar/shared": "workspace:*",
     "d3-geo": "^3.1.2",
+    "maplibre-gl": "^6.23.1",
     "next": "^14.2.0",
     "playwright": "^1.59.1",
     "react": "^18.3.0",

@@ -17,9 +17,9 @@ const GRATICULE = geoGraticule10();
 export type FlyTarget = { lat: number; lng: number; zoom: number; nonce: number };
 
 /** Orthographic globe on SVG (d3-geo, 110m land): drag to spin, markers are buttons, `target` starts a fly-to. */
-export default function Globe({ markers, selectedId, target, start, onPick }: {
+export default function Globe({ markers, selectedId, target, start, onPick, onHome }: {
   markers: ScoutMarker[]; selectedId: string | null; target: FlyTarget | null; start: GlobeView;
-  onPick: (markerId: string) => void;
+  onPick: (markerId: string) => void; onHome?: () => void;
 }) {
   const [view, setView] = useState<GlobeView>(start);
   const [flying, setFlying] = useState(false);
@@ -140,7 +140,7 @@ export default function Globe({ markers, selectedId, target, start, onPick }: {
           );
         })}
       </svg>
-      {zoomed && !flying && <button type="button" className={`btn ${s.home}`} onClick={() => fly({ lng: view.lng, lat: view.lat, zoom: HOME_ZOOM })}>Whole globe</button>}
+      {zoomed && !flying && <button type="button" className={`btn ${s.home}`} onClick={() => { fly({ lng: view.lng, lat: view.lat, zoom: HOME_ZOOM }); onHome?.(); }}>Whole globe</button>}
     </div>
   );
 }

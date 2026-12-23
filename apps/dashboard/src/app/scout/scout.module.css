@@ -59,6 +59,25 @@
 .cityLabel { fill: #fff; font-size: 19px; font-weight: 700; paint-order: stroke; stroke: rgba(15, 22, 34, 0.85); stroke-width: 4px; pointer-events: none; }
 .home { position: absolute; right: 10px; bottom: 10px; }
 
+/* R6 street map (MapLibre). It loads under the SVG globe and takes over once its first frame is drawn. */
+.stageBox { position: relative; max-width: 640px; margin: 0 auto; }
+.stageBox[data-engine="map"] { aspect-ratio: 1; }
+.mapBox { position: absolute; inset: 0; overflow: hidden; background: var(--panel); border: var(--border-w) solid var(--ink); box-shadow: var(--shadow); }
+.mapBox[data-shown="0"] { visibility: hidden; pointer-events: none; }
+.mapHolder { width: 100%; height: 100%; } /* MapLibre's own CSS makes the holder position: relative */
+.mapHolder :global(.maplibregl-canvas:focus-visible) { outline: 3px solid var(--red); outline-offset: -3px; }
+.pin { position: relative; width: 18px; height: 18px; padding: 0; border-radius: 50%; background: var(--red); border: 2.5px solid var(--ink); cursor: pointer; }
+.pin::before { content: ""; position: absolute; inset: -14px; border-radius: 50%; } /* 44px tap target */
+.pin[data-on] { width: 22px; height: 22px; background: var(--panel); border: 5px solid var(--red); box-shadow: 0 0 0 2.5px var(--ink); z-index: 2; }
+.pin:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.stadiumLabel { max-width: 240px; padding: 5px 10px; background: var(--ink); color: var(--paper); font-family: var(--label); font-size: 17px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; line-height: 1.15; text-align: center; border: 2px solid var(--panel); pointer-events: none; }
+.clubLabel { position: absolute; z-index: 3; left: 10px; top: 10px; display: grid; min-width: 0; padding: 5px 10px; max-width: calc(100% - 150px); pointer-events: none; background: var(--panel); border: var(--border-w) solid var(--ink); color: var(--ink); }
+.clubLabel b { font-family: var(--label); font-weight: 700; font-size: 15px; text-transform: uppercase; letter-spacing: .03em; overflow-wrap: anywhere; line-height: 1.1; }
+.clubLabel span { font-size: var(--t-xs); color: var(--muted); overflow-wrap: anywhere; }
+.mapBox .home { top: 10px; right: 10px; bottom: auto; z-index: 3; background: var(--panel); }
+.credit { position: absolute; left: 0; bottom: 0; z-index: 3; margin: 0; padding: 2px 7px; font-size: 11px; line-height: 1.5; color: var(--ink); background: rgba(255, 248, 230, .9); }
+.credit a { color: var(--ink); text-decoration: underline; }
+
 /* Player panel */
 .panel { padding: 16px 18px 18px; min-width: 0; }
 .switch { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
