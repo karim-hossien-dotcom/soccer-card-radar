@@ -22,8 +22,9 @@ None of these: no value, open item "no market: no sale in 24 months".
 - Withdrawn, never use: thin_blend, base-move and parallel ratios, proxies, the Nov 19 "Card Ladder value" fallback.
 - Sources, in order: eBay sold -> Card Ladder sales history -> PSA Auction Prices. Zero results means the query was too
   narrow: broaden it before writing "no sale found".
-- Karim's own purchases and sales are never comps. Exception: when his own eBay buy is the only sale of a raw card, his
-  buy x the index since the buy date is written as an owner value (source owner_set).
+- Karim's own purchases and sales are never comps and never a value by themselves. A card whose only sale is his own buy
+  has no value ("no market"). Only when Karim names a card and says its raw value is his eBay price is his buy x the
+  index since the buy date written as an owner value (source owner_set; docs/decisions.md, Dec 9 2026).
 - Approved owner values are ONLY CardComp rows with source owner_set or ratio_to_base: they stand until a newer 90-day
   median for the same exact card and grade arrives. workbook_import rows are ordinary old prices.
 - Vault value of a card = newest CardComp for its current grade ("raw" when raw or at PSA); helper
