@@ -230,36 +230,6 @@ const CANON: [RegExp, string][] = [
 const AUTO_WORDS = ["auto", "autos", "autograph", "autographs", "autographed", "signed", "signature", "signatures", "au", "rpa"];
 // "rpa" = rookie patch auto: a patch auto, so it counts as a memorabilia word too (review(PC1)).
 const MEM_WORDS = ["patch", "patches", "relic", "relics", "jersey", "jsy", "memorabilia", "rpa"];
-/**
- * G1 (Dec 26 2026): an autograph word that the title directly negates is not an autograph claim. Anything ambiguous is
- * not a negation, so the word stays a claim and rejects (sale check 6). Matched on the raw title, lower-cased.
- * - no / non / without + auto | autograph | autographed | signed | signature, whitespace or one hyphen between. Not when
- *   "number" or "#" stands before it ("Number No Auto" is a card number), and a negated signed / signature followed by
- *   series / edition / set is a product name ("No Signature Series").
- * - "not auto" / "not signed" / "not autographed" only at the start of the title or directly after a separator
- *   (- | , / ( ); a hyphen glued to a word is not a separator), never after another word ("Believe it or not Auto",
- *   "Why not Auto") and never in a title with a "?".
- * - "unsigned".
- * - Auto / autograph words after a negated auto word with only whitespace between are the same phrase ("No Auto
- *   Autograph", keyword stuffing). A separator ends the phrase: "No Auto - Autograph" still rejects.
- * Everything else stays strict: "AU", "RPA", a second auto word elsewhere in the title.
- */
-const NEG_TAIL = String.raw`(?:\s+(?:autographed|autographs|autograph|autos|auto))*`;
-const NEG_END = "(?=[^a-z0-9]|$)";
-const NEG_NO_RE = new RegExp(
-  String.raw`(^|[^a-z0-9])(?<!(?:number|#)[\s.:-]*)(?:no|non|without)(?:\s+|-)(?:(?:autographed|autograph|auto)${NEG_TAIL}|(?:signed|signature)(?![\s-]+(?:series|editions?|sets?)(?:[^a-z0-9]|$)))${NEG_END}`,
-  "g",
-);
-const NEG_NOT_RE = new RegExp(
-  String.raw`(^\s*|[|,/()]\s*|(?<![a-z0-9])-\s*)(?<!why[\s-]*)not(?:\s+|-)(?:(?:autographed|auto)${NEG_TAIL}|signed)${NEG_END}`,
-  "g",
-);
-const NEG_UN_RE = new RegExp(`(^|[^a-z0-9])unsigned${NEG_END}`, "g");
-/** The raw title, lower-cased, with its negated autograph phrases blanked: what is left is what the title claims. */
-export const stripNegatedAuto = (title: string): string => {
-  const t = title.toLowerCase().replace(NEG_NO_RE, "$1 ").replace(NEG_UN_RE, "$1 ");
-  return t.includes("?") ? t : t.replace(NEG_NOT_RE, "$1 ");
-};
 const GRADERS = ["PSA", "BGS", "SGC", "CGC", "BECKETT", "TAG", "HGA", "GMA", "ISA", "CSG", "VGC", "KSA", "AGS"];
 
 const norm = (s: unknown): string =>
@@ -735,14 +705,12 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
       errors.push({ code: "lot", ...at, message: "title looks like a lot / multiple cards" });
     }
   };
-  const autoCheck = (t: string, at: Partial<GuardIssue>, rawTitle: string) => {
-    // G1: a directly negated auto word ("No Auto") is not a claim: it neither rejects a non-auto card nor satisfies an auto card.
-    const claimed = cleanTitle(stripNegatedAuto(rawTitle));
-    const autoInTitle = AUTO_WORDS.filter((w) => hasWord(claimed, w) && !hasWord(cardText, w));
+  const autoCheck = (t: string, at: Partial<GuardIssue>) => {
+    const autoInTitle = AUTO_WORDS.filter((w) => hasWord(t, w) && !hasWord(cardText, w));
     const memInTitle = MEM_WORDS.filter((w) => hasWord(t, w) && !hasWord(cardText, w));
     if (card.isAuto) {
-      if (!AUTO_WORDS.some((w) => hasWord(claimed, w))) {
-        errors.push({ code: "auto_mismatch", ...at, message: claimed === t ? "card is an auto; title has no auto word" : "card is an auto; title says it is not an auto" });
+      if (!AUTO_WORDS.some((w) => hasWord(t, w))) {
+        errors.push({ code: "auto_mismatch", ...at, message: "card is an auto; title has no auto word" });
       } else if (!cardHasMem && memInTitle.length) {
         errors.push({ code: "auto_mismatch", ...at, message: `card is an on-card auto; title has ${memInTitle.join(", ")}` });
       } else if (cardHasMem && !MEM_WORDS.some((w) => hasWord(t, w))) {
@@ -842,7 +810,7 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
       warnings.push({ code: "parallel_unconfirmed", sale: i, message: `title shows neither ${card.parallel} nor its print run: check the photo` });
     }
 
-    autoCheck(t, { sale: i }, title);
+    autoCheck(t, { sale: i });
 
     // grade_mismatch
     const shown = gradesIn(title);
@@ -905,7 +873,7 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
           if (!title) errors.push({ code: "input", ...at, message: "kept sale has no title" });
           if (!s.url) warnings.push({ code: "no_url", ...at, message: "kept sale has no url" });
           const ts = ageCheck(s, ESTIMATE_MAX_DAYS, at);
-          autoCheck(cleanTitle(title), at, title);
+          autoCheck(cleanTitle(title), at);
           // grade label: a slab shown as Authentic / Altered or with a qualifier is not a gradeable label.
           const shown = gradesIn(title);
           const qualifier = QUALIFIER_RE.exec(title);
