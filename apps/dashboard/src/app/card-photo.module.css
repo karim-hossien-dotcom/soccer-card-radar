@@ -7,7 +7,7 @@ button.frame:focus-visible { outline: 2px solid var(--red); outline-offset: 4px;
 .loupe { display: block; overflow: hidden; }
 .loupe img { display: block; max-width: 100%; transform-origin: var(--x) var(--y); }
 /* The glare: one radial highlight at the pointer, above the photo, never part of it. */
-.glare { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: overlay; background: radial-gradient(circle at var(--x) var(--y), rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 58%); }
+.glare { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: overlay; background: radial-gradient(circle at var(--x) var(--y), rgba(255, 255, 255, .95), rgba(255, 255, 255, .7) 14%, rgba(255, 255, 255, .38) 29%, rgba(255, 255, 255, .13) 44%, rgba(255, 255, 255, 0) 58%); }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .loupe img { transition: transform .22s var(--ease); will-change: transform; }
@@ -35,7 +35,7 @@ button.frame:focus-visible { outline: 2px solid var(--red); outline-offset: 4px;
 .lbScroll[data-zoomed] { display: block; }
 .lbScroll[data-zoomed] .lbImg { cursor: zoom-out; width: 250%; height: auto; display: block; }
 .lbScroll[data-zoomed] .lbImg img { width: 100%; height: auto; }
-.lbHint { flex: none; padding: 8px 16px; font-size: 14px; color: var(--paper); background: var(--ink); border-top: 2px solid #3D3220; }
+.lbHint { flex: none; padding: 8px 16px; font-size: 14px; color: var(--paper); background: var(--ink); border-top: 2px solid var(--ink-2); }
 @media (max-width: 600px) {
   .lb { width: 100vw; height: 100dvh; border-width: 0; }
 }

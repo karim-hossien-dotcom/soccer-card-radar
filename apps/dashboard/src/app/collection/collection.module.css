@@ -31,7 +31,7 @@
 .movers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 28px; }
 .movers h3 { font-family: var(--label); font-size: 14px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
 .movers ol { list-style: none; }
-.movers li { display: flex; justify-content: space-between; gap: 8px; font-size: var(--t-sm); padding: 6px 0; border-bottom: 2px dashed #B9A66F; }
+.movers li { display: flex; justify-content: space-between; gap: 8px; font-size: var(--t-sm); padding: 6px 0; border-bottom: 2px dashed var(--rule-soft); }
 .movers li b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .moverName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -120,8 +120,8 @@
 .close { position: absolute; top: 10px; right: 10px; z-index: 3; width: var(--hit); height: var(--hit); border-radius: 0; background: var(--ink); border: 0; color: var(--paper); font-size: 26px; line-height: 1; cursor: pointer; }
 .close:hover { background: var(--red-dark); }
 /* Photo on ink with the gold offset shadow */
-.dimg { background: var(--ink); padding: 18px; margin: 0 10px 10px 0; max-height: 66vh; display: grid; place-items: center; box-shadow: 10px 10px 0 var(--gold-leaf); }
-.dimg img { max-width: 100%; max-height: calc(66vh - 36px); object-fit: contain; }
+.dimg { background: var(--ink); padding: 18px; margin: 0 10px 10px 0; max-height: 66vh; max-height: 66svh; display: grid; place-items: center; box-shadow: 10px 10px 0 var(--gold-leaf); }
+.dimg img { max-width: 100%; max-height: calc(66vh - 36px); max-height: calc(66svh - 36px); object-fit: contain; }
 .dhead { position: relative; display: grid; gap: 12px; }
 .dhead .chips { position: relative; }
 /* Big shirt number beside the name, gold with an ink outline like the list: decoration only (aria-hidden; the "Now:"
@@ -155,7 +155,7 @@
 .bar [data-seg="pop9"] { background: var(--paper-2); }
 .matches { display: flex; flex-direction: column; gap: 10px; }
 .match { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.match + .match { border-top: 2px dashed #B9A66F; padding-top: 10px; }
+.match + .match { border-top: 2px dashed var(--rule-soft); padding-top: 10px; }
 .nextLbl { color: var(--red-dark); }
 .fixture { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
 .matchNum { font-family: var(--display); font-size: 26px; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -171,7 +171,7 @@
 .post[data-post="pending"] :global(.chip) { background: #E3BE4A; border-color: #E3BE4A; }
 
 .tbl { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
-.tbl td, .tbl th { padding: 9px 8px 9px 0; border-bottom: 2px dashed #B9A66F; text-align: left; vertical-align: baseline; }
+.tbl td, .tbl th { padding: 9px 8px 9px 0; border-bottom: 2px dashed var(--rule-soft); text-align: left; vertical-align: baseline; }
 .tbl th { font-family: var(--label); font-weight: 600; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid var(--ink); }
 .tbl td:nth-child(2) { font-weight: 600; }
 /* V3a: sale evidence under the comp each grade's value uses. Long titles wrap; the drawer never widens. */

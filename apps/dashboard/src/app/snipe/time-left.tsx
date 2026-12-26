@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { timeLeft, hasEnded } from "@/lib/watch";
+import { timeLeft, hasEnded, endsWords } from "@/lib/watch";
 import s from "./watch.module.css";
 
 /** Time left on one listing. The server's clock for the server render and the first client render (same HTML, no
@@ -14,5 +14,6 @@ export default function TimeLeft({ endsAt, renderedAt, none }: { endsAt: string 
     return () => clearInterval(t);
   }, []);
   const text = timeLeft(endsAt, now);
-  return <span className={s.time} data-ended={hasEnded(endsAt, now) ? "" : undefined}>{text ?? none}</span>;
+  const words = endsWords(endsAt, now); // P17: "Ends today 2:04 PM ET" ahead of the time left
+  return <span className={s.time} data-ended={hasEnded(endsAt, now) ? "" : undefined} data-soon={words ? "" : undefined}>{words ? `${words}, ${text}` : text ?? none}</span>;
 }

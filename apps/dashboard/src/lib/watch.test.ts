@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  buildWatch, toTarget, ebayItemUrl, timeLeft, hasEnded, usd, fmtRunDay, bidLine, valueText, popText, maxRuleText, photoText, runLine, isStale,
+  buildWatch, toTarget, ebayItemUrl, timeLeft, hasEnded, endsWords, usd, fmtRunDay, bidLine, valueText, popText, maxRuleText, photoText, runLine, isStale,
   RULE_LINE, RUN_EVERY, EMPTY_TEXT, STALE_DAYS,
 } from "./watch.ts";
 
@@ -191,4 +191,19 @@ test("staleness: a newest run older than 4 days says the every-3-days check has 
   assert.equal(runLine(v, t0 + 3 * day), "Checked Dec 22, 2 listings. Runs every 3 days.");
   assert.equal(runLine(v, t0 + 5 * day), "Last checked Dec 22, 2 listings; the every-3-days check has not run since.");
   assert.doesNotMatch(runLine(v, t0 + 5 * day)!, /Runs every 3 days/);
+});
+
+test("P17 urgency in words: a listing ending today or tomorrow (Eastern) says so; later, ended or unknown says nothing", () => {
+  const now = Date.parse("2026-12-22T15:00:00Z"); // 10:00 AM ET, Tuesday
+  assert.equal(endsWords("2026-12-22T19:04:00Z", now), "Ends today 2:04 PM ET");
+  assert.equal(endsWords("2026-12-23T04:59:00Z", now), "Ends today 11:59 PM ET"); // still Tuesday in New York
+  assert.equal(endsWords("2026-12-23T05:00:00Z", now), "Ends tomorrow 12:00 AM ET");
+  assert.equal(endsWords("2026-12-23T14:15:00Z", now), "Ends tomorrow 9:15 AM ET");
+  assert.equal(endsWords("2026-12-24T05:00:00Z", now), null); // the day after tomorrow
+  assert.equal(endsWords("2026-12-22T15:00:00Z", now), null); // ended
+  assert.equal(endsWords("2026-12-21T15:00:00Z", now), null);
+  assert.equal(endsWords(null, now), null);
+  assert.equal(endsWords("soon", now), null);
+  // Summer time: the clock is Eastern daylight time, the label stays "ET".
+  assert.equal(endsWords("2026-07-01T18:30:00Z", Date.parse("2026-07-01T12:00:00Z")), "Ends today 2:30 PM ET");
 });

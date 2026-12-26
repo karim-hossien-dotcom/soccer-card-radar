@@ -43,7 +43,7 @@ export default function Tracker({ weeks, movers }: { weeks: WeekTotal[]; movers:
               <YAxis tick={{ fill: "var(--ink-3)", fontSize: 12 }} axisLine={false} tickLine={false} width={56} tickFormatter={(v) => `$${(v / 1000).toFixed(1)}k`} tickCount={4} domain={["auto", "auto"]} />
               <Tooltip
                 cursor={{ stroke: "var(--ink-3)", strokeDasharray: "3 3" }}
-                contentStyle={{ background: "var(--surface)", border: "1px solid var(--rule)", borderRadius: 8, color: "var(--ink)", fontSize: 13, boxShadow: "0 8px 24px -12px rgba(15,22,34,.3)" }}
+                contentStyle={{ background: "var(--surface)", border: "2px solid var(--ink)", borderRadius: 0, color: "var(--ink)", fontSize: 13, boxShadow: "4px 4px 0 var(--ink)" }}
                 formatter={(v) => [usd(Number(v)), "Value"]}
               />
               <Line type="monotone" dataKey="total" stroke="var(--pitch)" strokeWidth={2.5} dot={{ r: 3, fill: "var(--pitch)", stroke: "var(--surface)", strokeWidth: 2 }} activeDot={{ r: 5 }} />
