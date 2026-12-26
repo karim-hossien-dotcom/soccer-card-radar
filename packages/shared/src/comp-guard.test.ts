@@ -1314,12 +1314,14 @@ test("PC6 re-check 3: sibling releases that extend the set name are other cards"
 // G1 (Dec 26 2026): a directly negated auto word is not an autograph claim. The first title is a real eBay sold title
 // (public listing text); prices here are made up.
 test("G1 negated auto: No Auto / Non-Auto / Unsigned pass a non-auto card; everything else stays strict", () => {
-  for (const w of ["No Auto", "NO AUTO", "Non Auto", "Non-Auto", "Not Auto", "No Autograph", "Non Autograph", "Non-Autograph",
-    "Not Signed", "Unsigned", "No Signature", "Without Auto", "Without Autograph", "No Auto Autograph", "No Auto Autograph-",
-    "No Autographed", "Not Autographed", "Non Signed", "Without Signature", "No-Auto", "(No Auto)", "No Auto, RC"]) {
+  for (const w of ["No Auto", "NO AUTO", "Non Auto", "Non-Auto", "- Not Auto", "No Autograph", "Non Autograph", "Non-Autograph",
+    "(Not Signed)", "Unsigned", "unsigned", "| Not Auto", ", Not Autographed", "/ Not Signed", "- Not-Auto", "- Not Auto Autograph", "No Signature", "Without Auto", "Without Autograph", "No Auto Autograph", "No Auto Autograph-",
+    "No Autographed", "Non Signed", "Without Signature", "No-Auto", "(No Auto)", "No Auto, RC"]) {
     assert.deepEqual(codes(titled(`${T} ${w}`)), [], w);
   }
   assert.deepEqual(codes(titled("No Auto 2019 Fictional Chrome Test Player #7")), []);
+  assert.deepEqual(codes(titled("Not Auto 2019 Fictional Chrome Test Player #7")), []);
+  assert.deepEqual(codes(titled(" NOT SIGNED - 2019 Fictional Chrome Test Player #7")), []);
   // "Non-Auto Refractor": the auto word is negated; the parallel word is still checked on its own.
   assert.deepEqual(codes(titled(`${T} Non-Auto Refractor`, { parallel: "Refractor" })), []);
   onlyCode(titled(`${T} Non-Auto Refractor`), "parallel_word", 0);
@@ -1328,7 +1330,12 @@ test("G1 negated auto: No Auto / Non-Auto / Unsigned pass a non-auto card; every
     "No Patch Auto", "Auto No Reserve", "No Auto Signed", "No Auto Patch", "Auto Non Auto", "Not Signed Auto Version", "Nonauto Auto",
     // Checker (Dec 26 2026): a question is a claim; "not" negates only auto / signed / autographed; a separator ends the phrase.
     "Why not Auto", "Why Not Signed", "why  not autographed", "Not Autograph", "Not Signature", "Hot Auto", "Knot Auto",
-    "No Auto - Autograph", "No Auto / Autograph", "No Auto, Autograph", "No Auto -Autograph", "No - - Auto"]) {
+    "No Auto - Autograph", "No Auto / Autograph", "No Auto, Autograph", "No Auto -Autograph", "No - - Auto",
+    // Second check (Dec 26 2026): "not" negates only at the start or after a separator, never with a "?"; card numbers and product names.
+    "Not Auto", "Not Signed", "Not Autographed", "Why-not Auto", "Why? Not Auto", "Is it not Auto?", "Believe it or not Auto",
+    "- Not Auto?", "Why - Not Auto", "or-not Auto", "- Not Signed Auto", "Not Signed Auto",
+    "No Signature Series", "No Signature Edition", "Non Signed Set", "No Signature-Series", "Number No Auto", "# No Auto", "Number: No Auto",
+    "No Reserve Auto", "No. 7 Auto", "On-card Autograph"]) {
     assert.ok(codes(titled(`${T} ${w}`)).includes("auto_mismatch"), w);
   }
   // Graded comp: "PSA 10 Auto" fails, "PSA 10 No Auto" passes.

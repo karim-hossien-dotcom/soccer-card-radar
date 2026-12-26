@@ -231,18 +231,35 @@ const AUTO_WORDS = ["auto", "autos", "autograph", "autographs", "autographed", "
 // "rpa" = rookie patch auto: a patch auto, so it counts as a memorabilia word too (review(PC1)).
 const MEM_WORDS = ["patch", "patches", "relic", "relics", "jersey", "jsy", "memorabilia", "rpa"];
 /**
- * G1 (Dec 26 2026): an autograph word that the title directly negates is not an autograph claim. The negation is its own
- * phrase, directly before the word (whitespace or one hyphen between): no / non / without + auto | autograph |
- * autographed | signed | signature; "not" only as "not auto" / "not signed" / "not autographed" and never after "why"
- * ("Why not Auto" is a claim); "unsigned". Auto / autograph words that follow a negated auto word with only whitespace
- * between are the same phrase ("No Auto Autograph", keyword stuffing). A separator ends the phrase: "No Auto - Autograph"
- * is ambiguous and still rejects (sale check 6). Matched on the raw title, lower-cased, before hyphens become spaces.
+ * G1 (Dec 26 2026): an autograph word that the title directly negates is not an autograph claim. Anything ambiguous is
+ * not a negation, so the word stays a claim and rejects (sale check 6). Matched on the raw title, lower-cased.
+ * - no / non / without + auto | autograph | autographed | signed | signature, whitespace or one hyphen between. Not when
+ *   "number" or "#" stands before it ("Number No Auto" is a card number), and a negated signed / signature followed by
+ *   series / edition / set is a product name ("No Signature Series").
+ * - "not auto" / "not signed" / "not autographed" only at the start of the title or directly after a separator
+ *   (- | , / ( ); a hyphen glued to a word is not a separator), never after another word ("Believe it or not Auto",
+ *   "Why not Auto") and never in a title with a "?".
+ * - "unsigned".
+ * - Auto / autograph words after a negated auto word with only whitespace between are the same phrase ("No Auto
+ *   Autograph", keyword stuffing). A separator ends the phrase: "No Auto - Autograph" still rejects.
  * Everything else stays strict: "AU", "RPA", a second auto word elsewhere in the title.
  */
-const NEGATED_AUTO_RE =
-  /(^|[^a-z0-9])(?:(?:(?:no|non|without)(?:\s+|-)(?:autographed|autograph|auto)|(?<!why\s+)not(?:\s+|-)(?:autographed|auto))(?:\s+(?:autographed|autographs|autograph|autos|auto))*|(?:no|non|without)(?:\s+|-)(?:signed|signature)|(?<!why\s+)not(?:\s+|-)signed|unsigned)(?=[^a-z0-9]|$)/g;
+const NEG_TAIL = String.raw`(?:\s+(?:autographed|autographs|autograph|autos|auto))*`;
+const NEG_END = "(?=[^a-z0-9]|$)";
+const NEG_NO_RE = new RegExp(
+  String.raw`(^|[^a-z0-9])(?<!(?:number|#)[\s.:-]*)(?:no|non|without)(?:\s+|-)(?:(?:autographed|autograph|auto)${NEG_TAIL}|(?:signed|signature)(?![\s-]+(?:series|editions?|sets?)(?:[^a-z0-9]|$)))${NEG_END}`,
+  "g",
+);
+const NEG_NOT_RE = new RegExp(
+  String.raw`(^\s*|[|,/()]\s*|(?<![a-z0-9])-\s*)(?<!why[\s-]*)not(?:\s+|-)(?:(?:autographed|auto)${NEG_TAIL}|signed)${NEG_END}`,
+  "g",
+);
+const NEG_UN_RE = new RegExp(`(^|[^a-z0-9])unsigned${NEG_END}`, "g");
 /** The raw title, lower-cased, with its negated autograph phrases blanked: what is left is what the title claims. */
-export const stripNegatedAuto = (title: string): string => title.toLowerCase().replace(NEGATED_AUTO_RE, "$1 ");
+export const stripNegatedAuto = (title: string): string => {
+  const t = title.toLowerCase().replace(NEG_NO_RE, "$1 ").replace(NEG_UN_RE, "$1 ");
+  return t.includes("?") ? t : t.replace(NEG_NOT_RE, "$1 ");
+};
 const GRADERS = ["PSA", "BGS", "SGC", "CGC", "BECKETT", "TAG", "HGA", "GMA", "ISA", "CSG", "VGC", "KSA", "AGS"];
 
 const norm = (s: unknown): string =>

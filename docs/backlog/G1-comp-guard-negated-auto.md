@@ -23,6 +23,10 @@ Checker round (Dec 26 2026), decided:
 - "No Auto - Autograph" (also "/", ","): REJECTS. A separator starts a new phrase, so the second word may be a claim of
   its own (a listing covering both versions); ambiguous titles are rejected under sale check 6. To tell it from the
   approved "No Auto Autograph", the negation is now matched on the raw title, before hyphens become spaces.
+- Second check: "not auto" / "not signed" / "not autographed" negate only at the start of the title or directly after
+  a separator (- | , / ( ), never after another word and never in a title with "?" ("Why-not Auto", "Why? Not Auto",
+  "Is it not Auto?", "Believe it or not Auto" reject; so does a plain "... #7 Not Auto"). "No Signature Series" /
+  Edition / Set is a product name and rejects; "Number No Auto" / "# No Auto" is a card number and rejects.
 - "Not Autograph", "Not Signature": reject ("not" is accepted only with auto / signed / autographed).
 
 ## Acceptance criteria (each has a unit test)
