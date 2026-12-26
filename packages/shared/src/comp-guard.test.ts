@@ -1310,3 +1310,66 @@ test("PC6 re-check 3: sibling releases that extend the set name are other cards"
   assert.deepEqual(codes(bgs), []);
   assert.ok(warns(bgs).includes("number_implied"));
 });
+
+// G1 (Dec 26 2026): a directly negated auto word is not an autograph claim. The first title is a real eBay sold title
+// (public listing text); prices here are made up.
+test("G1 negated auto: No Auto / Non-Auto / Unsigned pass a non-auto card; everything else stays strict", () => {
+  for (const w of ["No Auto", "NO AUTO", "Non Auto", "Non-Auto", "Not Auto", "No Autograph", "Non Autograph", "Non-Autograph",
+    "Not Signed", "Unsigned", "No Signature", "Without Auto", "Without Autograph", "No Auto Autograph", "No Auto Autograph-"]) {
+    assert.deepEqual(codes(titled(`${T} ${w}`)), [], w);
+  }
+  assert.deepEqual(codes(titled("No Auto 2019 Fictional Chrome Test Player #7")), []);
+  // "Non-Auto Refractor": the auto word is negated; the parallel word is still checked on its own.
+  assert.deepEqual(codes(titled(`${T} Non-Auto Refractor`, { parallel: "Refractor" })), []);
+  onlyCode(titled(`${T} Non-Auto Refractor`), "parallel_word", 0);
+  // Still an autograph claim on a non-auto card.
+  for (const w of ["Auto", "PSA 10 Auto", "Autograph", "Signed", "AU", "RPA", "On-card auto", "Not PSA Autograph", "No AU", "No RPA",
+    "No Patch Auto", "Auto No Reserve", "No Auto Signed", "No Auto Patch", "Auto Non Auto", "Not Signed Auto Version", "No Autographed", "Nonauto Auto"]) {
+    assert.ok(codes(titled(`${T} ${w}`)).includes("auto_mismatch"), w);
+  }
+  // Graded comp: "PSA 10 Auto" fails, "PSA 10 No Auto" passes.
+  const g = graded();
+  g.sales[0] = sale(90, 10, "2019 Fictional Chrome Test Player #7 PSA 10 Auto");
+  onlyCode(g, "auto_mismatch", 0);
+  g.sales[0] = sale(90, 10, "2019 Fictional Chrome Test Player #7 PSA 10 No Auto");
+  assert.deepEqual(codes(g), []);
+});
+
+test("G1 negated auto never satisfies an auto card", () => {
+  const onCard = { isAuto: true, item: "2019 Fictional Chrome Test Player Autograph #A7", number: "A7" };
+  for (const t of ["2019 Fictional Chrome Test Player #A7 No Auto", "2019 Fictional Chrome Test Player #A7 No Auto Autograph", "2019 Fictional Chrome Test Player #A7 Unsigned"]) {
+    const r = compGuard(titled(t, onCard));
+    assert.deepEqual(r.errors.map((e) => e.code), ["auto_mismatch"], t);
+    assert.match(r.errors[0].message, /not an auto/);
+  }
+  assert.deepEqual(codes(titled("2019 Fictional Chrome Test Player #A7 Auto", onCard)), []);
+  // A real claim elsewhere in the title still counts.
+  assert.deepEqual(codes(titled("2019 Fictional Chrome Test Player #A7 Autograph Unsigned", onCard)), []);
+});
+
+test("G1 real title: no auto_mismatch; what is left is the card-number and set-word check (not loosened)", () => {
+  const title = "Kylian Mbappe Renaissance Topps Merlin Chrome 2023 PSG PSA 10 No Auto Autograph-";
+  const card = {
+    item: "2022-23 Topps Merlin Chrome UEFA Club Competitions Renaissance #R1 Kylian Mbappe", year: "2022-23",
+    set: "Topps Merlin Chrome UEFA Club Competitions", number: "R1", parallel: null, printRun: null, isAuto: false,
+    grader: "PSA", grade: "10", status: "graded", player: "Kylian Mbappe",
+  };
+  const inp = (c: CompGuardInput["card"]): CompGuardInput => ({
+    now: "2026-12-26T12:00:00Z", card: c,
+    proposed: { grade: "PSA 10", price: 100, sampleSize: 1, source: "ebay_sold", method: "single", confidence: 2 },
+    sales: [{ date: "2026-12-19", price: 100, title, source: "ebay_sold", url: "https://example.invalid/sale", seller: "some-seller", kept: true }],
+    ownSellerIds: ["my-own-account"],
+  });
+  // As the Card row is named: the year (2023 for 2022-23), grade and auto checks pass; the title has no "#R1".
+  const plain = compGuard(inp(card));
+  assert.deepEqual(plain.errors, [{ code: "card", sale: 0, message: "title does not show card number R1" }]);
+  // Number implied by the checklist: the title still lacks the set words UEFA Club Competitions (no "UCC" either).
+  const impl = compGuard(inp({ ...card, numberImplied: true, otherSetWords: ["Sorcerers"] }));
+  assert.deepEqual(impl.errors, [{ code: "card", sale: 0, message: "title does not show card number R1 and misses set word(s) uefa, club, competitions" }]);
+  // Only when the set words are the ones the title shows does it pass (number_implied warning).
+  const short = compGuard(inp({ ...card, set: "Topps Merlin Chrome", numberImplied: true, otherSetWords: ["Sorcerers"] }));
+  assert.equal(short.ok, true);
+  assert.deepEqual(short.warnings.map((w) => w.code), ["number_implied"]);
+  // The same title never satisfies an auto version of the card.
+  assert.ok(compGuard(inp({ ...card, set: "Topps Merlin Chrome", isAuto: true, numberImplied: true, otherSetWords: ["Sorcerers"] })).errors.some((e) => e.code === "auto_mismatch"));
+});

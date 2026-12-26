@@ -230,6 +230,17 @@ const CANON: [RegExp, string][] = [
 const AUTO_WORDS = ["auto", "autos", "autograph", "autographs", "autographed", "signed", "signature", "signatures", "au", "rpa"];
 // "rpa" = rookie patch auto: a patch auto, so it counts as a memorabilia word too (review(PC1)).
 const MEM_WORDS = ["patch", "patches", "relic", "relics", "jersey", "jsy", "memorabilia", "rpa"];
+/**
+ * G1 (Dec 26 2026): an autograph word that the title directly negates is not an autograph claim ("No Auto",
+ * "Non-Auto", "Not Auto", "No Autograph", "Without Autograph", "Not Signed", "Unsigned", "No Signature"). The negation
+ * must sit directly before the word; auto / autograph words that directly follow a negated auto / autograph ("No Auto
+ * Autograph", keyword stuffing) are part of the same negated phrase. Matched on a normalised title (lower case,
+ * hyphens as spaces). Everything else stays strict: "AU", "RPA", "Signed", a second auto word elsewhere in the title.
+ */
+const NEGATED_AUTO_RE =
+  /(^|[^a-z0-9])(?:(?:no|non|not|without) (?:auto|autograph)(?: (?:auto|autos|autograph|autographs|autographed))*|not signed|no signature|unsigned)(?=[^a-z0-9]|$)/g;
+/** The title with its negated autograph phrases blanked: what is left is what the title claims. */
+export const stripNegatedAuto = (t: string): string => t.replace(NEGATED_AUTO_RE, "$1 ");
 const GRADERS = ["PSA", "BGS", "SGC", "CGC", "BECKETT", "TAG", "HGA", "GMA", "ISA", "CSG", "VGC", "KSA", "AGS"];
 
 const norm = (s: unknown): string =>
@@ -706,11 +717,13 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
     }
   };
   const autoCheck = (t: string, at: Partial<GuardIssue>) => {
-    const autoInTitle = AUTO_WORDS.filter((w) => hasWord(t, w) && !hasWord(cardText, w));
+    // G1: a directly negated auto word ("No Auto") is not a claim: it neither rejects a non-auto card nor satisfies an auto card.
+    const claimed = stripNegatedAuto(t);
+    const autoInTitle = AUTO_WORDS.filter((w) => hasWord(claimed, w) && !hasWord(cardText, w));
     const memInTitle = MEM_WORDS.filter((w) => hasWord(t, w) && !hasWord(cardText, w));
     if (card.isAuto) {
-      if (!AUTO_WORDS.some((w) => hasWord(t, w))) {
-        errors.push({ code: "auto_mismatch", ...at, message: "card is an auto; title has no auto word" });
+      if (!AUTO_WORDS.some((w) => hasWord(claimed, w))) {
+        errors.push({ code: "auto_mismatch", ...at, message: claimed === t ? "card is an auto; title has no auto word" : "card is an auto; title says it is not an auto" });
       } else if (!cardHasMem && memInTitle.length) {
         errors.push({ code: "auto_mismatch", ...at, message: `card is an on-card auto; title has ${memInTitle.join(", ")}` });
       } else if (cardHasMem && !MEM_WORDS.some((w) => hasWord(t, w))) {

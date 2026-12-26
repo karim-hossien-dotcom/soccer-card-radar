@@ -56,6 +56,8 @@ are built on that mix. Never take their number. Take their sale LIST and keep a 
    Optic Argyle); any other colour word still rejects.
 3. Same auto status as the card. Non-auto card: reject auto/autograph/signed/signature/AU/patch/relic. Auto card: keep
    only autos of the same kind (on-card vs patch).
+   A directly negated word is not an autograph claim (G1, Dec 26 2026): "No Auto", "Non-Auto", "Not Auto", "No Autograph",
+   "Without Auto", "Not Signed", "Unsigned", "No Signature", also "No Auto Autograph". Such a title never counts for an auto card.
 4. Same grader and grade (raw = ungraded; "CGC Authentic"/"AUTH"/"Altered" is never a grade). No lots.
 5. Not Karim's own sale or buy: seller or buyer = his eBay account, or same date+price as his ledger.
 6. Ambiguous title: check the photo; still unclear -> reject.
