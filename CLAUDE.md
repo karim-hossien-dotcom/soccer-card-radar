@@ -13,11 +13,13 @@ behind a login), Supabase Postgres (project zsubyufjenapkgkwpqzv). The repo is P
   coordinator applies.
 - No approval needed (Karim, Dec 16 2026): Vault value updates under the card-comps rules, and job writes that an
   approved rule already covers (costs, photos, certs, job logs). Routine social and eBay prep runs on autopilot.
+  The weekly Scout data commit (scout.json) and the photos job's card-photo commits go to main without asking.
 - No secrets in git, chat or screenshots (tokens, keys, .env values, passwords). Never type Karim's password.
 - Don't search or read Karim's email unless he asks. "Check eBay" means eBay itself.
 - Never invent a price. Card values follow the Dec 9 2026 rules in the card-comps skill
   (.claude/skills/card-comps/SKILL.md): 90-day median, else index-adjusted older sale, else raw x5 / x2 for
-  never-graded PSA 10 / 9. A Card Ladder value is never the number.
+  never-graded PSA 10 / 9. A Card Ladder value is never the number, except for the cards Karim named on
+  Dec 22 2026 ("Always card ladder", listed in rules/lessons.md).
 - No bulk eBay scraping (IP bans). No duplicate UI: extend what exists instead of adding a second control/page.
 - Vault photos show only the card. Graded cards use PSA's cert-page scan of Karim's own slab.
 - Rules Karim has approved (comps, max bid incl. 80% of raw when no graded comps) are applied without asking him.
@@ -47,7 +49,7 @@ One coordinator (the main Claude session, ONE card chat) runs four workstreams a
 | Workstream skill | Covers |
 |---|---|
 | vault (.claude/skills/vault) | intake, costs, values, photos and grading checks |
-| ebay (.claude/skills/ebay) | listing drafts; buys come from the grade-hunt job and the Snipe tab's watchlist targets |
+| ebay (.claude/skills/ebay) | listing drafts; buys come from the watchlist job (Snipe tab targets; the grade hunt was merged into it Dec 26 2026) |
 | veriswap (.claude/skills/veriswap) | trade-ups and good deals, bundles, offers for Karim's yes |
 | social (no skill file; rules in rules/lessons.md, "Posts") | Instagram @futball_kollection posts, approved in the Command Center |
 

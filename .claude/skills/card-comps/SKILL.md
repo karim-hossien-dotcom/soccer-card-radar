@@ -17,14 +17,16 @@ Three ways, in this order:
    (PSA, BGS, SGC or CGC, any grade) in 24 months on any source: PSA 10 = raw x 5, PSA 9 = raw x 2. The raw input is the
    card's current raw comp (a sale comp, an owner value or an index_adjusted raw). Method `grade_multiplier`.
 None of these: no value, open item "no market: no sale in 24 months".
-- A Card Ladder value or PSA estimate is never the number. Take their sale LIST, not their figure.
+- A Card Ladder value or PSA estimate is never the number. Take their sale LIST, not their figure. Exception (Karim,
+  Dec 22 2026, "Always card ladder"): the dual-graded autos below 10/10 he named, listed in rules/lessons.md, keep their
+  Card Ladder collection value (source cardladder_value); no job re-prices or flags them.
 - Never derive raw from graded prices, or one grade from another, except rule 3.
 - Withdrawn, never use: thin_blend, base-move and parallel ratios, proxies, the Nov 19 "Card Ladder value" fallback.
 - Sources, in order: eBay sold -> Card Ladder sales history -> PSA Auction Prices. Zero results means the query was too
   narrow: broaden it before writing "no sale found".
 - Karim's own purchases and sales are never comps and never a value by themselves. A card whose only sale is his own buy
-  has no value ("no market"). Only when Karim names a card and says its raw value is his eBay price is his buy x the
-  index since the buy date written as an owner value (source owner_set; docs/decisions.md, Dec 9 2026).
+  has no value ("no market"). Only when Karim names a card and says its raw value is his eBay price is his eBay item price written
+  as an owner value, with no index step (Dec 23 2026) (source owner_set; docs/decisions.md, Dec 9 2026).
 - Approved owner values are ONLY CardComp rows with source owner_set or ratio_to_base: they stand until a newer 90-day
   median for the same exact card and grade arrives. workbook_import rows are ordinary old prices.
 - Vault value of a card = newest CardComp for its current grade ("raw" when raw or at PSA); helper

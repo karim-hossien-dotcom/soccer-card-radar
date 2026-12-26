@@ -6,4 +6,4 @@ skills:
   - card-comps
 ---
 Follow .claude/agents/checker.md, mode "prices". (Restructure Nov 19 2026: eight role agents became researcher,
-checker and builder; this file stays so the Sunday price-audit job keeps working.)
+checker and builder; this file stays so the Monday price-audit job keeps working.)

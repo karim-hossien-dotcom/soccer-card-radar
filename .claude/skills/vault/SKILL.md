@@ -2,7 +2,7 @@
 name: vault
 description: My Vault workstream - what Karim owns and what he wants. Card intake, cost basis, values, photos and grading checks, and the one snipe target list. Use for any Vault update, pricing run, photo or grading check, or change to snipe targets.
 ---
-# My Vault (workstream 1 of 3)
+# My Vault (workstream 1 of 4)
 
 What Karim owns (Card, LedgerEntry, CardComp, CardValueSnapshot) and what he wants (SnipeTarget, the ONE target list
 eBay and Veriswap both read). Supabase project zsubyufjenapkgkwpqzv. Values follow .claude/skills/card-comps exactly.
@@ -26,19 +26,17 @@ eBay and Veriswap both read). Supabase project zsubyufjenapkgkwpqzv. Values foll
   that grade (max 24 months) index-adjusted (`index_adjusted`); else, PSA 10 / PSA 9 only and only while the card has no
   graded sale in 24 months, raw comp x 5 / x 2 (`grade_multiplier`); else "no market". The CL value is not a number.
 - Each grade from its own sales, except the multiplier rule. Run comp-guard, write CardComp + CompSale, track OpenItem.
-- Weekly: the Sunday prices job does the full run; the checker's Sunday audit re-checks it.
+- Weekly: the Sunday prices job does the full run; the checker's Monday 7:13 AM audit re-checks it.
 
 ## Photos and grading
 - Photo shows only the card; graded = PSA cert-page scan of Karim's own slab; raw = the raw card.
 - Grading screen checks corners and edge whitening/chipping against PSA, Beckett and TAG points, not only centering.
 - PSA grading cost per card = service fee + its share of return shipping.
 
-## Snipe targets (the one list)
-- Targets come from Karim's eBay watch list and saved searches plus researcher picks he approves.
-- Raw, PSA 9 and PSA 10 values per the card-comps rules; compsAsOf on every refresh.
-- Max bid: C5 (EV after 13% eBay fee and grading fee / 2, capped at 80% of raw). No PSA 9 + PSA 10 pair = 80% of raw,
-  tagged "[max: 80% raw rule]" and recomputed every run. A stored maxBid without that tag is Karim's and never changed.
-- $500 per 14-day cycle (Assumption snipe_budget).
+## Buy targets
+The SnipeTarget list is retired (all rows inactive since Dec 16 2026). Buy targets are the watchlist job's "WatchTarget"
+rows, shown on the Snipe tab; see the ebay skill.
 
-## Writes need Karim's yes
-Except what an approved job rule covers (prices job: comps, costs, ownership sync, rule max bids). Report first.
+## Writes
+Value updates under the card-comps rules and job writes an approved rule covers (costs, photos, certs, ownership sync,
+job logs) need no approval (Karim, Dec 16 2026). Anything else needs his yes: report first.

@@ -2,9 +2,9 @@
 name: ebay
 description: eBay workstream - draft Karim's listings and posts, and find and save snipes for the Vault's target list. Use for listing drafts, lot pricing, sell decisions, or finding eBay auctions that match snipe targets.
 ---
-# eBay (workstream 2 of 3)
+# eBay (workstream 2 of 4)
 
-Reads the Vault (values, costs, protected flag) and the one snipe list (SnipeTarget). Never owns a second list.
+Reads the Vault (values, costs, protected flag) and the watchlist targets (WatchTarget). Never owns a second list.
 "Check eBay" means eBay itself. No bulk scraping (IP bans): stop when eBay starts returning error pages.
 
 ## Selling: drafts and posts
@@ -19,11 +19,11 @@ Reads the Vault (values, costs, protected flag) and the one snipe list (SnipeTar
 6. Drafts only. Nothing goes live, is repriced or relisted without Karim's yes for that listing.
 Output: card-mcp ebay/listings-<date>.md (draft | cards | ask | expected net | realistic net | basis).
 
-## Buying: find and save snipes
-1. For each active SnipeTarget, match live eBay listings by mustInclude/exclude words and item condition
-   (graded vs ungraded). The Snipe board does this daily (Vercel cron /api/scan).
-2. Raw listings: photo screen (corners, edges, centering) before a listing is saved as a candidate.
-3. Max bid = the target's C5 max (see the vault skill). Above max = watch only.
-4. Save item number, end time and max for the Gixen hand-off. Never place a bid: every bid is Karim's, one by one,
-   inside the $500 per 14-day budget.
-Output: card-mcp ebay/snipes-<date>.md (target | listing | price | ends | max | screen verdict).
+## Buying: raw cards to grade (Dec 26 2026; the snipe board and SnipeTarget list were retired Dec 16 2026)
+1. Candidates come from the watchlist job (Sun, Tue, Fri): Karim's eBay watchlist plus the cards and players he picked
+   in the Command Center. Raw, gradable cards only; no slabs, lots or Buy It Now.
+2. Photos go through tools/grade-screen, not an eyeball check. A pass needs a clear front and back plus an angled-light
+   shot or corner close-ups; too few photos = ask the seller (the job drafts the message; Karim sends or approves it).
+3. Max all-in price = PSA 9 median x 0.87 - grading fee; with no PSA 9 sales, 80% of the raw median. Above max = watch.
+4. Rows go to "WatchTarget" (the Snipe tab shows them). Never place a bid: every bid is Karim's.
+Output: card-mcp research/<date>-watchlist-targets.md.
