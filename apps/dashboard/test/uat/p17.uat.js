@@ -133,6 +133,24 @@ async function details(b) {
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), '14: the longer line does not widen the page');
   await ctx.close();
 
+  // Checker, Dec 26: the season line's labels stay inside their tiles on a phone ("Avg rating" poked out at 360)
+  for (const w of [360, 390]) {
+    const sctx = await b.newContext({ viewport: { width: w, height: 800 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+    const sp = await sctx.newPage();
+    await sp.goto(`${BASE}/scout`, { waitUntil: 'domcontentloaded' }); await sp.locator('main h1').waitFor();
+    await sp.waitForTimeout(3000); // hydration and the map's first frame; never network idle here
+    await sp.locator('button[class*="scout_rookie"]').first().click();
+    await sp.locator('[data-player]').first().waitFor({ timeout: 20000 });
+    const line = sp.locator('dl[class*="scout_line"]').first(); await line.waitFor({ timeout: 20000 });
+    const r = await line.evaluate((dl) => { const tiles = [...dl.children]; const out = []; const bottoms = new Set();
+      for (const t of tiles) { const tb = t.getBoundingClientRect(); for (const e of t.children) { const rg = document.createRange(); rg.selectNodeContents(e); const b2 = rg.getBoundingClientRect(); if (b2.left < tb.left - 0.5 || b2.right > tb.right + 0.5) out.push(`${e.textContent} ${Math.round(Math.max(tb.left - b2.left, b2.right - tb.right))}px`); if (e.tagName === 'DD') bottoms.add(Math.round(e.getBoundingClientRect().bottom)); } }
+      return { n: tiles.length, labels: tiles.map((t) => t.firstElementChild.textContent).join(' '), out, bottoms: bottoms.size }; });
+    ok(r.n === 5 && /Avg rating/.test(r.labels) && r.out.length === 0, `13: scout ${w}: every season-line label and figure is inside its tile (${r.labels}) ${r.out.join(' | ')}`);
+    ok(r.bottoms === 1 && await sp.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `13: scout ${w}: the five figures sit on one line, no sideways scroll`);
+    if (SHOTS) await line.screenshot({ path: `${SHOTS}/scout-season-line-${w}.png` });
+    await sctx.close();
+  }
+
   // 3. reduced motion: nothing keeps looping
   const rctx = await b.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
   const rp = await rctx.newPage();

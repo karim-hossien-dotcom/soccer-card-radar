@@ -78,10 +78,11 @@ small commit; say nothing and the site keeps text-only previews.
   for it but Barlow draws the same 0. Cert numbers are in Anton, which has none. No font was added.
 - Point 2: text tags done; preview image open (decision above).
 - Unit: dashboard 288 pass (was 287; 1 new in watch.test), shared 152 pass. `pnpm build`: 5 of 5 tasks.
-- `p17.uat.js`: 145 checks pass (7 pages at 360, 390, 768, 1280; Tab walk of every page; reduced motion).
+- `p17.uat.js`: 149 checks pass (7 pages at 360, 390, 768, 1280; Tab walk of every page; reduced motion; the Scout
+  season line at 360 and 390, added after the checker found "Avg rating" 4px outside its tile: the label may now wrap).
 - Older scripts on this branch: `r7.uat.js` 70 pass; `r6.uat.js` 131 pass (tiles seen); `r5.uat.js` 77 pass, then the
   known stop waiting for `/scout` to go network-idle (same as recorded in R7); `w1.uat.js` 91 pass, 8 fail, all four
   kinds stale since R2/R7 by reading the script (it expects the old menu "Snipe,Dips,Vault,Grading,Scout" and
   mixed-case headings); not re-run on main.
 - Screenshots (before, after, two comparisons) are outside the repo and are not committed. Synthetic fixtures only.
-- Not done: checker review (the builder cannot start the checker; the coordinator hands the branch over).
+- Checker (Dec 26, on 827bc15): one minor fail, the season-line label above; fixed in the next commit.

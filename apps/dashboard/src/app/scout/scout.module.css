@@ -94,8 +94,9 @@
 .cards { list-style: none; display: grid; gap: 4px; font-size: var(--t-sm); }
 .cards li { padding: 7px 10px; background: var(--surface-2); border-radius: var(--radius); overflow-wrap: anywhere; }
 .line { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-.line div { background: var(--surface-2); border-radius: var(--radius); padding: 8px 4px; text-align: center; }
-.line dt { font-size: var(--t-xs); color: var(--ink-3); white-space: nowrap; }
+/* P17: at 12px "Avg rating" is wider than a phone tile, so a label may take two lines; the figures stay on one baseline. */
+.line div { background: var(--surface-2); border-radius: var(--radius); padding: 8px 4px; text-align: center; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+.line dt { font-size: var(--t-xs); line-height: 1.2; color: var(--ink-3); }
 .line dd { font-size: var(--t-lg); font-weight: 750; font-variant-numeric: tabular-nums; }
 .games { list-style: none; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; }
 .game { flex: 0 0 168px; scroll-snap-align: start; display: grid; gap: 2px; align-content: start; border: 1px solid var(--rule); border-radius: var(--radius); padding: 10px; font-size: var(--t-sm); }
