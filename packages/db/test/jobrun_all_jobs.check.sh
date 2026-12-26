@@ -33,5 +33,14 @@ ins scout done 0 && bad "status 'done' rejected" || ok "status 'done' rejected"
 ins scout running 1 && bad "running with openCount 1 rejected" || ok "running with openCount 1 rejected"
 ins scout incomplete 0 && bad "incomplete with openCount 0 rejected" || ok "incomplete with openCount 0 rejected"
 [ "$(q -c "select count(*) from pg_constraint where conrelid='\"JobRun\"'::regclass and contype='c' and conname in ('JobRun_job_check','JobRun_status_check','JobRun_status_open_check')")" = 3 ] && ok "three named checks" || bad "three named checks"
+# Post-assert: a hand-made check under another name must make the migration fail and roll back, changing nothing.
+q -c 'delete from "JobRun"' >/dev/null
+q -c 'alter table "JobRun" drop constraint "JobRun_job_check"' >/dev/null
+q -c "alter table \"JobRun\" add constraint \"jobrun_job_manual\" check (job = any (array['prices','players','photos','price-audit','veriswap']))" >/dev/null
+q -f "$MIG" >/dev/null 2>&1 && bad "differently named job check: migration refused" || ok "differently named job check: migration refused"
+[ -z "$(q -c "select 1 from pg_constraint where conrelid='\"JobRun\"'::regclass and conname='JobRun_job_check'")" ] && ok "refused run rolled back" || bad "refused run rolled back"
+ins watchlist complete 0 && bad "after refusal: watchlist still rejected" || ok "after refusal: watchlist still rejected"
+q -c 'alter table "JobRun" drop constraint "jobrun_job_manual"' >/dev/null
+q -f "$MIG" >/dev/null && ok "applies once the stray check is dropped" || bad "applies once the stray check is dropped"
 q -c 'drop table "JobRun"' >/dev/null
 exit $fail

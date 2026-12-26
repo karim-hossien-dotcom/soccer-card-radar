@@ -16,14 +16,15 @@ type Props = { panels: JobPanel[]; openItems?: OpenItemView[]; openError?: strin
 export default function LatestRuns({ panels, openItems = [], openError = null }: Props) {
   return (
     <section aria-label="Latest runs" style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))", alignItems: "start" }}>
-      {panels.map(({ job, label, run, empty, runningSince }) => (
+      {panels.map(({ job, label, run, empty, runningSince, stalledSince }) => (
         <article key={job} aria-label={label} style={panel}>
           <h2 style={{ fontSize: "var(--t-lg)", fontWeight: 750 }}>{label}</h2>
           {!run ? <p className="muted" style={{ marginTop: 6 }}>{empty}</p> : (
             <>
               <p style={{ marginTop: 6, fontWeight: 650 }} className={run.complete ? "gain" : run.running ? "muted" : "loss"}>{run.statusLine}</p>
+              {stalledSince && <p className="loss" style={{ fontSize: "var(--t-sm)", marginTop: 2 }}>Stalled: a run started {formatEt(stalledSince)} never finished; last finished run below</p>}
               {runningSince && <p className="muted" style={{ fontSize: "var(--t-sm)", marginTop: 2 }}>Running now, started {formatEt(runningSince)}; last finished run below</p>}
-              <p className="muted" style={{ fontSize: "var(--t-sm)", marginTop: 2 }}>{run.running ? "Started" : "Ran"} {formatEt(run.ranAt)}{run.finishedAt ? `, finished ${formatEt(run.finishedAt)}` : ""}</p>
+              <p className="muted" style={{ fontSize: "var(--t-sm)", marginTop: 2 }}>{run.running || run.stalled ? "Started" : "Ran"} {formatEt(run.ranAt)}{run.finishedAt ? `, finished ${formatEt(run.finishedAt)}` : ""}</p>
               {run.summary && <p style={{ marginTop: 8, whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{run.summary}</p>}
               <p style={{ marginTop: 8, fontSize: "var(--t-sm)" }}>{run.counts}{run.photoList.length ? `; ${run.photoList.length} to photograph` : ""}</p>
               {run.reportPath && <p className="muted" style={{ fontSize: "var(--t-sm)", marginTop: 2, overflowWrap: "anywhere" }}>Report: {run.reportPath}</p>}

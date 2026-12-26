@@ -1315,7 +1315,8 @@ test("PC6 re-check 3: sibling releases that extend the set name are other cards"
 // (public listing text); prices here are made up.
 test("G1 negated auto: No Auto / Non-Auto / Unsigned pass a non-auto card; everything else stays strict", () => {
   for (const w of ["No Auto", "NO AUTO", "Non Auto", "Non-Auto", "Not Auto", "No Autograph", "Non Autograph", "Non-Autograph",
-    "Not Signed", "Unsigned", "No Signature", "Without Auto", "Without Autograph", "No Auto Autograph", "No Auto Autograph-"]) {
+    "Not Signed", "Unsigned", "No Signature", "Without Auto", "Without Autograph", "No Auto Autograph", "No Auto Autograph-",
+    "No Autographed", "Not Autographed", "Non Signed", "Without Signature", "No-Auto", "(No Auto)", "No Auto, RC"]) {
     assert.deepEqual(codes(titled(`${T} ${w}`)), [], w);
   }
   assert.deepEqual(codes(titled("No Auto 2019 Fictional Chrome Test Player #7")), []);
@@ -1324,7 +1325,10 @@ test("G1 negated auto: No Auto / Non-Auto / Unsigned pass a non-auto card; every
   onlyCode(titled(`${T} Non-Auto Refractor`), "parallel_word", 0);
   // Still an autograph claim on a non-auto card.
   for (const w of ["Auto", "PSA 10 Auto", "Autograph", "Signed", "AU", "RPA", "On-card auto", "Not PSA Autograph", "No AU", "No RPA",
-    "No Patch Auto", "Auto No Reserve", "No Auto Signed", "No Auto Patch", "Auto Non Auto", "Not Signed Auto Version", "No Autographed", "Nonauto Auto"]) {
+    "No Patch Auto", "Auto No Reserve", "No Auto Signed", "No Auto Patch", "Auto Non Auto", "Not Signed Auto Version", "Nonauto Auto",
+    // Checker (Dec 26 2026): a question is a claim; "not" negates only auto / signed / autographed; a separator ends the phrase.
+    "Why not Auto", "Why Not Signed", "why  not autographed", "Not Autograph", "Not Signature", "Hot Auto", "Knot Auto",
+    "No Auto - Autograph", "No Auto / Autograph", "No Auto, Autograph", "No Auto -Autograph", "No - - Auto"]) {
     assert.ok(codes(titled(`${T} ${w}`)).includes("auto_mismatch"), w);
   }
   // Graded comp: "PSA 10 Auto" fails, "PSA 10 No Auto" passes.
@@ -1372,4 +1376,25 @@ test("G1 real title: no auto_mismatch; what is left is the card-number and set-w
   assert.deepEqual(short.warnings.map((w) => w.code), ["number_implied"]);
   // The same title never satisfies an auto version of the card.
   assert.ok(compGuard(inp({ ...card, set: "Topps Merlin Chrome", isAuto: true, numberImplied: true, otherSetWords: ["Sorcerers"] })).errors.some((e) => e.code === "auto_mismatch"));
+});
+
+test("G1 signals: a negated auto word passes a signal sale; a claim, a question or a separated word still rejects", () => {
+  const SIG = "2018 Fictional Chrome Test Player #12 Gold /50";
+  for (const w of ["No Auto", "Non-Auto", "Unsigned", "No Auto Autograph-"]) {
+    const e = estimate();
+    e.signals![0].sales[1] = sale(30, 400, `${SIG} ${w}`);
+    assert.deepEqual(codes(e), [], w);
+  }
+  for (const w of ["Auto", "Why not Auto", "No Auto - Autograph", "Not PSA Autograph", "No Auto Signed"]) {
+    const e = estimate();
+    e.signals![0].sales[1] = sale(30, 400, `${SIG} ${w}`);
+    onlyCode(e, "auto_mismatch", 1);
+    assert.equal(compGuard(e).errors[0].signal, 0, w);
+  }
+  // An auto card's signal sale is not satisfied by a negated title.
+  const a = estimate();
+  a.card = { ...a.card, isAuto: true };
+  a.signals = [{ kind: "parallel_ratio", ratio: 2, sales: [sale(20, 30, "2019 Fictional Chrome Test Player #7 No Auto")] }];
+  const r = compGuard(a);
+  assert.deepEqual(r.errors.map((x) => [x.code, x.signal, x.sale]), [["auto_mismatch", 0, 0]]);
 });

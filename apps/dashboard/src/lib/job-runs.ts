@@ -16,11 +16,16 @@ export type JobRunRow = {
 export type Change = { kind: ChangeKind; cardId: string; card: string; from?: unknown; to?: unknown; source?: string };
 export type PhotoItem = { cardId: string; card: string; side: "front" | "back"; reason: string };
 export type RunView = {
-  statusLine: string; complete: boolean; running: boolean; summary: string; ranAt: string; finishedAt: string | null; reportPath: string | null;
+  statusLine: string; complete: boolean; running: boolean; stalled: boolean; summary: string; ranAt: string; finishedAt: string | null; reportPath: string | null;
   changes: Change[]; photoList: PhotoItem[]; counts: string; unreadable: number;
 };
-/** run = the newest finished run (the running one only when nothing has finished); runningSince = ranAt of a newer run still running. */
-export type JobPanel = { job: JobKey; label: string; run: RunView | null; empty: string; runningSince: string | null };
+/**
+ * run = the newest finished run (the running one only when nothing has finished). runningSince = ranAt of a newer run
+ * still running; stalledSince = the same when it started more than STALLED_MS ago (crashed, never closed).
+ */
+export type JobPanel = { job: JobKey; label: string; run: RunView | null; empty: string; runningSince: string | null; stalledSince: string | null };
+/** A "running" row older than this is shown as stalled, not as running now. */
+export const STALLED_MS = 6 * 3_600_000;
 
 const JOBS: [JobKey, string][] = [["prices", "Prices"], ["players", "Players"], ["photos", "Photos"]];
 const KINDS: [ChangeKind, string, string][] = [
@@ -92,7 +97,7 @@ export function summaryBody(summary: string, complete: boolean, open: number): s
   return same ? rest.join("\n").replace(/^\s*\n/, "") : summary;
 }
 
-function toView(r: JobRunRow): RunView {
+function toView(r: JobRunRow, stalled = false): RunView {
   const [changes, badC] = parseList(r.changes, parseChange);
   const [photoList, badP] = parseList(r.photoList, parsePhoto);
   const unreadable = badC + badP;
@@ -100,17 +105,21 @@ function toView(r: JobRunRow): RunView {
   const running = r.status === "running";
   const open = Number(r.openCount) || 0;
   return {
-    statusLine: complete ? "Complete" : running ? "Running" : `Incomplete: ${open} open`, complete, running,
+    statusLine: complete ? "Complete" : running ? (stalled ? "Stalled: started, never finished" : "Running") : `Incomplete: ${open} open`,
+    complete, running: running && !stalled, stalled: running && stalled,
     summary: summaryBody(typeof r.summary === "string" ? r.summary : "", complete, open), ranAt: r.ranAt, finishedAt: r.finishedAt ?? null,
-    reportPath: str(r.reportPath), changes, photoList, counts: countsLine(changes, unreadable), unreadable,
+    reportPath: str(r.reportPath), changes, photoList, unreadable,
+    // A run that has not finished and has logged nothing: say so instead of "No changes".
+    counts: running && !changes.length && !unreadable ? (stalled ? "Stalled: nothing logged" : "Running: nothing logged yet") : countsLine(changes, unreadable),
   };
 }
 
 /**
  * Latest run per job (newest ranAt wins), in fixed order Prices, Players, Photos. A run still "running" does not hide
- * the last finished result: the panel keeps the newest finished run and carries the running one's start in runningSince.
+ * the last finished result: the panel keeps the newest finished run and carries the running one's start in runningSince,
+ * or in stalledSince when it started more than STALLED_MS before `now`.
  */
-export function latestRuns(rows: JobRunRow[]): JobPanel[] {
+export function latestRuns(rows: JobRunRow[], now: number = Date.now()): JobPanel[] {
   type Best = { t: number; r: JobRunRow };
   const done = new Map<string, Best>();
   const live = new Map<string, Best>();
@@ -125,10 +134,12 @@ export function latestRuns(rows: JobRunRow[]): JobPanel[] {
     const d = done.get(job);
     const l = live.get(job);
     const newerLive = l && (!d || l.t > d.t) ? l : null; // a running row older than a finished run is stale: ignored
+    const stalled = !!newerLive && now - newerLive.t > STALLED_MS;
     const shown = d ?? newerLive;
     return {
-      job, label, run: shown ? toView(shown.r) : null, empty: "No run logged yet",
-      runningSince: d && newerLive ? newerLive.r.ranAt : null,
+      job, label, run: shown ? toView(shown.r, stalled) : null, empty: "No run logged yet",
+      runningSince: d && newerLive && !stalled ? newerLive.r.ranAt : null,
+      stalledSince: d && newerLive && stalled ? newerLive.r.ranAt : null,
     };
   });
 }

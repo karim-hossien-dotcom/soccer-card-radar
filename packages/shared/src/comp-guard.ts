@@ -231,16 +231,18 @@ const AUTO_WORDS = ["auto", "autos", "autograph", "autographs", "autographed", "
 // "rpa" = rookie patch auto: a patch auto, so it counts as a memorabilia word too (review(PC1)).
 const MEM_WORDS = ["patch", "patches", "relic", "relics", "jersey", "jsy", "memorabilia", "rpa"];
 /**
- * G1 (Dec 26 2026): an autograph word that the title directly negates is not an autograph claim ("No Auto",
- * "Non-Auto", "Not Auto", "No Autograph", "Without Autograph", "Not Signed", "Unsigned", "No Signature"). The negation
- * must sit directly before the word; auto / autograph words that directly follow a negated auto / autograph ("No Auto
- * Autograph", keyword stuffing) are part of the same negated phrase. Matched on a normalised title (lower case,
- * hyphens as spaces). Everything else stays strict: "AU", "RPA", "Signed", a second auto word elsewhere in the title.
+ * G1 (Dec 26 2026): an autograph word that the title directly negates is not an autograph claim. The negation is its own
+ * phrase, directly before the word (whitespace or one hyphen between): no / non / without + auto | autograph |
+ * autographed | signed | signature; "not" only as "not auto" / "not signed" / "not autographed" and never after "why"
+ * ("Why not Auto" is a claim); "unsigned". Auto / autograph words that follow a negated auto word with only whitespace
+ * between are the same phrase ("No Auto Autograph", keyword stuffing). A separator ends the phrase: "No Auto - Autograph"
+ * is ambiguous and still rejects (sale check 6). Matched on the raw title, lower-cased, before hyphens become spaces.
+ * Everything else stays strict: "AU", "RPA", a second auto word elsewhere in the title.
  */
 const NEGATED_AUTO_RE =
-  /(^|[^a-z0-9])(?:(?:no|non|not|without) (?:auto|autograph)(?: (?:auto|autos|autograph|autographs|autographed))*|not signed|no signature|unsigned)(?=[^a-z0-9]|$)/g;
-/** The title with its negated autograph phrases blanked: what is left is what the title claims. */
-export const stripNegatedAuto = (t: string): string => t.replace(NEGATED_AUTO_RE, "$1 ");
+  /(^|[^a-z0-9])(?:(?:(?:no|non|without)(?:\s+|-)(?:autographed|autograph|auto)|(?<!why\s+)not(?:\s+|-)(?:autographed|auto))(?:\s+(?:autographed|autographs|autograph|autos|auto))*|(?:no|non|without)(?:\s+|-)(?:signed|signature)|(?<!why\s+)not(?:\s+|-)signed|unsigned)(?=[^a-z0-9]|$)/g;
+/** The raw title, lower-cased, with its negated autograph phrases blanked: what is left is what the title claims. */
+export const stripNegatedAuto = (title: string): string => title.toLowerCase().replace(NEGATED_AUTO_RE, "$1 ");
 const GRADERS = ["PSA", "BGS", "SGC", "CGC", "BECKETT", "TAG", "HGA", "GMA", "ISA", "CSG", "VGC", "KSA", "AGS"];
 
 const norm = (s: unknown): string =>
@@ -716,9 +718,9 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
       errors.push({ code: "lot", ...at, message: "title looks like a lot / multiple cards" });
     }
   };
-  const autoCheck = (t: string, at: Partial<GuardIssue>) => {
+  const autoCheck = (t: string, at: Partial<GuardIssue>, rawTitle: string) => {
     // G1: a directly negated auto word ("No Auto") is not a claim: it neither rejects a non-auto card nor satisfies an auto card.
-    const claimed = stripNegatedAuto(t);
+    const claimed = cleanTitle(stripNegatedAuto(rawTitle));
     const autoInTitle = AUTO_WORDS.filter((w) => hasWord(claimed, w) && !hasWord(cardText, w));
     const memInTitle = MEM_WORDS.filter((w) => hasWord(t, w) && !hasWord(cardText, w));
     if (card.isAuto) {
@@ -823,7 +825,7 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
       warnings.push({ code: "parallel_unconfirmed", sale: i, message: `title shows neither ${card.parallel} nor its print run: check the photo` });
     }
 
-    autoCheck(t, { sale: i });
+    autoCheck(t, { sale: i }, title);
 
     // grade_mismatch
     const shown = gradesIn(title);
@@ -886,7 +888,7 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
           if (!title) errors.push({ code: "input", ...at, message: "kept sale has no title" });
           if (!s.url) warnings.push({ code: "no_url", ...at, message: "kept sale has no url" });
           const ts = ageCheck(s, ESTIMATE_MAX_DAYS, at);
-          autoCheck(cleanTitle(title), at);
+          autoCheck(cleanTitle(title), at, title);
           // grade label: a slab shown as Authentic / Altered or with a qualifier is not a gradeable label.
           const shown = gradesIn(title);
           const qualifier = QUALIFIER_RE.exec(title);

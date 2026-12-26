@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { latestRuns, formatEt, countsLine, summaryBody, JOB_NAMES, JOB_STATUSES, type JobRunRow } from "./job-runs.ts";
+import { latestRuns, formatEt, countsLine, summaryBody, JOB_NAMES, JOB_STATUSES, STALLED_MS, type JobRunRow } from "./job-runs.ts";
 
 const row = (o: Partial<JobRunRow>): JobRunRow => ({
   job: "prices", ranAt: "2026-11-09T00:43:00Z", finishedAt: null, status: "complete", openCount: 0,
@@ -94,13 +94,17 @@ test("ET formatting at the DST edge (2026-11-01: 1:30 AM happens twice)", () => 
 });
 
 test("J1: a running row shows as Running, and never hides the last finished run", () => {
-  const only = latestRuns([row({ status: "running", summary: "" })])[0]!;
+  const NOW = Date.parse("2026-12-27T01:00:00Z");
+  const latest = (rows: JobRunRow[]) => latestRuns(rows, NOW);
+  const only = latest([row({ status: "running", summary: "", ranAt: "2026-12-27T00:43:00Z" })])[0]!;
+  assert.equal(only.run!.counts, "Running: nothing logged yet");
+  assert.equal(only.stalledSince, null);
   assert.equal(only.run!.statusLine, "Running");
   assert.equal(only.run!.running, true);
   assert.equal(only.run!.complete, false);
   assert.equal(only.runningSince, null);
   // The same row twice (page.tsx asks for "newest finished" and "newest of any status") changes nothing.
-  const both = latestRuns([
+  const both = latest([
     row({ summary: "Complete\n41 cards checked.", ranAt: "2026-12-20T00:43:00Z" }),
     row({ status: "running", summary: "", ranAt: "2026-12-27T00:43:00Z" }),
     row({ summary: "Complete\n41 cards checked.", ranAt: "2026-12-20T00:43:00Z" }),
@@ -110,10 +114,36 @@ test("J1: a running row shows as Running, and never hides the last finished run"
   assert.equal(both.run!.summary, "41 cards checked.");
   assert.equal(both.runningSince, "2026-12-27T00:43:00Z");
   // A running row older than a finished run was never closed: ignored.
-  const stale = latestRuns([row({ status: "running", ranAt: "2026-12-13T00:43:00Z" }), row({ ranAt: "2026-12-20T00:43:00Z" })])[0]!;
+  const stale = latest([row({ status: "running", ranAt: "2026-12-13T00:43:00Z" }), row({ ranAt: "2026-12-20T00:43:00Z" })])[0]!;
   assert.equal(stale.run!.statusLine, "Complete");
   assert.equal(stale.runningSince, null);
   assert.equal(latestRuns([row({})])[0]!.runningSince, null);
+});
+
+test("J1: a running row older than 6 hours is stalled, and the last finished run is still shown", () => {
+  const start = "2026-12-27T00:43:00Z";
+  const rows = [row({ summary: "Complete\n41 cards checked.", ranAt: "2026-12-20T00:43:00Z" }), row({ status: "running", summary: "", ranAt: start })];
+  const at = (ms: number) => latestRuns(rows, Date.parse(start) + ms)[0]!;
+  const fresh = at(STALLED_MS);
+  assert.equal(fresh.runningSince, start);
+  assert.equal(fresh.stalledSince, null);
+  const old = at(STALLED_MS + 1);
+  assert.equal(old.runningSince, null);
+  assert.equal(old.stalledSince, start);
+  assert.equal(old.run!.statusLine, "Complete");
+  assert.equal(old.run!.summary, "41 cards checked.");
+  assert.equal(old.run!.stalled, false);
+  // Nothing finished yet: the stalled run itself is shown, as stalled, never as "Running" or "No changes".
+  const alone = latestRuns([rows[1]!], Date.parse(start) + STALLED_MS + 1)[0]!;
+  assert.equal(alone.run!.statusLine, "Stalled: started, never finished");
+  assert.equal(alone.run!.running, false);
+  assert.equal(alone.run!.stalled, true);
+  assert.equal(alone.run!.counts, "Stalled: nothing logged");
+  assert.equal(alone.stalledSince, null);
+  assert.equal(STALLED_MS, 6 * 3_600_000);
+  // A running row that already logged changes shows its counts.
+  const some = latestRuns([row({ status: "running", ranAt: start, changes: [{ kind: "value", cardId: "c1", card: "Card 1" }] })], Date.parse(start) + 1000)[0]!;
+  assert.equal(some.run!.counts, "1 value");
 });
 
 test("J1: JOB_NAMES and JOB_STATUSES are exactly what migration 20261226_jobrun_all_jobs.sql allows", () => {
@@ -130,4 +160,5 @@ test("J1: JOB_NAMES and JOB_STATUSES are exactly what migration 20261226_jobrun_
   assert.match(sql, /drop constraint if exists "JobRun_job_check"/);
   assert.match(sql, /drop constraint if exists "JobRun_status_check"/);
   assert.doesNotMatch(sql, /\b(insert|update|delete|truncate|drop table)\b/i);
+  assert.match(sql, /raise exception[\s\S]*\ncommit;/i); // post-assert inside the transaction
 });

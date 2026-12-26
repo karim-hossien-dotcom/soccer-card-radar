@@ -20,11 +20,17 @@ Scope:
 ## Acceptance criteria
 1. After the migration, an insert with each of the 10 job names and status running / complete / incomplete passes; job
    'foo' and status 'done' fail; running with openCount > 0 fails. (packages/db/test/jobrun_all_jobs.check.sh, throwaway
-   Postgres only. NOT RUN: no Postgres server on the build machine.)
+   Postgres only. Run Dec 26 2026 on a local Postgres 16, removed afterwards: 46/46 ok; job_run.check.sh still passes.)
+   The migration ends with a post-assert inside its transaction: it raises, and everything rolls back, unless
+   JobRun_job_check and JobRun_status_check hold exactly the intended values, JobRun_status_open_check exists and no
+   other check on job or status is left (a hand-made check under another name). The check script proves the refusal.
 2. Running it twice gives the same constraints (drop if exists + add, in one transaction).
 3. The TypeScript lists equal the migration's lists (unit test reads the SQL file).
 4. Radar home: a running row never replaces the last finished result; with no finished run it shows "Running" in muted
-   text, not "Incomplete: 0 open" in red. A running row older than the newest finished run is ignored.
+   text, not "Incomplete: 0 open" in red, and "Running: nothing logged yet" instead of "No changes". A running row
+   older than the newest finished run is ignored.
+5. A running row that started more than 6 hours ago (STALLED_MS) is shown as stalled, never as "Running now"; the last
+   finished run is still shown.
 
 ## Open points for the coordinator
 - The repo has no migration that added 'veriswap' to the job check (it was changed in Supabase directly), so the live

@@ -14,6 +14,41 @@ alter table "JobRun" add constraint "JobRun_job_check"
 alter table "JobRun" drop constraint if exists "JobRun_status_check";
 alter table "JobRun" add constraint "JobRun_status_check"
   check (status = any (array['running','complete','incomplete']));
+-- Post-assert (checker, Dec 26 2026): "drop ... if exists" skips a check that has another name in the live table, which
+-- would stay in force. Raise (the whole transaction rolls back) unless the two checks above exist with exactly these
+-- values and no other check on job or status remains, apart from "JobRun_status_open_check".
+do $$
+declare
+  extra text;
+  job_vals text[];
+  status_vals text[];
+begin
+  select string_agg(c.conname, ', ') into extra
+  from pg_constraint c
+  where c.conrelid = '"JobRun"'::regclass and c.contype = 'c'
+    and c.conname not in ('JobRun_job_check', 'JobRun_status_check', 'JobRun_status_open_check')
+    and exists (select 1 from pg_attribute a
+                where a.attrelid = c.conrelid and a.attnum = any (c.conkey) and a.attname in ('job', 'status'));
+  if extra is not null then
+    raise exception 'JobRun: another check on job/status is still in force: %. Rolled back.', extra;
+  end if;
+  select array_agg(m[1] order by m[1]) into job_vals
+  from pg_constraint c, regexp_matches(pg_get_constraintdef(c.oid), '''([^'']+)''', 'g') m
+  where c.conrelid = '"JobRun"'::regclass and c.contype = 'c' and c.conname = 'JobRun_job_check';
+  select array_agg(m[1] order by m[1]) into status_vals
+  from pg_constraint c, regexp_matches(pg_get_constraintdef(c.oid), '''([^'']+)''', 'g') m
+  where c.conrelid = '"JobRun"'::regclass and c.contype = 'c' and c.conname = 'JobRun_status_check';
+  if job_vals is distinct from array['digest','ebay-agent','photos','players','price-audit','prices','scout','social','veriswap','watchlist'] then
+    raise exception 'JobRun_job_check is not the intended check: %. Rolled back.', job_vals;
+  end if;
+  if status_vals is distinct from array['complete','incomplete','running'] then
+    raise exception 'JobRun_status_check is not the intended check: %. Rolled back.', status_vals;
+  end if;
+  if (select count(*) from pg_constraint c where c.conrelid = '"JobRun"'::regclass and c.contype = 'c'
+        and c.conname = 'JobRun_status_open_check') <> 1 then
+    raise exception 'JobRun_status_open_check is missing. Rolled back.';
+  end if;
+end $$;
 commit;
 
 -- Rollback (by hand; fails while rows with a new job or status 'running' exist: finish or delete those rows first):

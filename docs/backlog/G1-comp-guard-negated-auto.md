@@ -12,20 +12,27 @@ Scope: packages/shared/src/comp-guard.ts (autoCheck + one regex), comp-guard.tes
 sentence). No DB, no UI, no other check touched.
 
 ## Change
-An autograph word is not a claim when the title negates it directly: "no auto", "non auto", "non-auto", "not auto",
-"no autograph", "non autograph", "non-autograph", "not autograph", "without auto", "without autograph", "not signed",
-"unsigned", "no signature" (case-insensitive; hyphen = space). Auto / autograph words directly after a negated
-auto / autograph belong to the same phrase ("No Auto Autograph"). The negated phrase is blanked, then the old check runs
-on what is left.
+An autograph word is not a claim when the title negates it directly, as its own phrase (case-insensitive; whitespace or
+one hyphen between): no / non / without + auto | autograph | autographed | signed | signature; "not" only as "not auto",
+"not signed", "not autographed" and never after "why"; "unsigned". Auto / autograph words after a negated auto word with
+only whitespace between belong to the same phrase ("No Auto Autograph", also with a trailing hyphen as in the real title).
+The negated phrase is blanked in the raw title, then the old check runs on what is left.
+
+Checker round (Dec 26 2026), decided:
+- "Why not Auto" / "Why Not Signed": a claim, rejects.
+- "No Auto - Autograph" (also "/", ","): REJECTS. A separator starts a new phrase, so the second word may be a claim of
+  its own (a listing covering both versions); ambiguous titles are rejected under sale check 6. To tell it from the
+  approved "No Auto Autograph", the negation is now matched on the raw title, before hyphens become spaces.
+- "Not Autograph", "Not Signature": reject ("not" is accepted only with auto / signed / autographed).
 
 ## Acceptance criteria (each has a unit test)
 1. Non-auto card: "... No Auto", "... Non-Auto Refractor" (card parallel Refractor), "... No Auto Autograph-" give no `auto_mismatch`.
 2. Non-auto card still fails: "Auto", "PSA 10 Auto", "Autograph", "Signed", "AU", "RPA", "On-card auto", "Not PSA Autograph"
    (negation not adjacent), "No AU", "No RPA", "No Auto Signed", "No Auto Patch", "Auto Non Auto", "Not Signed Auto Version",
-   "No Autographed", "Nonauto Auto".
+   "Nonauto Auto", "Why not Auto", "No Auto - Autograph", "Not Autograph".
 3. Auto card: a title whose only auto words are negated fails `auto_mismatch` ("title says it is not an auto").
 4. Patch / relic / jersey words are not affected by a negation ("No Patch Auto" still fails).
-5. Signals (estimate inputs) use the same check.
+5. Signals (estimate inputs) use the same check (test "G1 signals").
 
 ## What the guard returns for the real title after the change (PSA 10, sale Dec 19 2026, now Dec 26 2026)
 - Card as named above (set "Topps Merlin Chrome UEFA Club Competitions", number R1, year 2022-23, isAuto false):
@@ -41,5 +48,5 @@ photo / PSA cert under sale check 6 (no guard path for that today); (b) let "UEF
 words when numberImplied (wider: affects every UCC card).
 
 ## Not in scope / risks
-- "No Autographed", "No AU", "Not Signed Auto" stay rejections (not on the approved list).
+- "No AU", "No RPA", "Not Signed Auto" stay rejections.
 - A title with a negation and a real claim elsewhere ("Auto ... Non Auto") still rejects for a non-auto card.
