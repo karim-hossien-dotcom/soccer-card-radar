@@ -14,8 +14,12 @@ async function loadJobRuns(): Promise<JobRunRow[]> {
     const { readFile } = await import("node:fs/promises");
     return (JSON.parse(await readFile(process.env.COLLECTION_FIXTURE!, "utf8")).jobRuns ?? []) as JobRunRow[];
   }
-  const res = await Promise.all((["prices", "players", "photos"] as const).map((job) =>
-    supabase.from("JobRun").select(COLS).eq("job", job).order("ranAt", { ascending: false }).limit(1)));
+  // J1 (Dec 26 2026): per job, the newest finished run and the newest run of any status (it may still be "running").
+  const jobs = ["prices", "players", "photos"] as const;
+  const res = await Promise.all([
+    ...jobs.map((job) => supabase.from("JobRun").select(COLS).eq("job", job).neq("status", "running").order("ranAt", { ascending: false }).limit(1)),
+    ...jobs.map((job) => supabase.from("JobRun").select(COLS).eq("job", job).order("ranAt", { ascending: false }).limit(1)),
+  ]);
   for (const r of res) if (r.error) throw new Error(r.error.message);
   return res.flatMap((r) => (r.data ?? []) as JobRunRow[]);
 }

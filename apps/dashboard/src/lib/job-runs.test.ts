@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { latestRuns, formatEt, countsLine, summaryBody, type JobRunRow } from "./job-runs.ts";
+import { readFileSync } from "node:fs";
+import { latestRuns, formatEt, countsLine, summaryBody, JOB_NAMES, JOB_STATUSES, type JobRunRow } from "./job-runs.ts";
 
 const row = (o: Partial<JobRunRow>): JobRunRow => ({
   job: "prices", ranAt: "2026-11-09T00:43:00Z", finishedAt: null, status: "complete", openCount: 0,
@@ -90,4 +91,43 @@ test("ET formatting at the DST edge (2026-11-01: 1:30 AM happens twice)", () => 
   assert.equal(formatEt("2026-11-09T00:43:00Z"), "Sun, Nov 8, 2026, 7:43 PM EST");
   assert.equal(formatEt("not a date"), "unknown time");
   assert.equal(formatEt(null), "unknown time");
+});
+
+test("J1: a running row shows as Running, and never hides the last finished run", () => {
+  const only = latestRuns([row({ status: "running", summary: "" })])[0]!;
+  assert.equal(only.run!.statusLine, "Running");
+  assert.equal(only.run!.running, true);
+  assert.equal(only.run!.complete, false);
+  assert.equal(only.runningSince, null);
+  // The same row twice (page.tsx asks for "newest finished" and "newest of any status") changes nothing.
+  const both = latestRuns([
+    row({ summary: "Complete\n41 cards checked.", ranAt: "2026-12-20T00:43:00Z" }),
+    row({ status: "running", summary: "", ranAt: "2026-12-27T00:43:00Z" }),
+    row({ summary: "Complete\n41 cards checked.", ranAt: "2026-12-20T00:43:00Z" }),
+  ])[0]!;
+  assert.equal(both.run!.statusLine, "Complete");
+  assert.equal(both.run!.running, false);
+  assert.equal(both.run!.summary, "41 cards checked.");
+  assert.equal(both.runningSince, "2026-12-27T00:43:00Z");
+  // A running row older than a finished run was never closed: ignored.
+  const stale = latestRuns([row({ status: "running", ranAt: "2026-12-13T00:43:00Z" }), row({ ranAt: "2026-12-20T00:43:00Z" })])[0]!;
+  assert.equal(stale.run!.statusLine, "Complete");
+  assert.equal(stale.runningSince, null);
+  assert.equal(latestRuns([row({})])[0]!.runningSince, null);
+});
+
+test("J1: JOB_NAMES and JOB_STATUSES are exactly what migration 20261226_jobrun_all_jobs.sql allows", () => {
+  const sql = readFileSync(new URL("../../../../packages/db/migrations/20261226_jobrun_all_jobs.sql", import.meta.url), "utf8")
+    .split("\n").filter((l) => !l.trimStart().startsWith("--")).join("\n");
+  const list = (name: string) => {
+    const m = new RegExp(`add constraint "${name}"\\s+check \\([^;]*?array\\[([^\\]]*)\\]`, "i").exec(sql);
+    assert.ok(m, `${name} not found`);
+    return [...m![1]!.matchAll(/'([^']+)'/g)].map((x) => x[1]).sort();
+  };
+  assert.deepEqual(list("JobRun_job_check"), [...JOB_NAMES].sort());
+  assert.deepEqual(list("JobRun_status_check"), [...JOB_STATUSES].sort());
+  for (const keep of ["prices", "players", "photos", "price-audit", "veriswap"]) assert.ok((JOB_NAMES as readonly string[]).includes(keep), keep);
+  assert.match(sql, /drop constraint if exists "JobRun_job_check"/);
+  assert.match(sql, /drop constraint if exists "JobRun_status_check"/);
+  assert.doesNotMatch(sql, /\b(insert|update|delete|truncate|drop table)\b/i);
 });

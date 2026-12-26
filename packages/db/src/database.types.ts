@@ -633,6 +633,7 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["CenteringCheck"]["Insert"]>;
         Relationships: [];
       };
+      // job / status values: JobRun_job_check, JobRun_status_check (migration 20261226_jobrun_all_jobs.sql; status 'running' = started).
       JobRun: {
         Row: {
           id: string; job: string; ranAt: string; finishedAt: string | null; status: string; openCount: number;

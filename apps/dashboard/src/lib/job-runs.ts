@@ -2,6 +2,12 @@
  * J3: shapes JobRun rows (J1) for the "Latest runs" panel on Radar home. Pure: no IO, never throws on bad jsonb.
  */
 export type JobKey = "prices" | "players" | "photos";
+/** Every job "JobRun"."job" accepts (JobRun_job_check, migration 20261226_jobrun_all_jobs.sql). The panel shows JobKey only. */
+export const JOB_NAMES = ["prices", "players", "photos", "price-audit", "veriswap", "watchlist", "ebay-agent", "scout", "social", "digest"] as const;
+export type JobName = (typeof JOB_NAMES)[number];
+/** "JobRun"."status" (JobRun_status_check): running = started, not finished (openCount 0). */
+export const JOB_STATUSES = ["running", "complete", "incomplete"] as const;
+export type JobStatus = (typeof JOB_STATUSES)[number];
 export type ChangeKind = "value" | "card_added" | "photo" | "estimate" | "cost";
 export type JobRunRow = {
   job: string; ranAt: string; finishedAt: string | null; status: string; openCount: number;
@@ -10,10 +16,11 @@ export type JobRunRow = {
 export type Change = { kind: ChangeKind; cardId: string; card: string; from?: unknown; to?: unknown; source?: string };
 export type PhotoItem = { cardId: string; card: string; side: "front" | "back"; reason: string };
 export type RunView = {
-  statusLine: string; complete: boolean; summary: string; ranAt: string; finishedAt: string | null; reportPath: string | null;
+  statusLine: string; complete: boolean; running: boolean; summary: string; ranAt: string; finishedAt: string | null; reportPath: string | null;
   changes: Change[]; photoList: PhotoItem[]; counts: string; unreadable: number;
 };
-export type JobPanel = { job: JobKey; label: string; run: RunView | null; empty: string };
+/** run = the newest finished run (the running one only when nothing has finished); runningSince = ranAt of a newer run still running. */
+export type JobPanel = { job: JobKey; label: string; run: RunView | null; empty: string; runningSince: string | null };
 
 const JOBS: [JobKey, string][] = [["prices", "Prices"], ["players", "Players"], ["photos", "Photos"]];
 const KINDS: [ChangeKind, string, string][] = [
@@ -90,25 +97,38 @@ function toView(r: JobRunRow): RunView {
   const [photoList, badP] = parseList(r.photoList, parsePhoto);
   const unreadable = badC + badP;
   const complete = r.status === "complete";
+  const running = r.status === "running";
   const open = Number(r.openCount) || 0;
   return {
-    statusLine: complete ? "Complete" : `Incomplete: ${open} open`, complete,
+    statusLine: complete ? "Complete" : running ? "Running" : `Incomplete: ${open} open`, complete, running,
     summary: summaryBody(typeof r.summary === "string" ? r.summary : "", complete, open), ranAt: r.ranAt, finishedAt: r.finishedAt ?? null,
     reportPath: str(r.reportPath), changes, photoList, counts: countsLine(changes, unreadable), unreadable,
   };
 }
 
-/** Latest run per job (newest ranAt wins), in fixed order Prices, Players, Photos. */
+/**
+ * Latest run per job (newest ranAt wins), in fixed order Prices, Players, Photos. A run still "running" does not hide
+ * the last finished result: the panel keeps the newest finished run and carries the running one's start in runningSince.
+ */
 export function latestRuns(rows: JobRunRow[]): JobPanel[] {
-  const best = new Map<string, { t: number; r: JobRunRow }>();
+  type Best = { t: number; r: JobRunRow };
+  const done = new Map<string, Best>();
+  const live = new Map<string, Best>();
   for (const r of rows ?? []) {
     const t = r && typeof r.ranAt === "string" ? Date.parse(r.ranAt) : NaN;
     if (!r || Number.isNaN(t)) continue;
-    const cur = best.get(r.job);
-    if (!cur || t > cur.t) best.set(r.job, { t, r });
+    const into = r.status === "running" ? live : done;
+    const cur = into.get(r.job);
+    if (!cur || t > cur.t) into.set(r.job, { t, r });
   }
   return JOBS.map(([job, label]) => {
-    const b = best.get(job);
-    return { job, label, run: b ? toView(b.r) : null, empty: "No run logged yet" };
+    const d = done.get(job);
+    const l = live.get(job);
+    const newerLive = l && (!d || l.t > d.t) ? l : null; // a running row older than a finished run is stale: ignored
+    const shown = d ?? newerLive;
+    return {
+      job, label, run: shown ? toView(shown.r) : null, empty: "No run logged yet",
+      runningSince: d && newerLive ? newerLive.r.ranAt : null,
+    };
   });
 }
