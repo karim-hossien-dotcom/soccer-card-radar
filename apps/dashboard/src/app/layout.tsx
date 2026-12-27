@@ -11,7 +11,17 @@ const anton = Anton({ weight: "400", subsets: ["latin"], variable: "--font-anton
 const barlowCondensed = Barlow_Condensed({ weight: ["600", "700"], subsets: ["latin"], variable: "--font-barlow-condensed", display: "swap" });
 const barlow = Barlow({ weight: ["400", "500", "600", "700"], subsets: ["latin"], variable: "--font-barlow", display: "swap" });
 
-export const metadata: Metadata = { title: { default: "Futball Kollection", template: "%s · Futball Kollection" } };
+// P17: what a pasted link shows. Brand words only: never a card, cost or value. No og:image: every image path is
+// behind the login and the middleware's open list is kept closed on purpose (R7; site-lock.test "the open list did not
+// grow"), so a preview fetcher could not read one. Adding a brand-only image is Karim's call (docs/backlog/P17).
+const DESCRIPTION = "A private soccer card collection. Log in to open it.";
+export const metadata: Metadata = {
+  metadataBase: new URL("https://soccer-card-radar.vercel.app"),
+  title: { default: "Futball Kollection", template: "%s · Futball Kollection" },
+  description: DESCRIPTION,
+  openGraph: { type: "website", siteName: "Futball Kollection", title: "Futball Kollection", description: DESCRIPTION },
+  twitter: { card: "summary", title: "Futball Kollection", description: DESCRIPTION },
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

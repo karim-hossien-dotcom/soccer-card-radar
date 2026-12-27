@@ -1,9 +1,11 @@
-.wrap { min-height: 70vh; display: grid; place-items: center; padding: 24px 16px; }
-.card { width: min(360px, 100%); display: flex; flex-direction: column; gap: 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 24px; box-shadow: var(--shadow); }
+.wrap { min-height: 70vh; min-height: 70svh; display: grid; place-items: center; padding: 24px 16px; }
+.card { width: min(360px, 100%); display: flex; flex-direction: column; gap: 14px; background: var(--surface); border: var(--border-w) solid var(--ink); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); }
 .card h1 { margin: 0 0 4px; font-size: 22px; }
-.card label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 650; color: var(--ink-2); }
-.card input { font: inherit; font-size: 16px; color: var(--ink); padding: 11px 12px; border-radius: 10px; border: 1px solid var(--rule); background: var(--ground); }
-.card button { font: inherit; font-weight: 700; padding: 12px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; cursor: pointer; }
+.card label { display: flex; flex-direction: column; gap: 6px; font-size: var(--t-sm); font-weight: 650; color: var(--ink-2); }
+.card input { font: inherit; font-size: 16px; color: var(--ink); padding: 11px 12px; border-radius: var(--radius); border: 2px solid var(--ink); background: var(--ground); }
+/* P17: the one action is the system's primary button (ink block, label type). */
+.card button { font-family: var(--label); font-size: 17px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; min-height: var(--hit); padding: 0 18px; border: 0; border-radius: var(--radius); background: var(--ink); color: var(--paper); cursor: pointer; transition: background .15s; }
+.card button:hover:not(:disabled) { background: var(--red-dark); }
 .card button:disabled { opacity: .6; }
 .err { margin: 0; color: var(--loss); font-weight: 650; font-size: 14px; }
 .card h1.brand { margin: 0 0 6px; color: var(--red); }

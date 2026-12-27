@@ -132,6 +132,17 @@ export function timeLeft(endsAt: string | null, now: number): string | null {
   if (m < 2880) return `${Math.floor(m / 60)}h ${m % 60}m left`;
   return `${Math.floor(m / 1440)}d ${Math.floor((m % 1440) / 60)}h left`;
 }
+const ET_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" });
+const ET_CLOCK = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" });
+/** P17: urgency in words. "Ends today 2:04 PM ET" / "Ends tomorrow 9:15 AM ET" for a listing still running that ends
+ * on today's or tomorrow's Eastern calendar day; null otherwise (ended, later, or no end time). */
+export function endsWords(endsAt: string | null, now: number): string | null {
+  const t = time(endsAt);
+  if (t === null || t <= now) return null;
+  const day = ET_DAY.format(new Date(t));
+  const word = day === ET_DAY.format(new Date(now)) ? "today" : day === ET_DAY.format(new Date(now + 86_400_000)) ? "tomorrow" : null;
+  return word && `Ends ${word} ${ET_CLOCK.format(new Date(t)).replace(/\s/g, " ")} ET`;
+}
 export const hasEnded = (endsAt: string | null, now: number) => { const t = time(endsAt); return t !== null && t <= now; };
 
 /** "$12.50 + $4.99 shipping". The two are shown side by side, never added up. */

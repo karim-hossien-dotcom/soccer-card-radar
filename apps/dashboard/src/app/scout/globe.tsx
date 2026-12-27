@@ -113,7 +113,7 @@ export default function Globe({ markers, selectedId, target, start, onPick, onHo
       >
         <defs>
           <radialGradient id="scout-ocean" cx="38%" cy="32%" r="75%">
-            <stop offset="0%" stopColor="#24344f" /><stop offset="100%" stopColor="#0f1622" />
+            <stop offset="0%" style={{ stopColor: "var(--paper-2)" }} /><stop offset="45%" style={{ stopColor: "color-mix(in srgb, var(--paper-2) 78%, var(--rule-soft))" }} /><stop offset="78%" style={{ stopColor: "color-mix(in srgb, var(--paper-2) 35%, var(--rule-soft))" }} /><stop offset="100%" style={{ stopColor: "var(--rule-soft)" }} />
           </radialGradient>
         </defs>
         <circle cx={SIZE / 2} cy={SIZE / 2} r={R * view.zoom} fill="url(#scout-ocean)" />

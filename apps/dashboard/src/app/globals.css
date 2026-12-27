@@ -32,6 +32,13 @@
   --ink-2: #3D3220;
   --ink-3: var(--muted);
   --rule: #8C7A4B;         /* hairlines and input borders: >= 3:1 on paper and panel */
+  /* P17: one hue family. Soft hairline, and status tints mixed from the status colour and the panel (no cold greys, no pastels of their own). */
+  --rule-soft: #B9A66F;
+  --gain-soft: color-mix(in srgb, var(--gain) 14%, var(--panel));
+  --loss-soft: color-mix(in srgb, var(--red) 12%, var(--panel));
+  --amber-soft: color-mix(in srgb, var(--amber) 14%, var(--panel));
+  --ink-shade: rgba(22, 19, 15, .4);   /* ink veil over a photo */
+  --nums: slashed-zero tabular-nums;   /* code-like figures: tables, serials, certs. Only the label face has the slashed 0 */
   --accent: var(--red-dark);
   --accent-2: #6E1616;
   --accent-soft: var(--paper-2);
@@ -87,6 +94,7 @@ body {
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
+  min-height: 100svh; /* P17: phone browser bars do not cut the page */
   overflow-x: clip;
 }
 
@@ -115,7 +123,7 @@ main.page { padding-top: 28px; padding-bottom: 72px; animation: page-in .35s var
 h2.section { font-family: var(--label); font-size: 22px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin: 36px 0 10px; }
 
 /* Team sheet: hairline-ruled table */
-.sheet { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
+.sheet { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--t-sm); font-variant-numeric: var(--nums); }
 .sheet th { text-align: left; font-family: var(--label); font-weight: 600; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); padding: 11px 14px 9px; border-bottom: 2px solid var(--ink); white-space: nowrap; background: var(--surface); position: sticky; top: 0; z-index: 1; }
 .sheet td { padding: 12px 14px; border-bottom: 1px solid var(--rule); vertical-align: baseline; background: var(--surface); transition: background .18s var(--ease); }
 .sheet tbody tr:last-child td { border-bottom: 0; }
@@ -136,7 +144,7 @@ details.notes > div { color: var(--ink-2); padding: 8px 0 0; max-width: 68ch; di
 details.notes strong { font-family: var(--sans); font-weight: 650; color: var(--ink); }
 
 /* Buttons: square, ink border, label type. Primary is the ink block. */
-.btn { background: transparent; border: var(--border-w) solid var(--ink); color: var(--ink); border-radius: 0; padding: 0 18px; min-height: var(--hit); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--label); font-size: 17px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; cursor: pointer; transition: background .15s, color .15s; }
+.btn { background: transparent; border: var(--border-w) solid var(--ink); color: var(--ink); border-radius: 0; padding: 0 18px; min-height: var(--hit); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--label); font-size: 17px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background .15s, color .15s; }
 .btn:hover { background: var(--ink); color: var(--paper); }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 .btn-primary { background: var(--ink); color: var(--paper); }
@@ -144,6 +152,7 @@ details.notes strong { font-family: var(--sans); font-weight: 650; color: var(--
 
 /* Chips: outline, ink block, red flag */
 .chip { display: inline-flex; align-items: center; font-family: var(--label); font-weight: 700; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; line-height: 1.2; border: 2px solid var(--ink); padding: 3px 10px; white-space: nowrap; }
+.chip[data-serial] { font-variant-numeric: var(--nums); }
 .chip-ink { background: var(--ink); color: var(--paper); }
 .chip-red { background: var(--red) var(--halftone) 0 0 / 5px 5px; border-color: var(--red); color: var(--panel); }
 
@@ -165,5 +174,5 @@ details.notes strong { font-family: var(--sans); font-weight: 650; color: var(--
   .page-head h1 { font-size: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

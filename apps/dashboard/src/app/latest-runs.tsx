@@ -7,7 +7,7 @@ const show = (v: unknown) =>
   typeof v === "number" ? v.toLocaleString("en-US", { style: "currency", currency: "USD" }) : v === null || v === undefined || v === "" ? "—" : String(v);
 const cardHref = (id: string) => `/collection?card=${encodeURIComponent(id)}`;
 
-const panel = { background: "var(--surface)", border: "1px solid var(--rule)", borderRadius: "var(--radius)", boxShadow: "var(--shadow)", padding: "14px 16px", minWidth: 0 } as const;
+const panel = { background: "var(--surface)", border: "var(--border-w) solid var(--ink)", borderRadius: "var(--radius)", boxShadow: "var(--shadow)", padding: "14px 16px", minWidth: 0 } as const;
 const list = { margin: "6px 0 0", paddingLeft: 18, display: "grid", gap: 6, fontSize: "var(--t-sm)", overflowWrap: "anywhere" } as const;
 
 // PC3: open items stay listed (oldest first, age in days) until a job closes them; openError = OpenItem unreadable.
