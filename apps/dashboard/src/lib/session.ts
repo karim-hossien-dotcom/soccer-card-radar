@@ -44,5 +44,5 @@ export async function checkLogin(user: string, given: string, password: string |
 }
 
 /** Only same-site paths after login: "/grading" yes, "//evil.com" or "https://..." no. A browser drops tabs and line
- * breaks from an address, so "/<tab>/evil.com" is refused too. Without a usable path: the Office (O2). */
-export const safeNext = (n: string | null | undefined) => (n && /^\/(?![/\\])/.test(n) && !/[\t\r\n]/.test(n) ? n : "/office");
+ * breaks from an address, so "/<tab>/evil.com" is refused too. The bare site ("/") or no usable path: the Office (O2). */
+export const safeNext = (n: string | null | undefined) => (n && /^\/(?![/\\]|$)/.test(n) && !/[\t\r\n]/.test(n) ? n : "/office");

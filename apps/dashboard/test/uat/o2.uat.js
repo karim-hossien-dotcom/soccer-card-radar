@@ -165,7 +165,7 @@ async function login(b) {
   const p = await go('/login', '/office');
   await p.goto(`${BASE}/`, SLOW); ok(new URL(p.url()).pathname === '/', 'signed in: / is still Home');
   await p.context().close();
-  for (const [path, want] of [['/login?next=%2Fgrading%3Fx%3D1', '/grading?x=1'], ['/grading', '/grading'], ['/login?next=https%3A%2F%2Fexample.com%2F', '/office'], ['/login?next=%2F%2Fexample.com', '/office'], ['/login?next=%2F%5Cexample.com', '/office'], ['/login?next=%2F%09%2Fexample.com', '/office']]) await (await go(path, want)).context().close();
+  for (const [path, want] of [['/login?next=%2Fgrading%3Fx%3D1', '/grading?x=1'], ['/grading', '/grading'], ['/', '/office'], ['/login?next=https%3A%2F%2Fexample.com%2F', '/office'], ['/login?next=%2F%2Fexample.com', '/office'], ['/login?next=%2F%5Cexample.com', '/office'], ['/login?next=%2F%09%2Fexample.com', '/office']]) await (await go(path, want)).context().close();
 }
 
 async function shots(b) {
