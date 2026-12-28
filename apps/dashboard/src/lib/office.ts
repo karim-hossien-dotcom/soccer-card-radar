@@ -40,6 +40,8 @@ export type Screen = {
   /** The last finished run. null while the first run is still going, or with no row at all. */
   last: { status: string; at: string; finishedAt: string | null; openCount: number; summary: string; reportPath: string | null } | null;
   next: string;
+  /** O3: complete, and finished less than an hour ago. */
+  fresh: boolean;
 };
 export type Station = { id: StationId; name: string; state: DeskState; short: string; screens: Screen[] };
 
@@ -77,17 +79,17 @@ export function nextRun(job: JobName, now: number): Date {
 
 function toScreen({ job, label, run, empty, runningSince, stalledSince }: JobPanel, now: number): Screen {
   const next = et(nextRun(job, now));
-  if (!run) return { job, label, state: "none", words: empty, short: "No run yet", last: null, next };
+  if (!run) return { job, label, state: "none", words: empty, short: "No run yet", last: null, next, fresh: false };
   const running = runningSince ?? (run.running ? run.ranAt : null);
   const stalled = stalledSince ?? (run.stalled ? run.ranAt : null);
   const last = run.running || run.stalled ? null : {
     status: run.statusLine, at: et(run.ranAt), finishedAt: run.finishedAt ? et(run.finishedAt) : null,
     openCount: run.openCount, summary: run.summary, reportPath: run.reportPath,
   };
-  const base = { job, label, last, next };
+  const base = { job, label, last, next, fresh: false };
   if (stalled) return { ...base, state: "stalled", words: `Stalled: started ${et(stalled)}, never finished`, short: "Stalled" };
   if (running) return { ...base, state: "running", words: `Running since ${et(running)}`, short: "Running" };
-  if (run.complete) return { ...base, state: "complete", words: "Complete", short: "Complete" };
+  if (run.complete) return { ...base, state: "complete", words: "Complete", short: "Complete", fresh: !!run.finishedAt && now - Date.parse(run.finishedAt) < 3_600_000 };
   return { ...base, state: "open", words: `${run.openCount} open`, short: `${run.openCount} open` };
 }
 

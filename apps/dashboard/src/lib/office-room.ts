@@ -22,10 +22,10 @@ export type Cubicle = { id: StationId; x: number; back: number; lane: number };
 export const CUBICLES: Cubicle[] = ORDER.map((id, i) => ({ id, x: COLS[i % 4]!, ...ROWS[Math.floor(i / 4)]! }));
 export const cubicle = (id: StationId): Cubicle => CUBICLES.find((c) => c.id === id)!;
 
-/** Where a visitor stands, facing the monitors. A narrow (phone) view stands closer and square to the screen. */
-export const standAt = (id: StationId, narrow = false): Pt => {
+/** Where a visitor stands: beside the worker, facing the monitors. */
+export const standAt = (id: StationId): Pt => {
   const c = cubicle(id);
-  return narrow ? { x: c.x + 0.4, z: c.back + 2.6 } : { x: c.x - 0.1, z: c.back + 2.8 };
+  return { x: c.x + 0.2, z: c.back + 2.4 };
 };
 
 /** Furniture on the open floor, also drawn by the scene. */

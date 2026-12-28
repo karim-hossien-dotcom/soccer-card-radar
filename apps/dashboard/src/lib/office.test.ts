@@ -39,6 +39,14 @@ test("complete and incomplete", () => {
   assert.deepEqual([open.state, open.short, open.screens[0]!.words, open.screens[0]!.last!.openCount], ["open", "3 open", "3 open", 3]);
 });
 
+test("O3: fresh = complete and finished within the hour, by its finish time", () => {
+  const fresh = (o: Partial<JobRunRow>) => desk([row({ job: "veriswap", ...o })], "veriswap").screens[0]!.fresh;
+  assert.equal(fresh({ finishedAt: new Date(NOW - 59 * 60_000).toISOString() }), true);
+  assert.equal(fresh({ finishedAt: new Date(NOW - 60 * 60_000).toISOString() }), false);
+  assert.equal(fresh({ ranAt: new Date(NOW - 60_000).toISOString(), finishedAt: null }), false);
+  assert.equal(fresh({ status: "incomplete", openCount: 1, finishedAt: new Date(NOW - 60_000).toISOString() }), false);
+});
+
 test("running over an earlier result: running since its start, the earlier text labelled as earlier", () => {
   const s = desk([row({}), row({ status: "running", ranAt: "2026-12-28T17:00:00Z", finishedAt: null, summary: "" })], "prices").screens[0]!;
   assert.equal(s.state, "running");

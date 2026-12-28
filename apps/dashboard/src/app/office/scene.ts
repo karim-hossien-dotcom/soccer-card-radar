@@ -5,14 +5,17 @@ import {
   TorusGeometry, Vector2, Vector3, WebGLRenderer, Box3,
 } from "three";
 import { clipLines, screenText, type DeskState, type Screen, type Station, type StationId } from "@/lib/office";
+import { ACT, CHEER_S, DONE_S, WAVE_S, blend, bubble, news, pose, type Act, type Pose } from "@/lib/office-act";
 import { AVATARS, type Avatar, type Look } from "@/lib/office-game";
 import { CUBICLES, DEPTH, DESK, ENTRANCE, FURNITURE, ROOM, WIDTH, boom, cubicle, deskAt, route, standAt, walk, type Pt } from "@/lib/office-room";
+import css from "./office.module.css";
 
 /**
  * O1: the 3D office. Everything is built here from boxes, cylinders and canvas text; no model, photo, logo or crest.
  * The still parts are merged into one mesh with vertex colours, so a phone draws the room in a handful of calls.
- * A figure's hands move only while its job is really running. Nothing is drawn while the picture is still.
  * O2: the visitor is a figure too, seen from behind and above.
+ * O3: every worker acts out its desk's state (poses in office-act.ts); the hands lead and the arms follow. While only the
+ * workers move, the picture is drawn at half rate.
  */
 
 const C = {
@@ -80,21 +83,55 @@ const LOOKS: Record<StationId, Look> = {
 };
 const SEAT = { x: -0.95, z: 1.32, turn: -0.5 }; // in the cubicle; turned towards the monitors
 
-/** Seated at the origin, facing -z. Forearms are separate: they are the only moving part. */
-function person(k: Kit, l: Look) {
+const X = new Vector3(1, 0, 0), HIPS = new Vector3(0, 0.55, 0.04), NECK = new Vector3(0, 1.15, 0.02), DOWN = new Vector3(0, -1, 0);
+const UPPER = 0.27, FORE = 0.36; // arm lengths: shoulder to elbow, elbow to the middle of the hand
+
+/** A worker on a swivel chair at the origin, facing -z. `seat` turns, `torso` leans from the hips, the head turns on top. */
+function worker(l: Look, paint: MeshLambertMaterial, line: LineBasicMaterial) {
   const trousers = "#3D3220";
-  k.cyl(0.2, 0.24, 0.05, C.ink, 0, 0.03, 0.04); k.cyl(0.03, 0.03, 0.4, C.ink, 0, 0.24, 0.04);
-  k.box(0.46, 0.07, 0.44, C.woodDark, 0, 0.46, 0.04); k.box(0.42, 0.5, 0.06, C.woodDark, 0, 0.86, 0.27);
-  k.add(new CylinderGeometry(0.19, 0.15, 0.5, 8), l.shirt, M(0, 0.79, 0.04, Math.PI / 8));
-  k.ball(0.17, l.shirt, 0, 1.0, 0.04);
-  for (const s of [-1, 1]) {
-    k.rod([0.1 * s, 0.56, 0.02], [0.12 * s, 0.53, -0.4], 0.09, 0.075, trousers);
-    k.rod([0.12 * s, 0.53, -0.4], [0.12 * s, 0.1, -0.36], 0.07, 0.055, trousers);
-    k.box(0.11, 0.08, 0.24, C.ink, 0.12 * s, 0.04, -0.42, { plain: true });
-    k.ball(0.085, l.shirt, 0.21 * s, 1.03, 0.03);
-    k.rod([0.22 * s, 1.03, 0.03], [0.27 * s, 0.82, -0.12], 0.07, 0.055, l.shirt);
-  }
-  head(k, l);
+  const part = (at: Vector3, draw: (k: Kit) => void) => { const k = new Kit(M(-at.x, -at.y, -at.z)); draw(k); const g = k.build(paint, line); g.position.copy(at); return g; };
+  const seat = part(new Vector3(), (k) => {
+    k.box(0.46, 0.07, 0.44, C.woodDark, 0, 0.46, 0.04); k.box(0.42, 0.5, 0.06, C.woodDark, 0, 0.86, 0.3);
+    for (const s of [-1, 1]) {
+      k.rod([0.1 * s, 0.56, 0.02], [0.12 * s, 0.53, -0.4], 0.09, 0.075, trousers); k.rod([0.12 * s, 0.53, -0.4], [0.12 * s, 0.1, -0.36], 0.07, 0.055, trousers);
+      k.box(0.11, 0.08, 0.24, C.ink, 0.12 * s, 0.04, -0.42, { plain: true });
+    }
+  });
+  const torso = part(HIPS, (k) => {
+    k.add(new CylinderGeometry(0.19, 0.15, 0.5, 8), l.shirt, M(0, 0.79, 0.04, Math.PI / 8)); k.ball(0.17, l.shirt, 0, 1.0, 0.04);
+    for (const s of [-1, 1]) k.ball(0.085, l.shirt, 0.21 * s, 1.03, 0.03);
+  });
+  const top = part(NECK, (k) => head(k, l));
+  top.position.sub(HIPS); top.rotation.order = "YXZ";
+  const arms = [-1, 1].map((s) => ({
+    s, shoulder: new Vector3(0.21 * s, 1.03, 0.03).sub(HIPS),
+    upper: part(new Vector3(), (k) => { k.rod([0, 0, 0], [0, -UPPER, 0], 0.07, 0.055, l.shirt); k.ball(0.055, l.shirt, 0, -UPPER, 0); }),
+    fore: part(new Vector3(), (k) => { k.rod([0, 0, 0], [0, 0.04 - FORE, 0], 0.052, 0.04, l.shirt); k.ball(0.052, l.skin, 0, -FORE, 0); }),
+  }));
+  const mug = part(new Vector3(), (k) => { k.cyl(0.05, 0.043, 0.11, C.red, 0, 0, 0, 9); k.cyl(0.042, 0.042, 0.005, C.ink, 0, 0.055, 0, 9); });
+  torso.add(top, mug, ...arms.flatMap((a) => [a.upper, a.fore])); seat.add(torso);
+  // The room's shadows are drawn once: a moving part drops one from its first pose and takes none.
+  seat.traverse((o) => { o.receiveShadow = false; });
+
+  const hand = new Vector3(), to = new Vector3(), pole = new Vector3(), elbow = new Vector3();
+  return { seat, set(p: Pose, drinks: boolean) {
+    const [turn, lean, look, nod, tilt, lx, ly, lz, rx, ry, rz, sip] = p;
+    seat.rotation.y = turn; torso.rotation.x = lean; top.rotation.set(nod - lean * 0.6, look, tilt);
+    for (const { s, shoulder, upper, fore } of arms) {
+      // Two-bone reach: the hand goes where the pose says, the elbow hangs down and out.
+      hand.set(s < 0 ? lx : rx, s < 0 ? ly : ry, s < 0 ? lz : rz).sub(HIPS).applyAxisAngle(X, -lean);
+      to.copy(hand).sub(shoulder);
+      const d = Math.min(UPPER + FORE - 0.005, Math.max(0.15, to.length())), along = (UPPER ** 2 + d * d - FORE ** 2) / (2 * d);
+      to.normalize();
+      pole.set(0.6 * s, -1, 0.25).addScaledVector(to, -to.dot(pole)).normalize();
+      elbow.copy(to).multiplyScalar(along).addScaledVector(pole, Math.sqrt(Math.max(0, UPPER ** 2 - along * along)));
+      hand.copy(to).multiplyScalar(d).sub(elbow).normalize();
+      upper.position.copy(shoulder); upper.quaternion.setFromUnitVectors(DOWN, to.copy(elbow).normalize());
+      fore.position.copy(shoulder).add(elbow); fore.quaternion.setFromUnitVectors(DOWN, hand);
+      if (s > 0) mug.position.copy(fore.position).addScaledVector(hand, FORE).add(to.set(-0.03, 0.03, -0.06));
+    }
+    mug.visible = drinks; mug.rotation.x = -lean + sip * 0.7;
+  } };
 }
 /** Neck, head and hair, for a seated figure; a standing one lifts the kit. */
 function head(k: Kit, l: Look) {
@@ -110,17 +147,8 @@ function head(k: Kit, l: Look) {
   if (l.style === "long") k.box(0.27, 0.3, 0.09, l.hair, 0, 1.24, 0.13, { plain: true });
   if (l.style === "cap") { k.add(new SphereGeometry(0.182, 10, 5, 0, Math.PI * 2, 0, 1.4), C.red, M(0, 1.385, 0.005, 0, 0.1)); k.box(0.2, 0.02, 0.14, C.red, 0, 1.42, -0.2, { plain: true, rx: -0.12 }); }
 }
-function forearm(s: number, l: Look, paint: MeshLambertMaterial, line: LineBasicMaterial): Group {
-  const k = new Kit(); // pivots at the elbow
-  k.rod([0, 0, 0], [-0.1 * s, 0.0, -0.3], 0.052, 0.04, l.shirt);
-  k.ball(0.05, l.skin, -0.11 * s, 0.005, -0.34);
-  const g = k.build(paint, line);
-  g.position.set(0.27 * s, 0.81, -0.12);
-  return g;
-}
-
-const HIP = 0.84, SHOULDER = 1.34;
-/** The visitor, standing at the origin and facing -z, in a plain football kit. Legs and arms swing from hip and shoulder. */
+const HIP = 0.84, SHOULDER = 1.34, KNEE = 0.4, ELBOW = 0.25;
+/** The visitor, standing at the origin and facing -z, in a plain football kit. Limbs swing from hip and shoulder and bend at knee and elbow. */
 function walker(l: Look, paint: MeshLambertMaterial, line: LineBasicMaterial) {
   const body = new Kit(), shorts = "#2B2620";
   body.add(new CylinderGeometry(0.2, 0.155, 0.52, 8), l.shirt, M(0, 1.12, 0, Math.PI / 8));
@@ -129,20 +157,24 @@ function walker(l: Look, paint: MeshLambertMaterial, line: LineBasicMaterial) {
   body.at = M(0, 0.3, -0.01);
   head(body, l);
   const limb = (x: number, y: number, draw: (k: Kit) => void) => { const k = new Kit(); draw(k); const g = k.build(paint, line); g.position.set(x, y, 0); return g; };
-  const legs = [-1, 1].map((s) => limb(0.095 * s, HIP, (k) => {
-    k.rod([0, 0.02, 0], [0, -0.3, 0], 0.095, 0.1, shorts); k.rod([0, -0.28, 0], [0, -0.45, 0], 0.062, 0.055, l.skin);
-    k.rod([0, -0.43, 0], [0, -0.78, 0], 0.062, 0.045, l.shirt); k.box(0.11, 0.08, 0.25, C.ink, 0, -0.8, -0.05, { plain: true });
-  }));
-  const arms = [-1, 1].map((s) => limb(0.24 * s, SHOULDER, (k) => {
-    k.rod([0, 0, 0], [0.04 * s, -0.24, 0], 0.07, 0.062, l.shirt); k.rod([0.04 * s, -0.22, 0], [0.05 * s, -0.48, -0.04], 0.045, 0.036, l.skin); k.ball(0.048, l.skin, 0.05 * s, -0.51, -0.05);
-  }));
-  const figure = new Group().add(body.build(paint, line), ...legs, ...arms);
+  const shins = [0, 1].map(() => limb(0, -KNEE, (k) => { k.ball(0.057, l.skin, 0, 0, 0); k.rod([0, -0.01, 0], [0, 0.4 - 0.78, 0], 0.062, 0.045, l.shirt); k.box(0.11, 0.08, 0.25, C.ink, 0, -0.4, -0.05, { plain: true }); }));
+  const legs = [-1, 1].map((s, i) => limb(0.095 * s, HIP, (k) => { k.rod([0, 0.02, 0], [0, -0.3, 0], 0.095, 0.1, shorts); k.rod([0, -0.28, 0], [0, -KNEE, 0], 0.064, 0.057, l.skin); }).add(shins[i]!));
+  const fores = [-1, 1].map((s) => limb(0.04 * s, -ELBOW, (k) => { k.ball(0.044, l.skin, 0, 0, 0); k.rod([0, 0, 0], [0.01 * s, -0.24, 0], 0.045, 0.036, l.skin); k.ball(0.048, l.skin, 0.01 * s, -0.27, 0); }));
+  const arms = [-1, 1].map((s, i) => limb(0.24 * s, SHOULDER - HIP, (k) => k.rod([0, 0, 0], [0.04 * s, -ELBOW, 0], 0.07, 0.06, l.shirt)).add(fores[i]!));
+  const chest = body.build(paint, line), top = new Group().add(chest, ...arms); // turns and leans from the hips
+  chest.position.y = -HIP; top.position.y = HIP;
+  const figure = new Group().add(top, ...legs);
   // The room's shadows are drawn once, so a moving figure stays out of them; it gets a soft spot on the floor instead.
   figure.traverse((o) => { o.castShadow = false; o.receiveShadow = false; });
   return { figure, swing(phase: number, amount: number) {
     const a = Math.sin(phase) * amount;
-    legs[0]!.rotation.x = a * 0.62; legs[1]!.rotation.x = -a * 0.62; arms[0]!.rotation.x = -a * 0.5; arms[1]!.rotation.x = a * 0.5;
-    figure.position.y = Math.abs(Math.cos(phase)) * 0.035 * amount;
+    [1, -1].forEach((s, i) => {
+      legs[i]!.rotation.x = s * a * 0.55;
+      shins[i]!.rotation.x = -amount * (0.12 + 0.95 * Math.max(0, s * Math.cos(phase + 0.25))); // the leg that comes forward bends
+      arms[i]!.rotation.x = -s * a * 0.55; fores[i]!.rotation.x = 0.12 + amount * (0.45 - s * 0.25 * Math.sin(phase));
+    });
+    top.rotation.set(-0.07 * amount, a * 0.12, 0);
+    figure.position.y = (Math.cos(a * 0.55) - 1) * 0.6; // the hips drop as the legs part
   } };
 }
 const scrap = (o: Group) => o.traverse((x) => (x as Mesh).geometry?.dispose());
@@ -234,7 +266,7 @@ function buildWorld(list: Station[], paint: MeshLambertMaterial, line: LineBasic
     for (let i = 0; i < 9; i++) { const a = i * 0.7; k.rod([x, 0.4, z], [x + Math.cos(a) * 0.42, 1.0 + (i % 3) * 0.32, z + Math.sin(a) * 0.36], 0.07, 0.01, i % 2 ? C.leaf : C.green); }
   }
 
-  const arms: Partial<Record<StationId, Group[]>> = {};
+  const workers: Partial<Record<StationId, ReturnType<typeof worker>>> = {};
   for (const c of CUBICLES) {
     const n = list.find((s) => s.id === c.id)!.screens.length, bh = backHeight(n);
     k.at = M(c.x, 0, c.back);
@@ -247,18 +279,15 @@ function buildWorld(list: Station[], paint: MeshLambertMaterial, line: LineBasic
     if (n > 1) k.box(0.08, 1.4, 0.06, C.ink, MONITOR.x, 1.6, MONITOR.z - 0.06, { plain: true });
     k.box(0.5, 0.025, 0.17, C.ink, -0.62, 0.775, 0.72, { ry: SEAT.turn }); k.box(0.44, 0.012, 0.12, C.paper2, -0.62, 0.793, 0.72, { ry: SEAT.turn, plain: true });
     props(k, c.id);
-    const seat = M(c.x + SEAT.x, 0, c.back + SEAT.z, SEAT.turn), look = LOOKS[c.id];
-    k.at = seat;
-    person(k, look);
-    const g = new Group();
-    g.applyMatrix4(seat);
-    const pair = [forearm(-1, look, paint, line), forearm(1, look, paint, line)];
-    g.add(...pair); scene.add(g);
-    arms[c.id] = pair;
+    k.at = M(c.x + SEAT.x, 0, c.back + SEAT.z);
+    k.cyl(0.2, 0.24, 0.05, C.ink, 0, 0.03, 0.04); k.cyl(0.03, 0.03, 0.4, C.ink, 0, 0.24, 0.04);
+    const w = worker(LOOKS[c.id], paint, line), g = new Group().add(w.seat);
+    g.applyMatrix4(k.at.clone().multiply(M(0, 0, 0, SEAT.turn))); scene.add(g);
+    workers[c.id] = w;
   }
   k.at = new Matrix4();
   scene.add(k.build(paint, line));
-  return arms as Record<StationId, Group[]>;
+  return workers as Record<StationId, ReturnType<typeof worker>>;
 }
 
 type Fonts = { display: string; label: string; body: string };
@@ -303,8 +332,8 @@ const PANEL = 420, WIDE = 900;
 
 /** Throws when the browser gives no WebGL canvas: the page then shows the card grid. */
 export async function createOffice(host: HTMLElement, first: Station[], me: { avatar: Avatar; desk: StationId | null; enter: boolean }, on: { at(id: StationId | null): void; leave(id: StationId): void; lost(): void }): Promise<Office> {
-  const css = getComputedStyle(document.body);
-  const fonts: Fonts = { display: css.getPropertyValue("--display"), label: css.getPropertyValue("--label"), body: css.getPropertyValue("--sans") };
+  const style = getComputedStyle(document.body);
+  const fonts: Fonts = { display: style.getPropertyValue("--display"), label: style.getPropertyValue("--label"), body: style.getPropertyValue("--sans") };
   await Promise.all([`400 64px ${fonts.display}`, `700 50px ${fonts.label}`, `600 42px ${fonts.label}`, `500 42px ${fonts.body}`].map((x) => document.fonts.load(x).catch(() => []))); // a font that fails falls back
 
   const renderer = new WebGLRenderer({ antialias: true });
@@ -323,7 +352,7 @@ export async function createOffice(host: HTMLElement, first: Station[], me: { av
   Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 12, bottom: -12, near: 1, far: 34 });
   scene.add(sun);
   const paint = new MeshLambertMaterial({ vertexColors: true }), line = new LineBasicMaterial({ color: C.ink });
-  const arms = buildWorld(first, paint, line, scene);
+  const workers = buildWorld(first, paint, line, scene);
 
   const panelOf = (w: number, h: number, px: number, py: number): Panel => {
     const el = document.createElement("canvas"); el.width = px; el.height = py;
@@ -351,12 +380,64 @@ export async function createOffice(host: HTMLElement, first: Station[], me: { av
       scene.add(around, spill);
       return { ...p, around, spill };
     });
-    return { id: s.id, sign, screens, hit: new Box3(new Vector3(c.x - WIDTH / 2, 0, c.back), new Vector3(c.x + WIDTH / 2, bh + 0.7, c.back + DEPTH)) };
+    const flat = (x: number, y0: number, y1: number, half: number, z: number) => [[-half, y0], [half, y0], [-half, y1], [half, y1]].map(([dx, y]) => new Vector3(x + dx!, y, z)); // corners, for the bubbles
+    const m = monitors(s.screens.length), edge = (n: number) => m[n]!.y + (n ? -1 : 1) * SCREEN.h * m[n]!.s / 2;
+    const area = { sign: flat(c.x, bh + 0.03, bh + 0.69, 1.55, c.back), board: flat(c.x, 0, bh, WIDTH / 2, c.back), screens: flat(c.x + MONITOR.x, m.length > 1 ? edge(1) : m[0]!.y - SCREEN.h * m[0]!.s / 2, edge(0), SCREEN.w * m[0]!.s / 2, c.back + MONITOR.z) };
+    return { id: s.id, sign, screens, back: c.back, area, hit: new Box3(new Vector3(c.x - WIDTH / 2, 0, c.back), new Vector3(c.x + WIDTH / 2, bh + 0.7, c.back + DEPTH)) };
   });
 
-  let list = first, busy = false;
+  // ---- O3: the workers. Bubbles are plain text over the canvas; the desk buttons say the same to a screen reader.
+  const talk = document.createElement("div");
+  talk.setAttribute("aria-hidden", "true"); canvas.after(talk);
+  const crew = first.map((s, i) => {
+    const c = cubicle(s.id), el = document.createElement("span"), act = ACT[s.state];
+    el.className = css.bubble!; el.dataset.bubble = s.id; talk.append(el);
+    return { id: s.id, el, w: 0, h: 0, head: new Vector3(c.x + SEAT.x, 1.6, c.back + SEAT.z), offset: i * 2.3, base: act, act, toward: 0, since: -9, until: Infinity, from: pose(act, 0), pose: pose(act, 0), says: "", news: "", newsUntil: 0 };
+  });
+  type Worker = (typeof crew)[number];
+  const play = (w: Worker, act: Act, t: number, secs = Infinity) => { Object.assign(w, { act, since: t, until: t + secs, from: w.pose }); };
+  function acting(t: number) {
+    for (const w of crew) {
+      if (w.news && met && w.act !== "wave") { play(w, "cheer", t, CHEER_S); w.newsUntil = t + DONE_S; w.el.dataset.news = w.news; w.news = ""; }
+      if (w.act !== w.base && t > w.until) play(w, w.base, t);
+      const u = Math.min(1, (t - w.since) / 0.6);
+      w.pose = blend(w.from, pose(w.act, t + w.offset, w.toward), u * u * (3 - 2 * u));
+      workers[w.id].set(w.pose, w.act === "wait");
+      const says = t < w.newsUntil ? w.el.dataset.news! : w.says;
+      if (says !== w.el.textContent) { w.el.textContent = says; w.w = w.el.offsetWidth; w.h = w.el.offsetHeight; }
+    }
+  }
+  /** Puts each bubble over its worker, or hides it: never over a sign, another bubble, a wall in between or, at a desk, its monitors. */
+  type Rect = { x0: number; y0: number; x1: number; y1: number };
+  function placeBubbles() {
+    const v = new Vector3(), px = (p: Vector3) => { v.copy(p).project(camera); return v.z < 1 ? { x: (v.x + 1) * width / 2, y: (1 - v.y) * height / 2 } : null; };
+    const rect = (pts: Vector3[]): Rect[] => {
+      const q = pts.map(px).filter((p) => !!p); // a corner behind the camera: not in the picture
+      return q.length < pts.length ? [] : [{ x0: Math.min(...q.map((p) => p.x)), x1: Math.max(...q.map((p) => p.x)), y0: Math.min(...q.map((p) => p.y)), y1: Math.max(...q.map((p) => p.y)) }];
+    };
+    const taken = desks.flatMap((d) => [...rect(d.area.sign), ...(d.id === at ? rect(d.area.screens) : [])]);
+    const name = tag.visible && px(tag.position);
+    if (name) taken.push({ x0: name.x - 40, x1: name.x + 40, y0: name.y - 14, y1: name.y + 14 });
+    for (const w of crew) {
+      const p = w.el.textContent ? px(w.head) : null;
+      const walls = p ? desks.flatMap((d) => ((camera.position.z - d.back) * (w.head.z - d.back) < 0 ? rect(d.area.board) : [])) : [];
+      const spot = p && [0.5, 0.8, 0.2].map((k) => ({ x0: p.x - w.w * k, x1: p.x + w.w * (1 - k), y0: p.y - w.h - 5, y1: p.y }))
+        .find((b) => b.x0 > 4 && b.x1 < width - 4 && b.y0 > 4 && b.y1 < height - 4 && ![...taken, ...walls].some((o) => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0));
+      w.el.toggleAttribute("data-on", !!spot);
+      if (!spot || !p) continue;
+      taken.push(spot);
+      w.el.style.transform = `translate(${spot.x0.toFixed(1)}px, ${spot.y0.toFixed(1)}px)`; w.el.style.setProperty("--tail", `${(p.x - spot.x0).toFixed(1)}px`);
+    }
+  }
+
+  let list = first, seen = false, met = me.enter, busy = false; // met: the visitor has walked in, so a cheer is not missed behind the picker
   const update = (nextList: Station[]) => {
-    list = nextList;
+    for (const [i, w] of crew.entries()) {
+      const s = nextList[i]!, act = ACT[s.state];
+      w.news = news(seen ? list[i]! : null, s) || w.news; w.says = bubble(s);
+      if (act !== w.base) { if (w.act === w.base) play(w, act, performance.now() / 1000); w.base = act; }
+    }
+    list = nextList; seen = true;
     busy = list.some((s) => s.screens.some((x) => x.state === "running"));
     for (const s of list) {
       const d = desks.find((x) => x.id === s.id)!;
@@ -370,7 +451,6 @@ export async function createOffice(host: HTMLElement, first: Station[], me: { av
         p.around.material.color.set(color); p.around.material.opacity = glow; p.around.visible = glow > 0;
         p.spill.material.color.set(color); p.spill.material.opacity = glow * 0.45; p.spill.visible = glow > 0;
       });
-      if (!s.screens.some((x) => x.state === "running")) for (const a of arms[s.id]) a.rotation.set(0, 0, 0);
     }
     dirty = true;
   };
@@ -397,11 +477,12 @@ export async function createOffice(host: HTMLElement, first: Station[], me: { av
   };
 
   const camera = new PerspectiveCamera(50, 1, 0.05, 80);
-  let dirty = true, frame = 0, last = 0, width = 1, height = 1;
-  let at: StationId | null = null, goal: StationId | null = null, path: Pt[] = [], pace = 0;
-  let pos: Pt = ENTRANCE, face = 0, heading = 0, gait = 0, phase = 0;
+  let dirty = true, frame = 0, last = 0, drawn = 0, width = 1, height = 1;
+  let at: StationId | null = null, goal: StationId | null = null, path: Pt[] = [], pace = 0, greeted: StationId | null = null;
+  let pos: Pt = ENTRANCE, face = 0, heading = 0, gait = 0, phase = 0, vel: Pt = { x: 0, z: 0 };
   let yaw = 0, lift = 0, arm = 3.8, rise = 3.3, shift = 0; // lift: how much higher (lower) the visitor dragged the camera
   let above = me.enter ? 0 : 1, wantAbove = above; // 1 = the whole room from above, 0 = behind the visitor
+  let close = me.desk ? 1 : 0, free = false, shot = me.desk; // close: 1 = the fixed view of a desk; free: the visitor turned the camera there
   const keys = new Set<string>();
   let stick = { x: 0, y: 0 };
 
@@ -412,16 +493,16 @@ export async function createOffice(host: HTMLElement, first: Station[], me: { av
     const tilt = narrow() ? 0.92 : 0.56;
     return { p: new Vector3(0, 0.6 + Math.sin(tilt) * back * 1.12, -1.2 + Math.cos(tilt) * back * 1.12), pitch: -tilt };
   };
-  const setAt = (id: StationId | null) => { if (id !== at) { at = id; on.at(id); } };
+  const setAt = (id: StationId | null) => { if (id !== at) { at = id; free = false; if (id) shot = id; else greeted = null; on.at(id); } };
   const near = (a: number, b: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)); // b as the angle closest to a
   const mode = () => (above === 1 && wantAbove ? "overview" : above === 0 && !wantAbove ? "walk" : "glide");
 
-  const enter = () => { if (!wantAbove) return; wantAbove = 0; dirty = true; setAt(deskAt(pos, null)); };
-  const overview = () => { keys.clear(); path = []; goal = null; setAt(null); wantAbove = 1; dirty = true; };
+  const enter = () => { if (!wantAbove) return; wantAbove = 0; met = true; dirty = true; setAt(deskAt(pos, null)); };
+  const overview = () => { keys.clear(); path = []; goal = null; vel = { x: 0, z: 0 }; setAt(null); wantAbove = 1; dirty = true; };
   const goTo = (id: StationId) => {
-    keys.clear(); wantAbove = 0; dirty = true;
+    keys.clear(); wantAbove = 0; met = true; dirty = true;
     if (at === id) return;
-    const to = standAt(id, narrow());
+    const to = standAt(id);
     path = deskAt(pos, null) === id ? [to] : route(pos, to).slice(1);
     const total = path.reduce((sum, p, i) => sum + Math.hypot(p.x - (path[i - 1] ?? pos).x, p.z - (path[i - 1] ?? pos).z), 0);
     pace = Math.max(3.8, total / 3.2); // the longest walk takes about three seconds
@@ -432,42 +513,51 @@ export async function createOffice(host: HTMLElement, first: Station[], me: { av
     phase += d * 3.6; dirty = true;
     return d;
   };
-  /** On the way to a desk that was picked. */
+  /** On the way to a desk that was picked: gets up to speed, slows down for the last step. */
   function stepRoute(s: number) {
-    const from = pos;
-    let left = pace * s;
+    const from = pos, rest = path.reduce((sum, p, i) => sum + Math.hypot(p.x - (path[i - 1] ?? pos).x, p.z - (path[i - 1] ?? pos).z), 0);
+    const speed = Math.min(pace, Math.hypot(vel.x, vel.z) + 12 * s, Math.max(0.5, Math.sqrt(14 * rest)));
+    let left = Math.max(speed, 0.5) * s;
     while (path.length && left > 0) {
       const n = path[0]!, dx = n.x - pos.x, dz = n.z - pos.z, d = Math.hypot(dx, dz);
-      if (d > 0.01) heading = Math.atan2(-dx, -dz);
+      if (d > 0.01) { heading = Math.atan2(-dx, -dz); vel = { x: (dx / d) * speed, z: (dz / d) * speed }; }
       if (d <= left) { pos = n; path.shift(); left -= d; } else { pos = { x: pos.x + (dx / d) * left, z: pos.z + (dz / d) * left }; left = 0; }
     }
     moved(from);
-    if (!path.length) { heading = 0; setAt(goal); goal = null; }
+    if (!path.length) { heading = 0; vel = { x: 0, z: 0 }; setAt(goal); goal = null; }
+    return speed;
   }
-  /** By key or thumb pad. True while the visitor moves. */
-  function stepWalk(s: number): boolean {
+  /** By key or thumb pad, with a short run-up and run-out. Returns the speed really walked: 0 against a wall. */
+  function stepWalk(s: number): number {
     const k = (...c: string[]) => (c.some((x) => keys.has(x)) ? 1 : 0);
     const turn = k("ArrowLeft") - k("ArrowRight"), ahead = k("ArrowUp", "KeyW") - k("ArrowDown", "KeyS") + stick.y, side = k("KeyD") - k("KeyA") + stick.x;
-    if (!turn && !ahead && !side) return false;
-    if (goal) { path = []; goal = null; } // taking over on the way to a desk
-    yaw += turn * 1.9 * s; dirty = true;
-    if (!ahead && !side) { heading = yaw; return false; }
-    const l = Math.max(1, Math.hypot(ahead, side)) / (3.1 * s), f = ahead / l, r = side / l, from = pos;
-    const dx = -Math.sin(yaw) * f + Math.cos(yaw) * r, dz = -Math.cos(yaw) * f - Math.sin(yaw) * r;
-    heading = Math.atan2(-dx, -dz);
-    pos = walk(pos, dx, dz);
+    if (goal && (turn || ahead || side)) { path = []; goal = null; } // taking over on the way to a desk
+    if (goal) return 0;
+    if (turn) { yaw += turn * 1.9 * s; dirty = true; if (at) free = true; if (!ahead && !side) heading = yaw; }
+    const l = Math.max(1, Math.hypot(ahead, side)) / 3.1, f = ahead / l, r = side / l, go = 1 - Math.exp(-s * 10);
+    const want = { x: -Math.sin(yaw) * f + Math.cos(yaw) * r, z: -Math.cos(yaw) * f - Math.sin(yaw) * r };
+    vel = { x: vel.x + (want.x - vel.x) * go, z: vel.z + (want.z - vel.z) * go };
+    if (ahead || side) heading = Math.atan2(-want.x, -want.z);
+    else if (Math.hypot(vel.x, vel.z) < 0.08) { vel = { x: 0, z: 0 }; return 0; }
+    const from = pos;
+    pos = walk(pos, vel.x * s, vel.z * s);
     const d = moved(from);
     setAt(deskAt(pos, at));
-    return d > 0.001;
+    return d / s;
   }
   /** Moves a value towards its target and asks for a picture while it does. */
   const ease = (v: number, to: number, k: number, eps = 0.002) => { if (v === to) return v; dirty = true; return Math.abs(to - v) < eps ? to : v + (to - v) * k; };
   function look() {
     const h = high(), u = above * above * (3 - 2 * above);
     const p = new Vector3(pos.x + Math.sin(yaw) * arm, rise + lift, pos.z + Math.cos(yaw) * arm);
+    let pitch = -Math.atan2(rise + lift - 1.2, arm + 1.2), turn = near(0, yaw);
+    if (shot && close) { // the whole desk, sign to keyboard, over the visitor's head
+      const c = cubicle(shot), two = list.find((x) => x.id === shot)!.screens.length > 1, v = close * close * (3 - 2 * close);
+      p.lerp(new Vector3(c.x, narrow() ? 3.2 : 2.9, c.back + (narrow() ? 4.75 : 4.3)), v);
+      pitch += ((two ? -0.28 : -0.32) - (narrow() ? 0.05 : 0) - pitch) * v; turn *= 1 - v;
+    }
     camera.position.copy(p.lerp(h.p, u));
-    const pitch = -Math.atan2(rise + lift - 1.2, arm + 1.2);
-    camera.rotation.set(pitch + (h.pitch - pitch) * u, near(0, yaw) * (1 - u), 0, "YXZ");
+    camera.rotation.set(pitch + (h.pitch - pitch) * u, turn * (1 - u), 0, "YXZ");
     const b = body!.figure;
     body!.swing(phase, gait); b.position.x = pos.x; b.position.z = pos.z; b.rotation.y = face;
     spot.position.set(pos.x, 0.025, pos.z);
@@ -478,10 +568,18 @@ export async function createOffice(host: HTMLElement, first: Station[], me: { av
     frame = requestAnimationFrame(tick);
     const real = now - last, ms = Math.min(60, real); last = now;
     const slow = Math.min(300, real) / 1000, k = (rate: number) => 1 - Math.exp(-slow * rate);
-    let going = !wantAbove && stepWalk(ms / 1000);
-    if (goal) { stepRoute(slow); going = true; yaw = ease(yaw, near(yaw, 0), k(4)); lift = ease(lift, 0, k(4)); }
+    let speed = wantAbove ? 0 : stepWalk(Math.max(1, ms) / 1000);
+    if (goal) { speed = stepRoute(slow); yaw = ease(yaw, near(yaw, 0), k(4)); lift = ease(lift, 0, k(4)); }
     if (above !== wantAbove) { above = Math.max(0, Math.min(1, above + (wantAbove ? 1 : -1) * slow * 1.1)); dirty = true; }
-    gait = ease(gait, going ? 1 : 0, k(9), 0.01); face = ease(face, near(face, heading), k(12), 0.01);
+    gait = ease(gait, Math.min(1, speed / 3.1), k(12), 0.01); face = ease(face, near(face, heading), k(9), 0.01);
+    if (at && !free) yaw = ease(yaw, near(yaw, 0), k(4));
+    close = ease(close, at && !free ? 1 : 0, k(3.5));
+    if (at && at !== greeted && !speed && above < 0.5) { // he stopped at a desk: its worker turns and waves, once
+      greeted = at;
+      const w = crew.find((x) => x.id === at)!;
+      w.toward = near(0, Math.atan2(w.head.x - pos.x, w.head.z - pos.z) - SEAT.turn);
+      play(w, "wave", now / 1000, WAVE_S);
+    }
     // With a partition close behind the visitor there is no room to stand back, so the camera goes up instead.
     const room = boom(pos, yaw, at ? 2.3 : 3.8);
     arm = ease(arm, room, k(5)); rise = ease(rise, (at ? 2.7 : 3.3) + Math.max(0, 2.2 - room) * 1.5, k(5));
@@ -492,16 +590,17 @@ export async function createOffice(host: HTMLElement, first: Station[], me: { av
       for (const s of list) s.screens.forEach((x, i) => {
         if (x.state !== "running") return;
         desks.find((d) => d.id === s.id)!.screens[i]!.around.material.opacity = LIGHT.running.glow * pulse;
-        arms[s.id].forEach((a, n) => { a.rotation.x = 0.03 + 0.07 * Math.abs(Math.sin(now / 95 + n * 1.7)); });
       });
-      dirty = true;
     }
-    if (!dirty) return;
+    if (!dirty && now - drawn < 30) return; // only the workers move: half rate is enough
+    drawn = now;
+    acting(now / 1000);
     dirty = false;
     look();
     camera.setViewOffset(width, height, shift, 0, width, height);
     renderer.render(scene, camera);
-    Object.assign(host.dataset, { mode: mode(), desk: at ?? "", gait: gait.toFixed(2), x: pos.x.toFixed(2), z: pos.z.toFixed(2), yaw: yaw.toFixed(2) }); // read by the UAT
+    placeBubbles();
+    Object.assign(host.dataset, { acts: crew.map((w) => `${w.id}:${w.act}`).join(" "), mode: mode(), desk: at ?? "", gait: gait.toFixed(2), x: pos.x.toFixed(2), z: pos.z.toFixed(2), yaw: yaw.toFixed(2) }); // read by the UAT
   }
   const run = () => { cancelAnimationFrame(frame); if (!document.hidden) { last = performance.now(); frame = requestAnimationFrame(tick); } };
 
@@ -528,7 +627,7 @@ export async function createOffice(host: HTMLElement, first: Station[], me: { av
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     drag = { x: e.clientX, y: e.clientY, moved: drag.moved + Math.abs(dx) + Math.abs(dy) };
     if (mode() !== "walk" || drag.moved < 6) return;
-    yaw += dx * 0.0045; lift = Math.max(-0.4, Math.min(0.8, lift + dy * 0.008)); dirty = true;
+    yaw += dx * 0.0045; lift = Math.max(-0.4, Math.min(0.8, lift + dy * 0.008)); dirty = true; if (at) free = true;
   }, opt);
   canvas.addEventListener("pointercancel", () => { drag = null; }, opt);
   canvas.addEventListener("pointerup", (e) => {
@@ -570,7 +669,7 @@ export async function createOffice(host: HTMLElement, first: Station[], me: { av
   };
 
   wear(me.avatar);
-  if (me.desk) { pos = standAt(me.desk, host.clientWidth / Math.max(1, host.clientHeight) < 1.3); arm = 2.3; rise = 2.7; setAt(me.desk); }
+  if (me.desk) { pos = standAt(me.desk); arm = 2.3; rise = 2.7; setAt(me.desk); }
   update(first);
   run();
   return {
@@ -583,7 +682,7 @@ export async function createOffice(host: HTMLElement, first: Station[], me: { av
         m.geometry?.dispose();
         for (const x of [m.material].flat()) { (x as MeshBasicMaterial | undefined)?.map?.dispose(); x?.dispose(); }
       });
-      sun.dispose(); renderer.dispose(); renderer.forceContextLoss(); canvas.remove();
+      sun.dispose(); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); talk.remove();
     },
   };
 }

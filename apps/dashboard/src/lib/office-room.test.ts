@@ -8,12 +8,12 @@ test("one cubicle per station, in the station order; none overlap; all inside th
   for (const b of OBSTACLES) assert.ok(b.x0 >= ROOM.x0 && b.x1 <= ROOM.x1 && b.z0 >= ROOM.z0 && b.z1 <= ROOM.z1);
 });
 
-test("the entrance and both standing places at every desk are free floor, and the desk knows its visitor", () => {
+test("the entrance and the standing place at every desk are free floor, and the desk knows its visitor", () => {
   assert.ok(free(ENTRANCE));
   assert.equal(deskAt(ENTRANCE, null), null);
-  for (const { id } of CUBICLES) for (const narrow of [false, true]) {
-    assert.ok(free(standAt(id, narrow)), `${id} ${narrow}`);
-    assert.equal(deskAt(standAt(id, narrow), null), id);
+  for (const { id } of CUBICLES) {
+    assert.ok(free(standAt(id)), id);
+    assert.equal(deskAt(standAt(id), null), id);
   }
 });
 

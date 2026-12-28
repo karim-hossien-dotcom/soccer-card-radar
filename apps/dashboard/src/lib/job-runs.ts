@@ -86,15 +86,14 @@ export function formatEt(iso: string | null | undefined): string {
 }
 
 /**
- * Drops the summary's first line when it repeats the status line ("Complete" / "Incomplete: N items open").
- * Kept when it disagrees with status/openCount, so a mismatch stays visible.
+ * Drops the status words at the start of a summary when they repeat the status line ("Complete" / "Incomplete: N items
+ * open"), and keeps whatever follows them, on the same line or below. All of it is kept when the words disagree with
+ * status/openCount, so a mismatch stays visible.
  */
 export function summaryBody(summary: string, complete: boolean, open: number): string {
-  const [first = "", ...rest] = summary.split("\n");
-  const m = /^\s*(complete|incomplete)\s*(?::\s*(\d+)\b[^\n]*)?\s*$/i.exec(first);
-  if (!m) return summary;
-  const same = complete ? m[1]!.toLowerCase() === "complete" && !m[2] : m[1]!.toLowerCase() === "incomplete" && Number(m[2]) === open;
-  return same ? rest.join("\n").replace(/^\s*\n/, "") : summary;
+  const m = /^\s*(?:complete|incomplete[ \t]*:[ \t]*(\d+)(?:[ \t]+(?:open(?: items?)?|items?(?: open)?))?)(?=[ \t]*(?:[.:;,(]|\r?\n|$))/i.exec(summary);
+  if (!m || (complete ? m[1] !== undefined : Number(m[1]) !== open)) return summary;
+  return summary.slice(m[0].length).replace(/^[ \t]*[.:;,]?[ \t]*/, "").replace(/^\s*\n/, "");
 }
 
 function toView(r: JobRunRow, stalled = false): RunView {

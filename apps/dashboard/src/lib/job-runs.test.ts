@@ -46,6 +46,15 @@ test("summary's first line is dropped when it repeats the status line, kept when
   assert.equal(summaryBody("Completed 41 checks", true, 0), "Completed 41 checks");
 });
 
+test("a one-line summary loses only the repeated status words", () => {
+  assert.equal(summaryBody("Incomplete: 32 items open (WEEKLY). 94 values verified and applied, 3 kept.", false, 32), "(WEEKLY). 94 values verified and applied, 3 kept.");
+  assert.equal(summaryBody("Complete. Digest: 5 replies picked up", true, 0), "Digest: 5 replies picked up");
+  assert.equal(summaryBody("Incomplete: 1 item open. One photo missing", false, 1), "One photo missing");
+  assert.equal(summaryBody("Incomplete: 2 open\r\n\n- a\n- b", false, 2), "- a\n- b");
+  // Another count, another status or a longer sentence: nothing is cut.
+  for (const [s, complete, open] of [["Incomplete: 32 items open (WEEKLY). 94 values", false, 3], ["Complete. All good", false, 2], ["Incomplete: 2 blocked by a login", false, 2], ["Complete with notes", true, 0]] as const) assert.equal(summaryBody(s, complete, open), s);
+});
+
 test("counts per kind from changes, plus photoList length", () => {
   const ch = (kind: string, i: number) => ({ kind, cardId: `c${i}`, card: `Card ${i}` });
   const changes = [
