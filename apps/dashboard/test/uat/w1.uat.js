@@ -63,7 +63,7 @@ const fits = (p, sel) => p.locator(sel).evaluateAll((boxes) => boxes.every((box)
     ok((await main.locator('button, input, select, textarea, form').count()) === 0, `${name}: no button, input or form in the page body`);
     ok(!/Budget left|Add target|How scoring|Approve|Gixen|Live listings|Your PSA 10 rate/.test(text), `${name}: old board text gone (budget, add target, approve, Gixen)`);
     ok((await p.locator('table[aria-label="Snipe targets"]').count()) === 0, `${name}: old targets table gone`);
-    ok((await p.locator('header button', { hasText: 'Scan eBay' }).count()) === 1, `${name}: shared masthead "Scan eBay" left in place`);
+    ok((await p.locator('header button', { hasText: 'Scan eBay' }).count()) === 0, `${name}: masthead "Scan eBay" button gone (B1)`);
 
     if (EMPTY) {
       ok(/No watchlist run yet\./.test(text), `${name}: empty state "No watchlist run yet."`);

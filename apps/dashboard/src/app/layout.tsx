@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Anton, Barlow, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 import NavBar from "./nav-bar";
-import ScanBtn from "./scan-btn";
 import Logo from "./logo";
 import m from "./masthead.module.css";
 
@@ -32,7 +31,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div className={m.top}>
               <a href="/collection" className={m.mark} aria-label="Futball Kollection: go to the squad" data-logo-link><Logo /></a>
               <NavBar />
-              <div className={m.right}><ScanBtn /></div>
             </div>
           </div>
         </header>

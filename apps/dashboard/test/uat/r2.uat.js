@@ -196,9 +196,6 @@ async function shell(p, name, path) {
     await nine.locator('input[type=checkbox]').focus(); await p.keyboard.press('Tab'); f = await focusRing(p);
     ok(f.tag === 'BUTTON' && f.style !== 'none' && f.width >= 2, `${name}: row button shows a focus ring (${f.style} ${f.width}px)`);
 
-    await p.locator('[data-masthead] button', { hasText: /scan ebay/i }).focus();
-    await p.keyboard.press('Shift+Tab'); await p.keyboard.press('Tab');
-    ok(await p.evaluate(() => { const e = document.activeElement, cs = getComputedStyle(e); return /scan ebay/i.test(e.textContent) && cs.outlineStyle === 'solid' && parseFloat(cs.outlineWidth) >= 3 && cs.outlineColor === 'rgb(243, 230, 196)' && cs.backgroundColor === 'rgb(22, 19, 15)'; }), `${name}: Scan eBay focus ring is paper on the ink button (far above 3:1); focused, never pressed`);
     ok(await p.title() === 'Squad · Futball Kollection', `${name}: document title "${await p.title()}"`);
 
     // ---- card detail: every block

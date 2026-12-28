@@ -13,15 +13,8 @@
 .tab:hover { color: var(--red-dark); }
 .tab[aria-current="page"] { border-bottom-color: var(--red); }
 .tab:focus-visible, .mark:focus-visible { outline-offset: -3px; }
-/* On the ink button a red ring is too close to the ink: a paper ring inside it (far above 3:1 against the ink). */
-.scan:focus-visible { outline: 3px solid var(--paper); outline-offset: -7px; }
-.right { margin-left: auto; }
-.scanWrap { display: flex; align-items: center; gap: 10px; font-size: var(--t-sm); color: var(--ink-2); }
-.scan { background: var(--ink); color: var(--paper); border: 0; padding: 0 16px; min-height: var(--hit); font-family: var(--label); font-size: 16px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; cursor: pointer; transition: background .15s; }
-.scan:hover { background: var(--red-dark); }
-.scan:disabled { cursor: wait; opacity: .7; }
 @media (max-width: 900px) {
-  /* Narrow: wordmark and scan on the first row, the tabs wrap below (no sideways scroll, nothing hidden). Three rows
+  /* Narrow: wordmark on the first row, the tabs wrap below (no sideways scroll, nothing hidden). Three rows
      of 44px targets are too tall to keep stuck, so the masthead scrolls away with the page. */
   .band { position: static; }
   .top { flex-wrap: wrap; gap: 0 16px; padding: 4px 0 0; }
