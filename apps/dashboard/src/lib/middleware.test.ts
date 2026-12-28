@@ -34,7 +34,7 @@ test("site lock: the read token opens GET /api/seller/listings and nothing else"
       for (const method of ["GET", "POST"]) assert.equal(await hit(path, bearer(READ), method), 401, `${method} ${path}`);
     }
     // No page: they redirect to the login.
-    for (const path of ["/", "/collection", "/snipe", "/grading", "/dips", "/scout"]) assert.equal(await hit(path, bearer(READ)), 307, path);
+    for (const path of ["/", "/collection", "/snipe", "/grading", "/dips", "/scout", "/office"]) assert.equal(await hit(path, bearer(READ)), 307, path);
     // Not with another method on its own path.
     for (const method of ["POST", "PUT", "PATCH", "DELETE"]) assert.equal(await hit("/api/seller/listings", bearer(READ), method), 401, method);
     // Wrong, near-miss and missing credentials.

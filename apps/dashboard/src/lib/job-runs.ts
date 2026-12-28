@@ -16,18 +16,18 @@ export type JobRunRow = {
 export type Change = { kind: ChangeKind; cardId: string; card: string; from?: unknown; to?: unknown; source?: string };
 export type PhotoItem = { cardId: string; card: string; side: "front" | "back"; reason: string };
 export type RunView = {
-  statusLine: string; complete: boolean; running: boolean; stalled: boolean; summary: string; ranAt: string; finishedAt: string | null; reportPath: string | null;
+  statusLine: string; openCount: number; complete: boolean; running: boolean; stalled: boolean; summary: string; ranAt: string; finishedAt: string | null; reportPath: string | null;
   changes: Change[]; photoList: PhotoItem[]; counts: string; unreadable: number;
 };
 /**
  * run = the newest finished run (the running one only when nothing has finished). runningSince = ranAt of a newer run
  * still running; stalledSince = the same when it started more than STALLED_MS ago (crashed, never closed).
  */
-export type JobPanel = { job: JobKey; label: string; run: RunView | null; empty: string; runningSince: string | null; stalledSince: string | null };
+export type JobPanel = { job: JobName; label: string; run: RunView | null; empty: string; runningSince: string | null; stalledSince: string | null };
 /** A "running" row older than this is shown as stalled, not as running now. */
 export const STALLED_MS = 6 * 3_600_000;
 
-const JOBS: [JobKey, string][] = [["prices", "Prices"], ["players", "Players"], ["photos", "Photos"]];
+const JOBS: [JobName, string][] = [["prices", "Prices"], ["players", "Players"], ["photos", "Photos"]];
 const KINDS: [ChangeKind, string, string][] = [
   ["value", "value", "values"], ["card_added", "card added", "cards added"], ["cost", "cost", "costs"],
   ["photo", "photo", "photos"], ["estimate", "estimate", "estimates"],
@@ -106,7 +106,7 @@ function toView(r: JobRunRow, stalled = false): RunView {
   const open = Number(r.openCount) || 0;
   return {
     statusLine: complete ? "Complete" : running ? (stalled ? "Stalled: started, never finished" : "Running") : `Incomplete: ${open} open`,
-    complete, running: running && !stalled, stalled: running && stalled,
+    openCount: open, complete, running: running && !stalled, stalled: running && stalled,
     summary: summaryBody(typeof r.summary === "string" ? r.summary : "", complete, open), ranAt: r.ranAt, finishedAt: r.finishedAt ?? null,
     reportPath: str(r.reportPath), changes, photoList, unreadable,
     // A run that has not finished and has logged nothing: say so instead of "No changes".
@@ -115,11 +115,11 @@ function toView(r: JobRunRow, stalled = false): RunView {
 }
 
 /**
- * Latest run per job (newest ranAt wins), in fixed order Prices, Players, Photos. A run still "running" does not hide
+ * Latest run per job (newest ranAt wins), in the order of `jobs` (default Prices, Players, Photos; O1 passes all ten). A run still "running" does not hide
  * the last finished result: the panel keeps the newest finished run and carries the running one's start in runningSince,
  * or in stalledSince when it started more than STALLED_MS before `now`.
  */
-export function latestRuns(rows: JobRunRow[], now: number = Date.now()): JobPanel[] {
+export function latestRuns(rows: JobRunRow[], now: number = Date.now(), jobs: readonly (readonly [JobName, string])[] = JOBS): JobPanel[] {
   type Best = { t: number; r: JobRunRow };
   const done = new Map<string, Best>();
   const live = new Map<string, Best>();
@@ -130,7 +130,7 @@ export function latestRuns(rows: JobRunRow[], now: number = Date.now()): JobPane
     const cur = into.get(r.job);
     if (!cur || t > cur.t) into.set(r.job, { t, r });
   }
-  return JOBS.map(([job, label]) => {
+  return jobs.map(([job, label]) => {
     const d = done.get(job);
     const l = live.get(job);
     const newerLive = l && (!d || l.t > d.t) ? l : null; // a running row older than a finished run is stale: ignored

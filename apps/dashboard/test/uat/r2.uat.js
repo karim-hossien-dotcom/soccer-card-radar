@@ -21,7 +21,7 @@ const noOverflow = (p) => p.evaluate(() => document.documentElement.scrollWidth 
 const rowOf = (p, player) => p.locator('section[aria-label="Cards"] > [data-tile]', { hasText: player });
 const dlg = (p) => p.locator('[role=dialog]');
 const PRICE = /[$€£]\s?\d|\bprice|\bvalue\b|\bbid\b|\bcost\b|\bprofit\b|\bcomp\b/i;
-const NAV = ['Home', 'Squad', 'Targets', 'Scout', 'Grading room', 'Log out']; // Form (/dips) retired from the nav, Dec 22 2026
+const NAV = ['Home', 'Squad', 'Targets', 'Scout', 'Grading room', 'Office', 'Log out']; // Form (/dips) retired from the nav, Dec 22 2026
 const HREFS = ['/', '/collection', '/snipe', '/scout', '/grading'];
 
 // Text contrast: every visible text node against the nearest solid background (alpha composited). Skips decoration

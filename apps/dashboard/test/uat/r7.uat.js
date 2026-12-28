@@ -22,8 +22,8 @@ const norm = (s) => s.replace(/\s+/g, ' ').trim();
 const css = (loc, prop) => loc.evaluate((e, pr) => getComputedStyle(e)[pr], prop);
 const noOverflow = (p) => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 const NAV = 'nav[aria-label="Sections"]';
-const LABELS = ['Home', 'Squad', 'Targets', 'Scout', 'Grading room'];
-const HREFS = ['/', '/collection', '/snipe', '/scout', '/grading'];
+const LABELS = ['Home', 'Squad', 'Targets', 'Scout', 'Grading room', 'Office'];
+const HREFS = ['/', '/collection', '/snipe', '/scout', '/grading', '/office'];
 const fixture = process.env.COLLECTION_FIXTURE ? JSON.parse(fs.readFileSync(process.env.COLLECTION_FIXTURE, 'utf8')) : null;
 
 // ---- run A: what a signed-out client gets (criterion 2). No cookie is ever sent and nothing logs in.

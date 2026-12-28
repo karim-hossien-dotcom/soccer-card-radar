@@ -1,28 +1,12 @@
 import { supabase } from "@soccer-card-radar/db";
 import { fixtureMode } from "./collection/load";
-import { latestRuns, type JobRunRow } from "@/lib/job-runs";
+import { latestRuns } from "@/lib/job-runs";
 import { openItems, type OpenItemRow } from "@/lib/open-items";
+import { loadJobRuns } from "./load-job-runs";
 import LatestRuns from "./latest-runs";
 
 // J3: Radar home = latest result of each scheduled job (read-only). Replaces the old redirect to /snipe.
 export const dynamic = "force-dynamic";
-
-const COLS = 'job, "ranAt", "finishedAt", status, "openCount", summary, "reportPath", changes, "photoList"';
-
-async function loadJobRuns(): Promise<JobRunRow[]> {
-  if (fixtureMode()) {
-    const { readFile } = await import("node:fs/promises");
-    return (JSON.parse(await readFile(process.env.COLLECTION_FIXTURE!, "utf8")).jobRuns ?? []) as JobRunRow[];
-  }
-  // J1 (Dec 26 2026): per job, the newest finished run and the newest run of any status (it may still be "running").
-  const jobs = ["prices", "players", "photos"] as const;
-  const res = await Promise.all([
-    ...jobs.map((job) => supabase.from("JobRun").select(COLS).eq("job", job).neq("status", "running").order("ranAt", { ascending: false }).limit(1)),
-    ...jobs.map((job) => supabase.from("JobRun").select(COLS).eq("job", job).order("ranAt", { ascending: false }).limit(1)),
-  ]);
-  for (const r of res) if (r.error) throw new Error(r.error.message);
-  return res.flatMap((r) => (r.data ?? []) as JobRunRow[]);
-}
 
 const OPEN_COLS = 'id, job, "cardId", title, reason, "firstSeen", "lastSeen", "closedAt", "closedHow"';
 
@@ -39,7 +23,7 @@ async function loadOpenItems(): Promise<OpenItemRow[]> {
 
 export default async function Home() {
   try {
-    const panels = latestRuns(await loadJobRuns());
+    const panels = latestRuns(await loadJobRuns(["prices", "players", "photos"]));
     let open: OpenItemRow[] = [], openError: string | null = null;
     try { open = await loadOpenItems(); } catch (e) { openError = (e as Error).message; }
     return (
