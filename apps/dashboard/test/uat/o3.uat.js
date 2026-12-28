@@ -70,7 +70,7 @@ async function room(b, name, viewport, touch) {
   const again = await p.evaluate(async (s) => { const end = Date.now() + 5000; while (Date.now() < end) { if (/:wave/.test(document.querySelector(s).dataset.acts)) return true; await new Promise((r) => setTimeout(r, 50)); } return false; }, STAGE);
   ok(!again, `${name}: once, then back to the raised hand`);
   ok((await shown(p)).some((x) => x.id === 'ebay'), `${name}: "32 open" stands over the worker at the desk`);
-  ok(/\(TEST\)\. 94 made-up listings read\./.test(await p.locator(PANEL).innerText()) && !/No summary logged/.test(await p.locator(PANEL).innerText()), `${name}: a one-line summary is shown`);
+  ok(/(?<!\(TEST\)\. )94 made-up listings read\./.test(await p.locator(PANEL).innerText()) && !/No summary logged/.test(await p.locator(PANEL).innerText()), `${name}: a one-line summary is shown`);
   await press(btn(p, 'veriswap')); await arrive(p, 'veriswap'); await acting(p, 'veriswap', 'wave', 10_000);
   ok(true, `${name}: the next desk waves too`);
   if (!touch) {
