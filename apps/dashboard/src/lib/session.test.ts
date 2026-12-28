@@ -28,5 +28,6 @@ test("login needs the exact user and password; no password set means nobody", as
 
 test("after login only same-site paths", () => {
   assert.equal(safeNext("/grading?x=1"), "/grading?x=1");
-  for (const bad of ["//evil.com", "https://evil.com", "/\\evil.com", "", null]) assert.equal(safeNext(bad), "/");
+  for (const bad of ["//evil.com", "https://evil.com", "/\\evil.com", "/\t/evil.com", "/\n/evil.com", "grading", "", null, undefined]) assert.equal(safeNext(bad), "/office");
+  assert.equal(safeNext("/"), "/"); // asked for Home: gets Home
 });

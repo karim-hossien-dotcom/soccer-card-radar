@@ -9,7 +9,7 @@ type Slot = { at: readonly string[]; days?: readonly number[]; dayOfMonth?: numb
 export const SCHEDULE: Record<JobName, Slot> = {
   digest: { at: ["08:17"] },
   social: { at: ["09:47"] },
-  veriswap: { at: ["06:23", "12:23", "16:23", "21:23"] },
+  veriswap: { at: ["06:23", "08:23", "10:23", "12:23", "14:23", "16:23", "18:23", "20:23", "22:23"] },
   watchlist: { at: ["14:23"], days: [0, 2, 5] },
   "ebay-agent": { at: ["18:40"], days: [1, 4] },
   scout: { at: ["04:43"], days: [2] },

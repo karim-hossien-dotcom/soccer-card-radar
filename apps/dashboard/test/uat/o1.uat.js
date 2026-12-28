@@ -5,6 +5,7 @@
 //   COLLECTION_FIXTURE=$W/o1.json AUTH_PASSWORD= npx next dev --port 3100
 //   COLLECTION_FIXTURE=$W/o1.json SHOTS=$W node test/uat/o1.uat.js
 // Lock check (second server, AUTH_PASSWORD=uat-local-only, a throwaway): LOCK=http://localhost:<port> node test/uat/o1.uat.js
+// O2: the character is already chosen here, so the page opens on the floor; the picker, third person and doors are in o2.uat.js.
 // PLAYWRIGHT=/path/to/playwright uses another install (never `playwright install`). WebGL runs in software here, so the
 // waits are long and always for a selector, never for network idle. SHOTS gets the screenshots; do not commit them.
 const fs = require('fs');
@@ -27,12 +28,13 @@ const inside = (s) => s.x > -9 && s.x < 9 && s.z > -8 && s.z < 6.5;
 async function open(b, viewport, { touch = false, dpr = 1, reduced = false, noGl = false } = {}) {
   const ctx = await b.newContext({ viewport, deviceScaleFactor: dpr, reducedMotion: reduced ? 'reduce' : 'no-preference', ...(touch ? { hasTouch: true, isMobile: true } : {}) });
   if (noGl) await ctx.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; });
+  await ctx.addInitScript(() => localStorage.setItem('office-avatar', '{"look":"blue","name":"Coach"}'));
   const p = await ctx.newPage();
   p.errs = []; p.js = [];
   p.on('pageerror', (e) => p.errs.push(String(e)));
   p.on('request', (r) => p.js.push(r.url()));
   await p.goto(`${BASE}/office`, { waitUntil: 'commit', timeout: 90_000 });
-  await p.waitForSelector(reduced || noGl ? '[data-office-grid]' : `${STAGE}[data-mode="overview"]`, SLOW);
+  await p.waitForSelector(reduced || noGl ? '[data-office-grid]' : `${STAGE}[data-mode="walk"]`, SLOW);
   return p;
 }
 
@@ -57,7 +59,7 @@ async function walkable(b, name, viewport, touch) {
   ok(/The last line of the full summary\./.test(t) && /audits\/test-prices\.md/.test(t) && /Open items 0/.test(t) && /Next run \w{3}, .* ET/.test(t), `${name}: Prices: full summary, report path, open count, next run`);
   ok(/Price audit/i.test(t) && /no difference found/.test(t), `${name}: Prices: the second job of the desk is there too`);
   const link = p.locator(`${PANEL} a`);
-  ok(await link.getAttribute('href') === 'https://claude.ai/artifact/XFtBXucN6SsNdsLF7TLc3r', `${name}: Command Center link`);
+  ok(await link.getAttribute('href') === '/collection' && await link.count() === 1, `${name}: one link, to the desk's page`);
   ok(await btn(p, 'prices').getAttribute('aria-pressed') === 'true', `${name}: the desk button is marked`);
   const c = await btn(p, 'prices').evaluate((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e).color]);
   ok(c[0] === 'rgb(22, 19, 15)' && c[1] === 'rgb(243, 230, 196)', `${name}: the marked button stays readable under the pointer (${c})`);
@@ -82,11 +84,11 @@ async function walkable(b, name, viewport, touch) {
   ok((await spot(p)).desk === 'veriswap', `${name}: ${touch ? 'tap' : 'click'} on the Veriswap desk walks there (${(await spot(p)).desk})`);
 
   if (!touch) {
-    // keys: Escape leaves, an arrow comes down to the entrance, then walk into a wall and to a desk
+    // keys: Escape leaves, an arrow comes back down to the figure, then walk into a wall and to a desk
     await p.keyboard.press('Escape'); await p.waitForSelector(`${STAGE}[data-mode="overview"]`, SLOW);
     await p.keyboard.press('ArrowUp'); await p.waitForSelector(`${STAGE}[data-mode="walk"]`, SLOW);
     const s0 = await spot(p);
-    ok(s0.desk === '' && Math.abs(s0.x) < 0.3 && s0.z > 3 && await p.evaluate(() => scrollY) === 0, `${name}: the first key comes down to the entrance; the page does not scroll`);
+    ok(s0.desk === 'veriswap' && s0.z < 1.6 && await p.evaluate(() => scrollY) === 0, `${name}: the first key comes down to where the figure stands; the page does not scroll`);
     const hold = async (k, until, ms = 60_000) => { await p.keyboard.down(k); const end = Date.now() + ms; let s; do { await p.waitForTimeout(100); s = await spot(p); } while (!until(s) && Date.now() < end); await p.keyboard.up(k); return s; };
     let s = await hold('KeyS', (x) => x.z >= 6.05); const wall = s.z;
     await p.keyboard.down('KeyS'); await p.waitForTimeout(3000); await p.keyboard.up('KeyS'); s = await spot(p);
@@ -94,7 +96,7 @@ async function walkable(b, name, viewport, touch) {
     await p.keyboard.press('Escape'); await p.waitForSelector(`${STAGE}[data-mode="overview"]`, SLOW);
     ok((await spot(p)).desk === '', `${name}: Escape on the open floor goes back up`);
     await p.keyboard.press('ArrowUp'); await p.waitForSelector(`${STAGE}[data-mode="walk"]`, SLOW);
-    s = await hold('KeyA', (x) => x.x <= -2.2); ok(s.x <= -2.2, `${name}: A steps left (x ${s.x})`);
+    s = await hold('KeyD', (x) => x.x >= -2.5); ok(s.x >= -2.5, `${name}: D steps right (x ${s.x})`);
     s = await hold('ArrowUp', (x) => x.desk === 'veriswap');
     await p.waitForSelector(PANEL, SLOW);
     ok(s.desk === 'veriswap', `${name}: walking up to the desk with the arrow key opens its panel`);
@@ -144,7 +146,7 @@ async function grid(b, name, viewport, how) {
   ok(await more.evaluate((e) => e.matches(':focus-visible') && getComputedStyle(e).outlineStyle === 'solid'), `${name}: visible focus`);
   await p.keyboard.press('Enter');
   const t = norm(await cards.first().innerText());
-  ok(/The last line of the full summary/.test(t) && /audits\/test-prices\.md/.test(t) && await cards.first().locator('a').count() === 1, `${name}: Enter opens the full summary, report path and Command Center link`);
+  ok(/The last line of the full summary/.test(t) && /audits\/test-prices\.md/.test(t) && await cards.first().locator('a').count() === 1, `${name}: Enter opens the full summary, report path and one link`);
   ok(!await sideways(p) && p.errs.length === 0, `${name}: no sideways scroll, no errors`);
   await p.context().close();
 }

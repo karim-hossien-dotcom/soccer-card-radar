@@ -8,7 +8,6 @@ export type Pt = { x: number; z: number };
 export type Box = { x0: number; x1: number; z0: number; z1: number };
 
 export const ROOM: Box = { x0: -9, x1: 9, z0: -8, z1: 6.5 };
-export const EYE = 1.6;
 export const RADIUS = 0.3;
 export const ENTRANCE: Pt = { x: 0, z: 5 };
 /** Cubicle size; `back` is the z of its back partition, the open side is at back + DEPTH. */
@@ -67,7 +66,9 @@ export function walk(p: Pt, dx: number, dz: number): Pt {
 export function route(from: Pt, to: Pt): Pt[] {
   const laneOf = (p: Pt) => (p.z < ROWS[1]!.back ? ROWS[0]!.lane : ROWS[1]!.lane);
   const a = laneOf(from), b = laneOf(to);
-  const pts: Pt[] = [from, { x: from.x, z: a }];
+  const pts: Pt[] = [from];
+  const x = from.z > 3 ? Math.max(-7.4, Math.min(7.4, from.x)) : from.x; // out from behind the bench or the shelf first
+  pts.push({ x, z: from.z }, { x, z: a });
   if (a !== b) pts.push({ x: 0, z: a }, { x: 0, z: b });
   pts.push({ x: to.x, z: b }, to);
   return pts.filter((p, i) => !i || Math.hypot(p.x - pts[i - 1]!.x, p.z - pts[i - 1]!.z) > 0.01);
@@ -80,4 +81,16 @@ export function deskAt(p: Pt, current: StationId | null): StationId | null {
     if (Math.abs(p.x - c.x) < WIDTH / 2 + reach / 2 && p.z > c.back && p.z < c.back + 3 + reach) return c.id;
   }
   return null;
+}
+
+// O2: what the camera behind the visitor must not look through: each back partition with its sign and monitors.
+const TALL: Box[] = CUBICLES.map(({ x, back }) => ({ x0: x - WIDTH / 2, x1: x + WIDTH / 2, z0: back - 0.15, z1: back + 0.5 }));
+/** How far behind `p` the camera can sit, up to `want`, when it looks along `yaw` (0 = towards the back wall). It may
+ * stand outside the front wall, which is not drawn from there. */
+export function boom(p: Pt, yaw: number, want: number): number {
+  for (let d = 0; d < want; d += 0.05) {
+    const x = p.x + Math.sin(yaw) * d, z = p.z + Math.cos(yaw) * d;
+    if (Math.abs(x) > ROOM.x1 - 0.25 || z < ROOM.z0 + 0.1 || TALL.some((b) => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1)) return Math.max(0, d - 0.05);
+  }
+  return want;
 }

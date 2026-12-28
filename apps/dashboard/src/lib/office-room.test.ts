@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { STATIONS } from "./office.ts";
-import { CUBICLES, ENTRANCE, OBSTACLES, RADIUS, ROOM, deskAt, free, route, standAt, walk, type Pt } from "./office-room.ts";
+import { CUBICLES, ENTRANCE, OBSTACLES, RADIUS, ROOM, boom, deskAt, free, route, standAt, walk, type Pt } from "./office-room.ts";
 
 test("one cubicle per station, in the station order; none overlap; all inside the room", () => {
   assert.deepEqual(CUBICLES.map((c) => c.id), STATIONS.map((s) => s.id));
@@ -18,7 +18,7 @@ test("the entrance and both standing places at every desk are free floor, and th
 });
 
 test("every route, from the entrance and between all desks, stays on free floor", () => {
-  const from: Pt[] = [ENTRANCE, ...CUBICLES.map((c) => standAt(c.id))];
+  const from: Pt[] = [ENTRANCE, { x: -8.2, z: 6.1 }, { x: 8.5, z: 6.1 }, { x: -2.75, z: -2 }, ...CUBICLES.map((c) => standAt(c.id))];
   for (const a of from) for (const c of CUBICLES) {
     const pts = route(a, standAt(c.id));
     assert.deepEqual(pts.at(-1), standAt(c.id));
@@ -44,4 +44,12 @@ test("walking never leaves the room or enters a desk, even with a huge step", ()
 test("walking into a wall at an angle slides along it", () => {
   const p = walk({ x: 0, z: ROOM.z1 - RADIUS - 0.01 }, 1, 1);
   assert.ok(p.x > 0.9 && p.z <= ROOM.z1 - RADIUS);
+});
+
+test("the camera keeps its distance in the open and never passes a back partition or a side wall", () => {
+  assert.equal(boom(ENTRANCE, 0, 3.8), 3.8); // outside the front wall is allowed
+  const lane = boom({ x: 2.75, z: -3.1 }, 0, 3.8); // behind the front row
+  assert.ok(lane > 1 && -3.1 + lane < -1.7, String(lane));
+  assert.ok(8 + boom({ x: 8, z: 1.5 }, Math.PI / 2, 3.8) < ROOM.x1 - 0.2);
+  for (const { id } of CUBICLES) assert.ok(boom(standAt(id), 0, 2.4) > 2.3, id);
 });

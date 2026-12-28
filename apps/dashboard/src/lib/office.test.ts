@@ -73,12 +73,12 @@ test("a desk with two jobs is announced by the one that most needs a look", () =
 const next = (job: Parameters<typeof nextRun>[0], from: string) => nextRun(job, Date.parse(from)).toISOString();
 
 test("next run: daily, by weekday, monthly", () => {
-  // Veriswap, four times a day: 6:23 AM, 12:23 PM, 4:23 PM, 9:23 PM EST, then tomorrow's first
+  // Veriswap, every two hours from 6:23 AM to 10:23 PM EST, then tomorrow's first
   assert.equal(next("veriswap", "2026-12-28T10:00:00Z"), "2026-12-28T11:23:00.000Z");
   assert.equal(next("veriswap", "2026-12-28T17:12:00Z"), "2026-12-28T17:23:00.000Z");
-  assert.equal(next("veriswap", "2026-12-28T17:23:00Z"), "2026-12-28T21:23:00.000Z");
-  assert.equal(next("veriswap", "2026-12-28T21:24:00Z"), "2026-12-29T02:23:00.000Z");
-  assert.equal(next("veriswap", "2026-12-29T02:24:00Z"), "2026-12-29T11:23:00.000Z");
+  assert.equal(next("veriswap", "2026-12-28T17:23:00Z"), "2026-12-28T19:23:00.000Z");
+  assert.equal(next("veriswap", "2026-12-29T01:24:00Z"), "2026-12-29T03:23:00.000Z");
+  assert.equal(next("veriswap", "2026-12-29T03:24:00Z"), "2026-12-29T11:23:00.000Z");
   assert.equal(next("digest", "2026-12-28T17:12:00Z"), "2026-12-29T13:17:00.000Z"); // tomorrow
   assert.equal(next("digest", "2026-12-28T13:17:00Z"), "2026-12-29T13:17:00.000Z"); // at the start itself: the one after
   assert.equal(next("watchlist", "2026-12-28T17:12:00Z"), "2026-12-29T19:23:00.000Z"); // Tue
