@@ -59,6 +59,8 @@ async function game(b, name, viewport, touch) {
   ok(await saved(p) === '{"look":"blue","name":"Coach"}' && await p.locator('[data-me]').innerText() === 'Coach', `${name}: changed; an empty name is Coach`);
   await press(p.getByRole('button', { name: 'Change character' })); await p.waitForSelector(PICKER); await p.keyboard.press('Escape'); await p.waitForSelector(PICKER, { state: 'detached' });
   ok((await spot(p)).mode === 'walk' && await saved(p) === '{"look":"blue","name":"Coach"}', `${name}: Escape keeps the character and the place`);
+  await press(p.getByRole('button', { name: 'Change character' })); await p.waitForSelector(PICKER); await press(p.locator(`${PICKER} button[type=submit]`)); await p.waitForSelector(PICKER, { state: 'detached' });
+  ok(await p.evaluate(() => document.activeElement?.textContent) === 'Change character' && await saved(p) === '{"look":"blue","name":"Coach"}', `${name}: Walk in gives the focus back`);
 
   // walking
   const pad = p.locator('[data-pad]');
@@ -129,6 +131,15 @@ async function game(b, name, viewport, touch) {
   await p.context().close();
 }
 
+async function escapeFirst(b) {
+  const p = await page(b, { width: 1280, height: 800 });
+  await office(p); await p.waitForSelector(PICKER, SLOW); await p.keyboard.press('Escape'); await floor(p);
+  await btn(p, 'photos').click(); await arrive(p, 'photos');
+  await p.locator(`${PANEL} a`).click(); await p.waitForURL(`${BASE}/grading`, SLOW); await p.goBack(); await arrive(p, 'photos');
+  ok(await p.locator(PICKER).count() === 0, 'Escape on the first visit counts as Coach: back at the desk, not asked again');
+  await p.context().close();
+}
+
 async function noStorage(b) {
   const p = await page(b, { width: 1280, height: 800 }, { blocked: true });
   await office(p); await p.waitForSelector(PICKER, SLOW);
@@ -186,7 +197,7 @@ async function shots(b) {
   try {
     if (process.env.LOCK) await login(b);
     else {
-      if (process.env.ONLY !== 'shots') { await reduced(b); await noStorage(b); await game(b, '1280', { width: 1280, height: 800 }, false); await game(b, '390', { width: 390, height: 844 }, true); }
+      if (process.env.ONLY !== 'shots') { await reduced(b); await noStorage(b); await escapeFirst(b); await game(b, '1280', { width: 1280, height: 800 }, false); await game(b, '390', { width: 390, height: 844 }, true); }
       if (SHOTS) await shots(b);
     }
   } catch (e) { console.error('FAIL ' + e.stack); process.exitCode = 1; } finally { await b.close(); }

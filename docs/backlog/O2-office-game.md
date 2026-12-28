@@ -33,9 +33,7 @@ you get to see the pages or tabs we have for each".
 Points, levels, sounds, other players, saving the character to the database.
 
 ## Decisions made while building (tell me if any is wrong)
-- Opening the bare site address while signed out goes to the login with `next=/`, a safe target, so that login lands on
-  Home, as specified. Only a login without `next` (for example after Log out) lands on the Office. Changing "/" to the Office
-  too is one line in `safeNext`.
+- Opening the bare site address while signed out (`next=/`) also lands on the Office after login. Signed in, / stays Home.
 - `safeNext` also refuses a path with a tab or line break: a browser drops those, so "/<tab>/evil.com" led outside.
 - Buttons use the menu's names ("Open Squad", not "Open Prices"). The Command Center link is no longer on the four desks
   that have their own page.

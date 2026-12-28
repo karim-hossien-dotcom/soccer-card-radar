@@ -53,16 +53,17 @@ function Door({ id }: { id: StationId }) {
 }
 
 /** Who are you? A modal over the room; Escape keeps the current character (the default one on a first visit). */
-function Picker({ now, pictures, done }: { now: Avatar; pictures: string[]; done: (a: Avatar | null) => void }) {
-  const box = useRef<HTMLDialogElement>(null);
+function Picker({ now, pictures, done }: { now: Avatar; pictures: string[]; done: (a: Avatar) => void }) {
+  const box = useRef<HTMLDialogElement>(null), pick = useRef(now);
   useEffect(() => { box.current?.showModal(); }, []);
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    done({ look: f.get("look") as AvatarId, name: cleanName(f.get("name")) });
+    pick.current = { look: f.get("look") as AvatarId, name: cleanName(f.get("name")) };
+    box.current?.close(); // closing, not just unmounting, hands the focus back
   };
   return (
-    <dialog ref={box} className={s.picker} aria-labelledby="picker-title" onClose={() => done(null)}>
+    <dialog ref={box} className={s.picker} aria-labelledby="picker-title" onClose={() => done(pick.current)}>
       <form onSubmit={submit}>
         <h2 id="picker-title">Choose your character</h2>
         <fieldset className={s.looks}>
@@ -190,9 +191,8 @@ export default function OfficeView({ list, error, asOf }: { list: Station[] | nu
     return () => window.removeEventListener("keydown", onKey);
   }, [at]);
 
-  const chosen = (a: Avatar | null) => {
-    setPictures(null);
-    if (a) { setAvatar(a); saveAvatar(local, a); office.current?.wear(a); }
+  const chosen = (a: Avatar) => {
+    setPictures(null); setAvatar(a); saveAvatar(local, a); office.current?.wear(a);
     office.current?.enter();
   };
   const desk = shown?.find((d) => d.id === at) ?? null;
