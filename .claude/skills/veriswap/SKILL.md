@@ -21,7 +21,8 @@ Cards under $100 go first, until every card is worth $500 or more.
 
 ## Offer rules
 - Accept in the Command Center means the coordinator sends it the same day, after re-checking value, visibility and fee.
-  Nothing is sent, accepted, countered or repriced without his yes for that offer. The daily job never sends.
+  Nothing is sent, accepted, countered or repriced without his yes for that offer. One exception (Karim, Dec 28 2026): the job
+  sends free interest notes itself, within the limits in the card-mcp doc rules/veriswap-ladder-2026-12-28.md.
 - At most three live proposals. A passed listing returns only if its ask drops 10%. Fees are fine; added cash is not.
 - Graded only on the incoming side; vault the incoming slab.
 - Prefer counterparties with completed trades and no failed follow-throughs; flag owners with no history.
