@@ -21,9 +21,9 @@ export const toCompRow = (c: RawComp): VaultComp => ({
   low: numOrNull(c.low), high: numOrNull(c.high), confidence: numOrNull(c.confidence),
 });
 
-/** Set only when the comp behind "Value now" is an estimate. */
+/** Set only when the comp behind "Value now" is an estimate. A Card Ladder value is one: no exact sale is behind it (Karim, Dec 28 2026). */
 export const valueEst = (c: VaultComp | undefined): ValueEst | null =>
-  c && c.source === "estimate" ? { low: c.low ?? null, high: c.high ?? null, confidence: c.confidence ?? null, method: c.method } : null;
+  c && (c.source === "estimate" || c.source === "cardladder_value") ? { low: c.low ?? null, high: c.high ?? null, confidence: c.confidence ?? null, method: c.source === "cardladder_value" ? "Card Ladder value" : c.method } : null;
 
 const usd = (n: number, d: number) =>
   n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: d, minimumFractionDigits: d });

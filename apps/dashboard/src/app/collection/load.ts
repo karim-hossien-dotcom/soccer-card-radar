@@ -2,7 +2,7 @@ import { supabase } from "@soccer-card-radar/db";
 import { splitLedger } from "@/lib/vault-sold";
 import { valueCard, configFromAssumptions, snipeMaxBid, snipeConfigFromAssumptions, type CardStatus, type Decision } from "@soccer-card-radar/shared";
 import { weekOf, toSnapshotRows, changedRows, weeklyTotals, cardTrends, type SnapshotRow, type WeekTotal, type CardTrend } from "./snapshot";
-import { byRecency, vaultComp, maxBidInputs, isSaleComp, type VaultComp } from "@/lib/vault-comp";
+import { byRecency, vaultComp, maxBidInputs, isSaleComp, isOwnerValue, type VaultComp } from "@/lib/vault-comp";
 import { valueEst, toCompRow, isMissingColumn, COMP_COLS, COMP_COLS_LEGACY, type ValueEst } from "@/lib/value-est";
 import { toSport, type Sport } from "@/lib/vault-filter";
 import { isMissingTable, type CompSaleRow } from "@/lib/comp-evidence";
@@ -202,7 +202,7 @@ export function buildCollection(rows: RawRows, now: Date = new Date()): Collecti
       comps: [...comps].sort(byRecency),
       compGrade: curGrade,
       compAsOf,
-      stale: !compAsOf || compAsOf < staleBefore,
+      stale: !(nowComp && isOwnerValue(nowComp)) && (!compAsOf || compAsOf < staleBefore), // a price Karim set himself never goes old
       pop,
       autoGrade: card.autoGrade === null || card.autoGrade === undefined || !Number.isFinite(Number(card.autoGrade)) ? null : Number(card.autoGrade),
       printRun: typeof card.printRun === "number" ? card.printRun : null,

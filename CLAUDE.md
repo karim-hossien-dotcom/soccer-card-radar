@@ -18,8 +18,8 @@ behind a login), Supabase Postgres (project zsubyufjenapkgkwpqzv). The repo is P
 - Don't search or read Karim's email unless he asks. "Check eBay" means eBay itself.
 - Never invent a price. Card values follow the Dec 9 2026 rules in the card-comps skill
   (.claude/skills/card-comps/SKILL.md): 90-day median, else index-adjusted older sale, else raw x5 / x2 for
-  never-graded PSA 10 / 9. A Card Ladder value is never the number, except for the cards Karim named on
-  Dec 22 2026 ("Always card ladder", listed in rules/lessons.md).
+  never-graded PSA 10 / 9. A Card Ladder value is the number only when those three give nothing
+  (Karim, Dec 28 2026) and for the cards he named on Dec 22 2026 ("Always card ladder", listed in rules/lessons.md).
 - No bulk eBay scraping (IP bans). No duplicate UI: extend what exists instead of adding a second control/page.
 - Vault photos show only the card. Graded cards use PSA's cert-page scan of Karim's own slab.
 - Rules Karim has approved (comps, max bid incl. 80% of raw when no graded comps) are applied without asking him.

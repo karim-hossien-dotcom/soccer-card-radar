@@ -65,3 +65,9 @@ test("tolerant read: missing-column errors are recognised, others are not", () =
   assert.match(COMP_COLS, /^id, /);
   assert.match(COMP_COLS_LEGACY, /^id, /);
 });
+
+test("a Card Ladder value is shown as an estimate, with a readable name", () => {
+  const cl: VaultComp = { ...base, price: 85, method: "cl_value: read 2026-12-28", source: "cardladder_value", confidence: 2 };
+  assert.deepEqual(valueEst(cl), { low: null, high: null, confidence: 2, method: "Card Ladder value" });
+  assert.equal(estDrawerText(85, valueEst(cl)), "$85.00 · Card Ladder value · 2/5");
+});

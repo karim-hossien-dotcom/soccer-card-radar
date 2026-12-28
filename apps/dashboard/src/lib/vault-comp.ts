@@ -32,7 +32,7 @@ export const isSaleComp = (c: Pick<VaultComp, "method">) => c.method !== "value_
 
 /** Price-record label: where a chosen value came from; sale comps show their method. */
 export const compLabel = (c: Pick<VaultComp, "method" | "source">) =>
-  isOwnerValue(c) ? "owner value" : c.method === "value_used" ? "workbook value" : c.method;
+  isOwnerValue(c) ? "owner value" : c.source === "cardladder_value" ? "Card Ladder value" : c.method === "value_used" ? "workbook value" : c.method;
 
 /** Sources that are not built from real sales of the card. */
 const NOT_SALE_SOURCES = new Set(["estimate", "owner_set", "ratio_to_base", "workbook_import", "cardladder_value", "cardladder_manual"]);

@@ -16,12 +16,16 @@ Three ways, in this order:
 3. **Grade multiplier for never-graded cards.** PSA 10 and PSA 9 only, and only while the exact card has NO graded sale
    (PSA, BGS, SGC or CGC, any grade) in 24 months on any source: PSA 10 = raw x 5, PSA 9 = raw x 2. The raw input is the
    card's current raw comp (a sale comp, an owner value or an index_adjusted raw). Method `grade_multiplier`.
-None of these: no value, open item "no market: no sale in 24 months".
-- A Card Ladder value or PSA estimate is never the number. Take their sale LIST, not their figure. Exception (Karim,
+4. **Card Ladder value** (Karim, Dec 28 2026: "No, keep Card Ladder"). Nothing from 1 to 3 for a card we can identify: its
+   Card Ladder collection value, read fresh every Sunday. Source `cardladder_value`, method `cl_value`, shown as an estimate.
+   Not the nearest grade or version. First search Card Ladder with variations (set wording, parallel name, print run,
+   grader). An exact sale replaces it. Never used for a max bid or for their side of a trade. Not an open item.
+None of these (Card Ladder has no value either, or the card can't be identified): no value, open item.
+- A Card Ladder value or PSA estimate is never the number while rules 1 to 3 give one. Take their sale LIST, not their figure. Exception (Karim,
   Dec 22 2026, "Always card ladder"): the dual-graded autos below 10/10 he named, listed in rules/lessons.md, keep their
   Card Ladder collection value (source cardladder_value); no job re-prices or flags them.
 - Never derive raw from graded prices, or one grade from another, except rule 3.
-- Withdrawn, never use: thin_blend, base-move and parallel ratios, proxies, the Nov 19 "Card Ladder value" fallback.
+- Withdrawn, never use: thin_blend, base-move and parallel ratios, proxies.
 - Sources, in order: eBay sold -> Card Ladder sales history -> PSA Auction Prices. Zero results means the query was too
   narrow: broaden it before writing "no sale found".
 - Karim's own purchases and sales are never comps and never a value by themselves. A card whose only sale is his own buy
