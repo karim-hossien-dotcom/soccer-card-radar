@@ -99,7 +99,7 @@ async function run(b, name, viewport, { reduced = false, touch = false } = {}) {
   await p.locator('[data-masthead] a[data-logo-link]').focus(); await p.keyboard.press('Tab');
   ok(await p.evaluate(() => { const cs = getComputedStyle(document.activeElement); return document.activeElement.tagName === 'A' && cs.outlineColor === 'rgb(179, 38, 30)' && cs.outlineWidth === '2px'; }), `${name}: nav tab focus ring is red, 2px`);
   if (!touch) {
-    const btn = p.locator('button', { hasText: 'Update comps' });
+    const btn = p.locator('[aria-label="Show"] button').first();
     const bb = await btn.boundingBox(); await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.mouse.down();
     const tr = await css(btn, 'translate'); await p.mouse.move(2, 400); await p.mouse.up();
     ok(reduced ? tr === 'none' : tr === '0px 1px', `${name}: button press ${reduced ? 'does not move under reduced motion' : 'moves 1px'} (${tr})`);

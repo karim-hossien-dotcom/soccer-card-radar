@@ -183,11 +183,7 @@ async function shell(p, name, path) {
     await kpi.nth(0).locator('button', { hasText: 'clear' }).click();
     await p.waitForTimeout(400);
     ok(norm(await kpi.nth(0).locator('b').innerText()) === '$2,490', `${name}: clear restores the total`);
-    ok(await p.locator('[aria-label="Value tracker"]').count() === 1 && await p.locator('[aria-label="Comps"] button').count() === 1, `${name}: tracker and Update comps kept`);
-    await p.locator('[aria-label="Comps"] button').click();
-    ok(await dlg(p).count() === 1 && await noOverflow(p), `${name}: Update comps panel opens`);
-    await p.keyboard.press('Escape');
-    if (await dlg(p).count()) await dlg(p).locator('button[aria-label=Close]').click();
+    ok(await p.locator('[aria-label="Value tracker"]').count() === 1 && await p.locator('[aria-label="Comps"]').count() === 1 && await p.locator('[aria-label="Comps"] button').count() === 0, `${name}: tracker and comps line kept, no Update comps button`);
 
     // ---- focus rings
     await p.locator('nav[aria-label="Sections"] a').first().focus();

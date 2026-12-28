@@ -28,7 +28,6 @@ const ROUTES = [['snipe', '/snipe'], ['dips', '/dips'], ['vault', '/collection']
         await p.mouse.wheel(0, 700); await p.waitForTimeout(300); await p.screenshot({ path: `${SHOTS}/${tag}_vault_grid.png` });
         await p.click('section[aria-label="Cards"] button'); await p.waitForTimeout(300); await p.screenshot({ path: `${SHOTS}/${tag}_vault_drawer.png` });
         await p.keyboard.press('Escape');
-        await p.click('button:has-text("Update comps")').catch(() => {}); await p.waitForTimeout(300); await p.screenshot({ path: `${SHOTS}/${tag}_vault_comps.png` }); await p.keyboard.press('Escape');
       }
     }
     await p.close();

@@ -240,23 +240,3 @@ export async function fetchCompSales(cardId: string): Promise<CompSaleRow[]> {
   }
   return ((r.data ?? []) as unknown as CompSaleRow[]).map((s) => ({ ...s, compId: Number(s.compId), price: Number(s.price) }));
 }
-
-export type NewComp = { cardId: string; grade: string; price: number; sampleSize: number; asOf: string };
-
-/** A4: manual Card Ladder entry. Idempotent per (card, grade, source, date): re-saving the same day overwrites. */
-export async function saveComps(rows: NewComp[]): Promise<number> {
-  const recs = rows.map((r) => ({ ...r, method: "median", source: "cardladder_manual" }));
-  if (fixtureMode()) {
-    const { readFile, writeFile } = await import("node:fs/promises");
-    const f = process.env.COLLECTION_FIXTURE!;
-    const data = JSON.parse(await readFile(f, "utf8")) as RawRows;
-    const key = (c: { cardId: string; grade: string; source: string; asOf: string }) => `${c.cardId}|${c.grade}|${c.source}|${c.asOf}`;
-    const keys = new Set(recs.map(key));
-    data.comps = [...data.comps.filter((c) => !keys.has(key(c))), ...recs];
-    await writeFile(f, JSON.stringify(data));
-    return recs.length;
-  }
-  const { error } = await supabase.from("CardComp").upsert(recs, { onConflict: "cardId,grade,source,asOf" });
-  if (error) throw new Error(error.message);
-  return recs.length;
-}

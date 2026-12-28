@@ -1,52 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalizeGrade, compTemplate, parseCompPaste, refOf } from "./comp-paste.ts";
 import { popFromSpec, specFromCert, frontImage, refreshPsa, type PsaFetch } from "./psa.ts";
-
-const A = "6f1c2a9e-1111-5000-8000-000000000001";
-const B = "7a2b3c4d-2222-5000-8000-000000000002";
-const cards = [
-  { id: A, cert: "12345678", item: "2018 Prizm WC Salah #1", player: "Salah", grade: "PSA 9", extraGrades: [] },
-  { id: B, cert: null, item: "2014 Prizm WC Ronaldo #161", player: "Ronaldo", grade: "raw", extraGrades: ["PSA 10", "PSA 9"] },
-];
-
-test("normalizeGrade", () => {
-  assert.equal(normalizeGrade("psa10"), "PSA 10");
-  assert.equal(normalizeGrade("10"), "PSA 10");
-  assert.equal(normalizeGrade("BGS 9.5"), "BGS 9.5");
-  assert.equal(normalizeGrade("Raw"), "raw");
-  assert.equal(normalizeGrade("psa 11"), null);
-  assert.equal(normalizeGrade("mint"), null);
-});
-
-test("template -> filled paste round-trips", () => {
-  const t = compTemplate(cards, (id, g) => (id === B && g === "raw" ? { price: 40, asOf: "2026-10-01" } : null));
-  const lines = t.split("\n");
-  assert.equal(lines.length, 1 + 1 + 3);
-  assert.deepEqual(lines[2].split("\t"), [refOf(B), "Ronaldo — 2014 Prizm WC Ronaldo #161", "raw", "40.00", "2026-10-01", "", ""]);
-  const filled = lines.map((l, i) => (i === 2 ? l.replace(/\t\t$/, "\t$1,050.50\t3") : i === 1 ? l.replace(/\t\t$/, "\t310\t") : l)).join("\n");
-  const r = parseCompPaste(filled, cards, "2026-10-15");
-  assert.deepEqual(r.errors, []);
-  assert.deepEqual(r.rows.map(({ line, ...x }) => x), [
-    { cardId: A, grade: "PSA 9", price: 310, sampleSize: 1, asOf: "2026-10-15" },
-    { cardId: B, grade: "raw", price: 1050.5, sampleSize: 3, asOf: "2026-10-15" },
-  ]);
-});
-
-test("headerless lines: cert ref, as-of, errors, duplicates", () => {
-  const r = parseCompPaste(
-    ["12345678,psa9,300,2,2026-10-10", `${refOf(B)},10,900`, "zzzzzzzz,raw,5", `${refOf(B)},mint,5`, `${refOf(B)},raw,-1`, `${refOf(B)},raw,5,1,2027-01-01`, `${refOf(B)},PSA 10,950`].join("\n"),
-    cards,
-    "2026-10-15",
-  );
-  assert.deepEqual(r.rows.map((x) => [x.cardId, x.grade, x.price, x.sampleSize, x.asOf]), [
-    [A, "PSA 9", 300, 2, "2026-10-10"],
-    [B, "PSA 10", 900, 1, "2026-10-15"],
-  ]);
-  assert.deepEqual(r.errors.map((e) => [e.line, e.reason]), [
-    [3, "no card matches ref"], [4, "unknown grade"], [5, "bad price"], [6, "bad date (YYYY-MM-DD, not in future)"], [7, "duplicate of line 2"],
-  ]);
-});
 
 test("PSA parsers", () => {
   assert.deepEqual(popFromSpec({ SpecID: 1, PSAPop: { Total: 210, Auth: 10, Grade10: 50, Grade9: 90 } }), { total: 210, gem10: 50, pop9: 90, gemRate: 0.25 });

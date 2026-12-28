@@ -4,7 +4,6 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 
 import { flushSync } from "react-dom";
 import type { CollectionCard, CollectionData } from "./load";
 import Tracker from "./tracker";
-import CompsPanel from "./comps-panel";
 import CardPhoto from "../card-photo";
 import s from "./collection.module.css";
 import { compLabel, vaultComp } from "@/lib/vault-comp";
@@ -45,7 +44,6 @@ export default function CollectionView({ cards: allCards, weeks, trends, openId,
   const [q, setQ] = useState("");
   const cards = stat === "sold" ? allCards : owned;
   const [open, setOpen] = useState<CollectionCard | null>(() => (openId && allCards.find((c) => c.id === openId)) || null);
-  const [compsOpen, setCompsOpen] = useState(false);
   // R5: the row thumbnail morphs into the drawer photo (same-document view transition). Only where the browser has it
   // and motion is welcome; everywhere else the drawer simply opens.
   const [morphed, setMorphed] = useState(false);
@@ -167,7 +165,6 @@ export default function CollectionView({ cards: allCards, weeks, trends, openId,
       <Tracker weeks={weeks} movers={movers} />
       <div className={s.due} role="region" aria-label="Comps">
         <span>{staleCount ? `${staleCount} cards have comps older than 14 days.` : "All comps are current."}</span>
-        <button className={s.btn} onClick={() => setCompsOpen(true)}>Update comps</button>
       </div>
       <div className={s.controls} ref={controlsRef}>
         <Seg label="Price as" value={scen} onChange={(v) => setScen(v as Scenario)} options={[["now", "Now"], ["10", "PSA 10"], ["9", "PSA 9"], ["8", "PSA 8"]]} />
@@ -246,7 +243,6 @@ export default function CollectionView({ cards: allCards, weeks, trends, openId,
       </section>
 
       {zoom && <Zoom {...zoom} />}
-      {compsOpen && <CompsPanel cards={cards} inView={list} onClose={() => setCompsOpen(false)} />}
       {open && <Drawer key={open.id} card={open} morphed={morphed} series={trends[open.id]?.series ?? []} md={matchdayFor(matchday, open.player)} mdUpdated={matchday.updated} onClose={closeDrawer} />}
     </div>
   );
