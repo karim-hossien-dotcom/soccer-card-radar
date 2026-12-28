@@ -357,7 +357,7 @@ export async function createOffice(host: HTMLElement, first: Station[], on: { at
   };
   const deskShot = (id: StationId): Shot => {
     const p = standAt(id, narrow()), two = list.find((s) => s.id === id)!.screens.length > 1;
-    return { p: new Vector3(p.x, two ? 1.72 : 1.5, p.z), yaw: 0, pitch: two ? 0 : -0.06 };
+    return { p: new Vector3(p.x, two ? 1.95 : 1.5, two ? cubicle(id).back + 3.15 : p.z), yaw: 0, pitch: two ? 0 : -0.06 };
   };
   const here = (): Shot => ({ p: camera.position.clone(), yaw, pitch });
   const place = (s: Shot) => { camera.position.copy(s.p); yaw = s.yaw; pitch = s.pitch; pos = { x: s.p.x, z: s.p.z }; };
@@ -443,7 +443,7 @@ export async function createOffice(host: HTMLElement, first: Station[], on: { at
   const WALK = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyW", "KeyA", "KeyS", "KeyD"];
   const ac = new AbortController(), opt = { signal: ac.signal };
   window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && at) { on.leave(at); overview(); return; }
+    if (e.key === "Escape" && mode === "walk") { if (at) on.leave(at); overview(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey || (e.target as Element).closest?.("[data-panel], input, textarea, select")) return;
     if (!WALK.includes(e.code)) return;
     e.preventDefault();

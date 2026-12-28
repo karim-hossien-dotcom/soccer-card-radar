@@ -91,6 +91,9 @@ async function walkable(b, name, viewport, touch) {
     let s = await hold('KeyS', (x) => x.z >= 6.05); const wall = s.z;
     await p.keyboard.down('KeyS'); await p.waitForTimeout(3000); await p.keyboard.up('KeyS'); s = await spot(p);
     ok(wall > 5.9 && s.z <= 6.2 && inside(s), `${name}: S walks back to the wall and stops (z ${s.z})`);
+    await p.keyboard.press('Escape'); await p.waitForSelector(`${STAGE}[data-mode="overview"]`, SLOW);
+    ok((await spot(p)).desk === '', `${name}: Escape on the open floor goes back up`);
+    await p.keyboard.press('ArrowUp'); await p.waitForSelector(`${STAGE}[data-mode="walk"]`, SLOW);
     s = await hold('KeyA', (x) => x.x <= -2.2); ok(s.x <= -2.2, `${name}: A steps left (x ${s.x})`);
     s = await hold('ArrowUp', (x) => x.desk === 'veriswap');
     await p.waitForSelector(PANEL, SLOW);

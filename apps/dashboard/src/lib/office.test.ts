@@ -98,6 +98,7 @@ test("next run keeps its Eastern wall time across both clock changes", () => {
 
 test("the timetable matches the table in docs/WORKFLOW.md", () => {
   const doc = readFileSync(new URL("../../../../docs/WORKFLOW.md", import.meta.url), "utf8");
+  const ROW: Record<string, string> = { digest: "One card digest", social: "Social media manager", veriswap: "Veriswap", watchlist: "Watchlist targets", "ebay-agent": "eBay agent", scout: "Scout:", prices: "Prices:", "price-audit": "Independent price audit", players: "Players:", photos: "Photos" };
   const NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   for (const [job, s] of Object.entries(SCHEDULE)) {
     const times = s.at.map((at) => {
@@ -106,7 +107,7 @@ test("the timetable matches the table in docs/WORKFLOW.md", () => {
     });
     assert.deepEqual([...s.at].sort(), s.at, `${job}: times out of order`);
     const when = `${s.dayOfMonth ? "1st of month" : s.days ? s.days.map((d) => NAMES[d]).join(", ") : "Daily"} ${times.join(", ")}`;
-    assert.ok(doc.includes(`| ${when} |`), `${job}: "${when}" is not in the table`);
+    assert.ok(doc.includes(`| ${when} | ${ROW[job]}`), `${job}: "${when}" is not on its row`);
   }
 });
 

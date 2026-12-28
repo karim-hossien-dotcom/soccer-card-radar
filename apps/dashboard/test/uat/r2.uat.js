@@ -22,7 +22,7 @@ const rowOf = (p, player) => p.locator('section[aria-label="Cards"] > [data-tile
 const dlg = (p) => p.locator('[role=dialog]');
 const PRICE = /[$€£]\s?\d|\bprice|\bvalue\b|\bbid\b|\bcost\b|\bprofit\b|\bcomp\b/i;
 const NAV = ['Home', 'Squad', 'Targets', 'Scout', 'Grading room', 'Office', 'Log out']; // Form (/dips) retired from the nav, Dec 22 2026
-const HREFS = ['/', '/collection', '/snipe', '/scout', '/grading'];
+const HREFS = ['/', '/collection', '/snipe', '/scout', '/grading', '/office'];
 
 // Text contrast: every visible text node against the nearest solid background (alpha composited). Skips decoration
 // (aria-hidden), the outlined wordmark (its fill is the paper by design; the ink stroke carries it), disabled
