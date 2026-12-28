@@ -27,7 +27,7 @@ UAT environment: local (`pnpm --filter @soccer-card-radar/dashboard dev`, port 3
 |---|---|---|
 | Daily 8:17am | One card digest into the card chat | all |
 | Daily 9:47am | Social media manager: stats, schedule, builds, queue (in the card chat) | Social |
-| Daily 4:23pm | Veriswap trade-up ladder (cards under $100 first; drafts only; at most 3 live proposals) | Veriswap |
+| Daily 6:23am, 12:23pm, 4:23pm, 9:23pm | Veriswap trade-up ladder (cards under $100 first; towards Mbappe, CR7, Bellingham, Messi only; drafts only; at most 3 live proposals) | Veriswap |
 | Sun, Tue, Fri 2:23pm | Watchlist targets, with the grade hunt merged in (raw cards to grade; writes WatchTarget; report only) | eBay |
 | Mon, Thu 6:40pm | eBay agent: listings review from the seller endpoint (report only) | eBay |
 | Tue 4:43am | Scout: top 5 rookies, second-year and third-year players per league re-ranked, new sets added to the rookie pool, scout.json published (tools/scout) | Vault (research) |

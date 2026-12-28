@@ -10,6 +10,7 @@ every offer is built on our comps (card-comps rules).
 ## Goal: the trade-up ladder (Karim, Dec 28 2026; card-mcp rules/veriswap-ladder-2026-12-28.md has the full rules and wins)
 Cards under $100 go first, until every card is worth $500 or more.
 - Step 1: 3 to 5 cards worth $25-100 for one graded card worth $100+. Step 2: 2 to 4 cards under $500 for one worth $500+.
+- What we receive is only Mbappe, Cristiano Ronaldo, Jude Bellingham or Messi.
 - Under $25: sold as lots, not traded. Card.protected = true: never in a trade.
 
 ## Never over value (gates.py trade checks it)
