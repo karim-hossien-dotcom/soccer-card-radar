@@ -24,7 +24,7 @@ Karim picked it as the next step for the office game: see at a glance what each 
 4. Stopping at a desk: its worker turns and waves once per visit [o3.uat].
 5. The visitor gets up to speed and slows down, with knees, elbows and eased turns. At a desk the sign and the whole monitor
    are in view at 1280 and 390 [o1.uat, o2.uat, screenshots].
-6. "Incomplete: 32 items open (WEEKLY). 94 values..." loses only the repeated status words [job-runs.test, o3.uat].
+6. "Incomplete: 32 items open (WEEKLY). 94 values..." loses the repeated status words and the run tag [job-runs.test, o3.uat].
 7. Reduced motion or no WebGL: the card grid, as before [o1.uat, o3.uat].
 
 ## Animation source
@@ -40,7 +40,7 @@ not used: its clips are for its own fantasy skeleton, in files of 3.6 MB each. N
 - On a phone the view of the whole office shows no bubbles: they would cover the signs. The buttons above say the same.
 - The room is now always moving, so it is drawn all the time (at most 30 times a second when nobody walks) while the tab is
   visible. Before, it rested when no job was running. This costs some battery.
-- The text kept after the status words is not reworded, so the example starts with "(WEEKLY).". Home's "Latest runs" uses the
+- The text kept after the status words is not reworded; only an all-capitals run tag such as "(WEEKLY)" goes too. Home's "Latest runs" uses the
   same function and shows these lines too.
 
 ## Result (Dec 28 2026, builder)

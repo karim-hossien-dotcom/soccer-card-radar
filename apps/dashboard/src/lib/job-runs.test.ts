@@ -47,7 +47,9 @@ test("summary's first line is dropped when it repeats the status line, kept when
 });
 
 test("a one-line summary loses only the repeated status words", () => {
-  assert.equal(summaryBody("Incomplete: 32 items open (WEEKLY). 94 values verified and applied, 3 kept.", false, 32), "(WEEKLY). 94 values verified and applied, 3 kept.");
+  assert.equal(summaryBody("Incomplete: 32 items open (WEEKLY). 94 values verified and applied, 3 kept.", false, 32), "94 values verified and applied, 3 kept.");
+  assert.equal(summaryBody("Incomplete: 3 open (Highlights not created). Ranked", false, 3), "(Highlights not created). Ranked");
+  assert.equal(summaryBody("Complete (5 hours late: fired 8:17 AM). No new replies", true, 0), "(5 hours late: fired 8:17 AM). No new replies");
   assert.equal(summaryBody("Complete. Digest: 5 replies picked up", true, 0), "Digest: 5 replies picked up");
   assert.equal(summaryBody("Incomplete: 1 item open. One photo missing", false, 1), "One photo missing");
   assert.equal(summaryBody("Incomplete: 2 open\r\n\n- a\n- b", false, 2), "- a\n- b");

@@ -87,13 +87,13 @@ export function formatEt(iso: string | null | undefined): string {
 
 /**
  * Drops the status words at the start of a summary when they repeat the status line ("Complete" / "Incomplete: N items
- * open"), and keeps whatever follows them, on the same line or below. All of it is kept when the words disagree with
+ * open"), with a run tag such as "(WEEKLY)", and keeps whatever follows them, on the same line or below. All of it is kept when the words disagree with
  * status/openCount, so a mismatch stays visible.
  */
 export function summaryBody(summary: string, complete: boolean, open: number): string {
   const m = /^\s*(?:complete|incomplete[ \t]*:[ \t]*(\d+)(?:[ \t]+(?:open(?: items?)?|items?(?: open)?))?)(?=[ \t]*(?:[.:;,(]|\r?\n|$))/i.exec(summary);
   if (!m || (complete ? m[1] !== undefined : Number(m[1]) !== open)) return summary;
-  return summary.slice(m[0].length).replace(/^[ \t]*[.:;,]?[ \t]*/, "").replace(/^\s*\n/, "");
+  return summary.slice(m[0].length).replace(/^[ \t]*(?:\([A-Z]+\)[ \t]*)?[.:;,]?[ \t]*/, "").replace(/^\s*\n/, "");
 }
 
 function toView(r: JobRunRow, stalled = false): RunView {
