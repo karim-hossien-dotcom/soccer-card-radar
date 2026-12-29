@@ -5,12 +5,6 @@
   "lng": 6.87512,
   "source": "https://www.openstreetmap.org/way/145246719"
  },
- "1. FC Union Berlin": {
-  "stadium": "Stadion An der Alten Försterei",
-  "lat": 52.45697,
-  "lng": 13.56808,
-  "source": "https://www.openstreetmap.org/way/43127006"
- },
  "AFC Bournemouth": {
   "stadium": "Vitality Stadium",
   "lat": 50.73518,
@@ -41,12 +35,6 @@
   "lng": -1.88504,
   "source": "https://www.openstreetmap.org/way/23136743"
  },
- "Athletic Club": {
-  "stadium": "San Mames",
-  "lat": 43.2642,
-  "lng": -2.94939,
-  "source": "https://www.openstreetmap.org/way/59171758"
- },
  "Atlético de Madrid": {
   "stadium": "Riyadh Air Metropolitano",
   "lat": 40.43601,
@@ -70,18 +58,6 @@
   "lat": 51.49249,
   "lng": 7.45185,
   "source": "https://www.openstreetmap.org/way/17235929"
- },
- "Borussia Mönchengladbach": {
-  "stadium": "ista-Borussia-Park",
-  "lat": 51.17462,
-  "lng": 6.38541,
-  "source": "https://www.openstreetmap.org/way/41910550"
- },
- "Braga": {
-  "stadium": "Estádio Municipal de Braga",
-  "lat": 41.5625,
-  "lng": -8.42987,
-  "source": "https://www.openstreetmap.org/way/116650252"
  },
  "Brighton & Hove Albion": {
   "stadium": "American Express Stadium",
@@ -221,23 +197,11 @@
   "lng": 127.69105,
   "source": "https://en.wikipedia.org/wiki/Chuncheon_Songam_Sports_Town"
  },
- "Genk": {
-  "stadium": "Cegeka Arena",
-  "lat": 51.00496,
-  "lng": 5.53419,
-  "source": "https://www.openstreetmap.org/relation/1368410"
- },
  "Getafe CF": {
   "stadium": "Coliseum",
   "lat": 40.32572,
   "lng": -3.71493,
   "source": "https://www.openstreetmap.org/way/380991629"
- },
- "Gil Vicente": {
-  "stadium": "Estádio Cidade de Barcelos",
-  "lat": 41.5511,
-  "lng": -8.62309,
-  "source": "https://www.openstreetmap.org/way/107680289"
  },
  "Gwangju FC": {
   "stadium": "Gwangju World Cup Stadium",
@@ -311,12 +275,6 @@
   "lng": -71.26417,
   "source": "https://www.openstreetmap.org/relation/18511570"
  },
- "Nottingham Forest": {
-  "stadium": "The City Ground",
-  "lat": 52.93994,
-  "lng": -1.1329,
-  "source": "https://www.openstreetmap.org/way/24724754"
- },
  "OH Leuven": {
   "stadium": "King Power at Den Dreef",
   "lat": 50.86841,
@@ -353,23 +311,11 @@
   "lng": -75.37847,
   "source": "https://www.openstreetmap.org/way/158031721"
  },
- "RB Leipzig": {
-  "stadium": "Red Bull Arena",
-  "lat": 51.34571,
-  "lng": 12.34824,
-  "source": "https://www.openstreetmap.org/way/8015060"
- },
  "RC Strasbourg Alsace": {
   "stadium": "Stade de la Meinau",
   "lat": 48.55995,
   "lng": 7.75512,
   "source": "https://www.openstreetmap.org/relation/3856635"
- },
- "Racing Santander": {
-  "stadium": "Estadio El Sardinero",
-  "lat": 43.47626,
-  "lng": -3.79395,
-  "source": "https://www.openstreetmap.org/relation/11678725"
  },
  "Racing de Santander": {
   "stadium": "Estadio El Sardinero",
@@ -454,12 +400,6 @@
   "lat": 39.94421,
   "lng": -0.1034,
   "source": "https://www.openstreetmap.org/way/21875758"
- },
- "West Ham United": {
-  "stadium": "London Stadium",
-  "lat": 51.53862,
-  "lng": -0.01662,
-  "source": "https://www.openstreetmap.org/way/486297861"
  },
  "Willem II": {
   "stadium": "Koning Willem II Stadion",
