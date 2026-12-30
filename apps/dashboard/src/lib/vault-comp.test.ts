@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { vaultComp, maxBidInputs, compLabel, type VaultComp } from "./vault-comp.ts";
-import { snipeMaxBid, DEFAULT_CONFIG } from "../../../../packages/shared/src/snipe-score.ts";
+import { maxBid, DEFAULT_CONFIG } from "../../../../packages/shared/src/max-bid.ts";
 
 const c = (grade: string, price: number, method: string, source: string, asOf: string): VaultComp => ({ grade, price, method, source, asOf });
 
@@ -21,7 +21,7 @@ test("workbook value_used loses a same-date tie to a sale median (Mainoo 19/49 r
   }
   // C5 max bid by hand (no pop -> assumed 20% PSA 10 / 50% PSA 9 / 30% raw; 13% sell fee, $32.99 grading, / 2, 80% raw cap):
   // EV = 0.2 x 618 + 0.5 x 206 + 0.3 x 529 = 385.30; (385.30 x 0.87 - 32.99) / 2 = 151.11 < cap 423.20.
-  const bid = snipeMaxBid({ ...maxBidInputs(mainoo), popTotal: null, pop9: null, pop10: null, printRun: null, ssp: false }, DEFAULT_CONFIG);
+  const bid = maxBid({ ...maxBidInputs(mainoo), popTotal: null, pop9: null, pop10: null }, DEFAULT_CONFIG);
   assert.equal(bid, 151.11);
 });
 

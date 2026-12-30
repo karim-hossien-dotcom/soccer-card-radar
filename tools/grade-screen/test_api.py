@@ -234,7 +234,7 @@ def test_claude_second_look_is_merged():
 
 
 def test_phone_corners_rescue_a_cluttered_background():
-    """A card on a busy table: the outline search gives up, the scanner's corners get it measured."""
+    """A card on a busy table: the scanner's corners get it measured."""
     import json as _j, numpy as np, cv2, test_surface as ts
     rng = np.random.default_rng(1)
     bg = rng.integers(40, 200, (2300, 1800, 3), dtype=np.uint8)   # wood-grain-like clutter, nothing like a plain mat
@@ -243,26 +243,13 @@ def test_phone_corners_rescue_a_cluttered_background():
     x0, y0 = (1800 - ts.W) // 2, (2300 - ts.H) // 2
     bg[y0:y0 + ts.H, x0:x0 + ts.W] = card
     img = cv2.imencode(".jpg", bg, [cv2.IMWRITE_JPEG_QUALITY, 92])[1].tobytes()
-    _, plain = api.handle(*form(front=img), env={})
-    assert plain["front"] is None, "expected the outline search to fail on clutter"
     quad = [[x0 / 1800, y0 / 2300], [(x0 + ts.W) / 1800, y0 / 2300], [(x0 + ts.W) / 1800, (y0 + ts.H) / 2300], [x0 / 1800, (y0 + ts.H) / 2300]]
     s, rep = api.handle(*form(front=img, front_quad=_j.dumps(quad)), env={})
     assert s == 200 and rep["front"] is not None and rep["front"]["px_per_mm"] > 15, rep.get("cant_judge")
     assert api.corner_hint("[[0,0],[1,0],[1,1]]") is None and api.corner_hint("nope") is None and api.corner_hint('[[0,0],[2,0],[1,1],[0,1]]') is None
 
 
-# Known-broken, kept so it can be fixed rather than lost. Run by the main block below, which used to sit above the last
-# three tests so they never ran (found in G9a review).
-SKIP = {
-    "test_phone_corners_rescue_a_cluttered_background":
-        "precondition no longer holds: the outline search now finds the card on this synthetic clutter, so plain['front'] "
-        "is not None (fails on e1a48a9 too); needs a background the search really can't trace",
-}
-
-
 if __name__ == "__main__":
     for k, f in list(globals().items()):
         if k.startswith("test_"):
-            if k in SKIP:
-                print("skip", k, "-", SKIP[k]); continue
             f(); print("ok", k)

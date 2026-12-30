@@ -1,16 +1,14 @@
 /**
- * C4: eBay buyer orders -> Vault + snipe decisions. Pure functions; IO lives in the route.
+ * C4: eBay buyer orders -> Vault. Pure functions; IO lives in the route.
  * Read-only towards eBay: GetOrders (OrderRole=Buyer) only lists what was already bought.
  */
 export type OrderLine = {
   lineItemId: string; orderId: string; itemId: string; title: string;
   price: number; cost: number; boughtAt: string; paid: boolean; cancelled: boolean;
 };
-export type BidRow = { externalId: string; targetId: string | null; status: string; maxBid: number; endsAt: string | null };
 export type Existing = { amount: number; occurredOn: string | null };
 export type Plan = {
-  bids: { externalId: string; status: "won" | "lost"; wonPrice: number | null }[];
-  cards: { line: OrderLine; targetId: string | null }[];
+  cards: OrderLine[];
   review: OrderLine[];
   matched: OrderLine[];
   /** V2: sealed product (boxes, packs) is never added to the Vault; reported as skipped. */
@@ -46,9 +44,6 @@ export function parseOrders(xml: string): OrderLine[] {
   });
 }
 
-/** Browse API ids look like "v1|123456789012|0"; orders use the bare item id. */
-export const itemIdOf = (externalId: string) => externalId.match(/\d{9,}/)?.[0] ?? externalId;
-
 /** The Vault keeps New York dates. */
 export const nyDate = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
 
@@ -56,7 +51,6 @@ export const nyDate = (iso: string) => new Date(iso).toLocaleDateString("en-CA",
 const CARD = /\b(topps|panini|futera|upper deck|donruss|prizm|psa|bgs|sgc|cgc|cards?)\b/i;
 export const isCard = (title: string) => CARD.test(title);
 
-const LOST_AFTER_MS = 3 * 3600_000; // give eBay a few hours to create the order before calling an approved bid lost
 const DAY = 86_400_000;
 
 /**
@@ -69,17 +63,9 @@ const DAY = 86_400_000;
  * - Sealed product (cardFromTitle status "sealed") goes to `skipped`, never to cards or review.
  * - Unpaid lines wait (their tax and shipping are final once paid); cancelled lines are ignored.
  */
-export function plan(lines: OrderLine[], bids: BidRow[], logged: Set<string>, existing: Existing[], logFrom: string, now = new Date()): Plan {
+export function plan(lines: OrderLine[], logged: Set<string>, existing: Existing[], logFrom: string): Plan {
   const live = lines.filter((l) => !l.cancelled);
-  const byItem = new Map(live.map((l) => [l.itemId, l]));
-  const out: Plan = { bids: [], cards: [], review: [], matched: [], skipped: [] };
-  for (const b of bids) {
-    if (b.status !== "approved") continue;
-    const l = byItem.get(itemIdOf(b.externalId));
-    if (l) out.bids.push({ externalId: b.externalId, status: "won", wonPrice: l.price });
-    else if (b.endsAt && now.getTime() - Date.parse(b.endsAt) > LOST_AFTER_MS) out.bids.push({ externalId: b.externalId, status: "lost", wonPrice: null });
-  }
-  const targetOf = new Map(bids.map((b) => [itemIdOf(b.externalId), b.targetId]));
+  const out: Plan = { cards: [], review: [], matched: [], skipped: [] };
   const pool = existing.filter((e) => e.occurredOn).map((e) => ({ ...e, used: false }));
   for (const l of live) {
     if (!l.paid || !l.boughtAt || logged.has(l.lineItemId) || !isCard(l.title)) continue;
@@ -87,7 +73,7 @@ export function plan(lines: OrderLine[], bids: BidRow[], logged: Set<string>, ex
     const day = Date.parse(nyDate(l.boughtAt));
     const hit = pool.find((e) => !e.used && Math.abs(e.amount - l.cost) < 0.01 && Math.abs(Date.parse(e.occurredOn!) - day) <= 3 * DAY);
     if (hit) { hit.used = true; out.matched.push(l); continue; }
-    if (nyDate(l.boughtAt) >= logFrom) out.cards.push({ line: l, targetId: targetOf.get(l.itemId) ?? null });
+    if (nyDate(l.boughtAt) >= logFrom) out.cards.push(l);
     else out.review.push(l);
   }
   return out;

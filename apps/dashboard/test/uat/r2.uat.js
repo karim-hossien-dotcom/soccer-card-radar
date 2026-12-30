@@ -2,18 +2,18 @@
 // Needs (from apps/dashboard; fixtures are committed, test/uat/make-r2-fixture.js rebuilds them; W = a scratch path):
 //   node test/uat/make-w1-fixture.js $W
 //   F=$PWD/test/uat/fixtures; COLLECTION_FIXTURE=$F/r2-collection.json MATCHDAY_FIXTURE=$F/r2-matchday.json \
-//   SCOUT_FIXTURE=$F/sc2-classes.json WATCH_FIXTURE=$W DEALS_FIXTURE=$F/r2-empty-deals.json \
-//   SNIPE_FIXTURE=$F/r2-empty-snipe.json AUTH_PASSWORD= next dev --port 3100
+//   SCOUT_FIXTURE=$F/sc2-classes.json WATCH_FIXTURE=$W \
+//   AUTH_PASSWORD= next dev --port 3100
 // then: node test/uat/r2.uat.js
 // The other tabs are shot in the new shell with synthetic data: Targets (/snipe) from the W1 fixture, Grading room
-// and home from the R2 collection fixture. /dips (retired from the nav) is only checked to still open, on empty fixtures.
+// and home from the R2 collection fixture.
 // PLAYWRIGHT=/path/to/playwright uses another playwright install (never `playwright install`).
 // The fixture has no ledger rows, so no cost or sale price is on any screenshot.
 const fs = require('fs');
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const SHOTS = process.env.SHOTS || 'docs/backlog/uat/R2';
 const BASE = process.env.BASE || 'http://localhost:3100';
-const TABS = [['/snipe', 'targets', 'Targets · Futball Kollection', /targets/i], ['/grading', 'grading-room', 'Grading room · Futball Kollection', /^grading room$/i], ['/dips', null, 'Form · Futball Kollection', /^form$/i], ['/', 'home', 'Futball Kollection', null]];
+const TABS = [['/snipe', 'targets', 'Targets · Futball Kollection', /targets/i], ['/grading', 'grading-room', 'Grading room · Futball Kollection', /^grading room$/i], [null, 'Form · Futball Kollection', /^form$/i], ['/', 'home', 'Futball Kollection', null]];
 const ok = (c, m) => { if (!c) { console.error('FAIL ' + m); process.exitCode = 1; } else console.log('ok   ' + m); };
 const norm = (t) => t.replace(/\s+/g, ' ').trim();
 const ID = (n) => `00000000-0000-4000-8000-0000000051${String(n).padStart(2, '0')}`;
@@ -21,7 +21,7 @@ const noOverflow = (p) => p.evaluate(() => document.documentElement.scrollWidth 
 const rowOf = (p, player) => p.locator('section[aria-label="Cards"] > [data-tile]', { hasText: player });
 const dlg = (p) => p.locator('[role=dialog]');
 const PRICE = /[$€£]\s?\d|\bprice|\bvalue\b|\bbid\b|\bcost\b|\bprofit\b|\bcomp\b/i;
-const NAV = ['Home', 'Squad', 'Targets', 'Scout', 'Grading room', 'Office', 'Log out']; // Form (/dips) retired from the nav, Dec 22 2026
+const NAV = ['Home', 'Squad', 'Targets', 'Scout', 'Grading room', 'Office', 'Log out'];
 const HREFS = ['/', '/collection', '/snipe', '/scout', '/grading', '/office'];
 
 // Text contrast: every visible text node against the nearest solid background (alpha composited). Skips decoration
@@ -338,7 +338,6 @@ async function shell(p, name, path) {
       else ok(await p.locator('nav[aria-label="Sections"] [aria-current=page]').count() === 0, `${name}: ${path} still opens (retired from the nav, no tab marked current, no screenshot)`);
     }
     await p.goto(`${BASE}/`, { waitUntil: 'networkidle' });
-    ok(await p.locator('a[href="/dips"], a[href^="/dips?"]').count() === 0, `${name}: no link to /dips in the masthead or on the home page`);
     ok(ext.length === 0, `${name}: no request to Google Fonts at runtime (${ext.length})`);
     ok(errs.length === 0, `${name}: no page errors ${errs.join('; ')}`);
     await ctx.close();

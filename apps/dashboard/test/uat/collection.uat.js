@@ -41,5 +41,5 @@ await m.screenshot({path:'/tmp/uat/shots/mobile.png'});
 await m.tap('main button');await m.waitForTimeout(400);
 await m.screenshot({path:'/tmp/uat/shots/mobile_drawer.png'});
 // regression: other pages render (no DB here, expect graceful)
-for(const r of ['/','/stars','/legends','/dips']){const rp=await b.newPage();const errs=[];rp.on('pageerror',e=>errs.push(e.message));const resp=await rp.goto('http://localhost:3100'+r,{waitUntil:'domcontentloaded',timeout:90000}).catch(e=>({status:()=> 'ERR '+e.message.slice(0,60)}));out.checks['route '+r]=resp.status()+(errs.length?' errs:'+errs.length:'');await rp.close();}
+for(const r of ['/']){const rp=await b.newPage();const errs=[];rp.on('pageerror',e=>errs.push(e.message));const resp=await rp.goto('http://localhost:3100'+r,{waitUntil:'domcontentloaded',timeout:90000}).catch(e=>({status:()=> 'ERR '+e.message.slice(0,60)}));out.checks['route '+r]=resp.status()+(errs.length?' errs:'+errs.length:'');await rp.close();}
 console.log(JSON.stringify(out,null,1));await b.close();})();

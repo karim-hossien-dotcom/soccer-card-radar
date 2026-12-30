@@ -72,10 +72,6 @@ export function loadMatchday(raw: unknown): Matchday {
 export const matchdayFor = (md: Matchday, player: string | null | undefined): MatchdayPlayer | null =>
   typeof player === "string" && Object.prototype.hasOwnProperty.call(md.players, player) ? md.players[player]! : null;
 
-/** Kit numbers by player, for the squad sheet. */
-export const kitNumbers = (md: Matchday): Record<string, number> =>
-  Object.fromEntries(Object.entries(md.players).flatMap(([name, p]) => (p.kitNumber !== null ? [[name, p.kitNumber]] : [])));
-
 /** "Dec 20, 2026" */
 export const fmtDay = (d: string): string => (isIsoDay(d) ? `${MONTHS[+d.slice(5, 7) - 1]} ${+d.slice(8, 10)}, ${d.slice(0, 4)}` : d);
 /** "Dec 20" */

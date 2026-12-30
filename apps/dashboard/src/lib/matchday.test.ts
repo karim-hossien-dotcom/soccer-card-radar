@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { loadMatchday, matchdayFor, kitNumbers, matchdayView, nowChip, fmtLastDay, fmtWeekday, isIsoDay } from "./matchday.ts";
+import { loadMatchday, matchdayFor, matchdayView, nowChip, fmtLastDay, fmtWeekday, isIsoDay } from "./matchday.ts";
 
 const FULL = {
   updated: "2026-12-21",
@@ -19,7 +19,6 @@ test("a full entry loads as written", () => {
   const md = loadMatchday(FULL);
   assert.equal(md.updated, "2026-12-21");
   assert.deepEqual(matchdayFor(md, "Synthetic Nine"), FULL.players["Synthetic Nine"]);
-  assert.deepEqual(kitNumbers(md), { "Synthetic Nine": 9 });
 });
 
 test("a missing file shape, an empty players object and a missing player are all fine", () => {
@@ -73,7 +72,6 @@ test("invalid fields become null: nothing is invented or repaired", () => {
   assert.equal(md.players.F!.source, null);
   assert.equal("E" in md.players, false);
   assert.equal("" in md.players, false);
-  assert.deepEqual(kitNumbers(md), {});
 });
 
 test("the Matchday block: last line, next line, status and the source caption", () => {

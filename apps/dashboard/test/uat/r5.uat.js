@@ -3,8 +3,8 @@
 // Needs (from apps/dashboard; W = a scratch folder outside the repo):
 //   node test/uat/make-r5-fixture.js $W && node test/uat/make-w1-fixture.js $W/w1.json
 //   F=$PWD/test/uat/fixtures; COLLECTION_FIXTURE=$W/r5-collection.json MATCHDAY_FIXTURE=$W/r5-matchday.json \
-//   SCOUT_FIXTURE=$F/sc2-classes.json WATCH_FIXTURE=$W/w1.json DEALS_FIXTURE=$W/r2-empty-deals.json \
-//   SNIPE_FIXTURE=$W/r2-empty-snipe.json UAT_DELAY_MS=600 AUTH_PASSWORD= next dev --port 3100
+//   SCOUT_FIXTURE=$F/sc2-classes.json WATCH_FIXTURE=$W/w1.json \
+//   UAT_DELAY_MS=600 AUTH_PASSWORD= next dev --port 3100
 // then: node test/uat/r5.uat.js   (UAT_DELAY_MS holds each page's data back so its loading state can be seen)
 // PLAYWRIGHT=/path/to/playwright uses another playwright install (never `playwright install`).
 // The fixture has no ledger rows, so no cost is on any screenshot; the Targets tab (which shows max bids) is checked

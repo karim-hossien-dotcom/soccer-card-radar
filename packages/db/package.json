@@ -11,8 +11,7 @@
     "db:seed": "tsx src/seed.ts"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.49.0",
-    "@soccer-card-radar/shared": "workspace:*"
+    "@supabase/supabase-js": "^2.49.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

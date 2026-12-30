@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { openItems, ageDays, ageLabel, planUpsert, type OpenItemRow } from "./open-items.ts";
+import { openItems, ageDays, ageLabel, type OpenItemRow } from "./open-items.ts";
 
 // Fixture rows only: made-up titles and ids.
 const NOW = new Date("2026-11-12T15:00:00Z");
@@ -47,50 +47,4 @@ test("ties broken by job then title; unreadable rows skipped, never throws", () 
   assert.deepEqual(out.map((i) => i.id), ["p", "a", "b"]);
   assert.doesNotThrow(() => openItems(null, NOW));
   assert.deepEqual(openItems([], NOW), []);
-});
-
-test("price-audit items (JobRun job, migration 20261112f) show with their own label", () => {
-  const out = openItems([row({ id: "pa", job: "price-audit", title: "Audit flag", reason: "made-up" })], NOW);
-  assert.deepEqual(out.map((i) => [i.id, i.jobLabel, i.age]), [["pa", "Price audit", "2 days"]]);
-  const plan = planUpsert([], "price-audit", { open: [{ cardId: null, title: "Audit flag", reason: "" }], resolved: [] }, NOW);
-  assert.deepEqual(plan.insert.map((i) => i.job), ["price-audit"]);
-});
-
-test("upsert: new -> insert, still open -> lastSeen, resolved -> closedAt + closedHow", () => {
-  const existing = [
-    row({ id: "still", cardId: "c1", title: "No graded comps", reason: "old reason" }),
-    row({ id: "fixed", cardId: "c2", title: "Missing cost" }),
-    row({ id: "quiet", title: "Not mentioned" }),
-    row({ id: "other-job", job: "players", cardId: "c1", title: "No graded comps" }),
-    row({ id: "was-closed", cardId: "c3", title: "Came back", closedAt: "2026-11-01T00:00:00Z", closedHow: "x" }),
-  ];
-  const plan = planUpsert(existing, "prices", {
-    open: [
-      { cardId: "c1", title: "No graded comps", reason: "still none in 90 days" },
-      { cardId: null, title: "Card Ladder login expired", reason: "" },
-      { cardId: "c3", title: "Came back", reason: "again" },
-    ],
-    resolved: [{ cardId: "c2", title: "Missing cost", closedHow: "eBay purchase found" }],
-  }, NOW);
-  const at = NOW.toISOString();
-  assert.deepEqual(plan.touch, [{ id: "still", lastSeen: at, reason: "still none in 90 days" }]);
-  assert.deepEqual(plan.close, [{ id: "fixed", closedAt: at, closedHow: "eBay purchase found" }]);
-  assert.deepEqual(plan.insert.map((i) => [i.cardId, i.title, i.firstSeen, i.lastSeen, i.closedAt]), [
-    [null, "Card Ladder login expired", at, at, null],
-    ["c3", "Came back", at, at, null],
-  ]);
-  // "quiet" and the players row are untouched
-  const ids = [...plan.touch, ...plan.close].map((x) => x.id);
-  assert.ok(!ids.includes("quiet") && !ids.includes("other-job"));
-});
-
-test("close needs closedHow and an open row; closed item then drops off the panel", () => {
-  const existing = [row({ id: "x", cardId: "c9", title: "T" })];
-  assert.deepEqual(planUpsert(existing, "prices", { open: [], resolved: [{ cardId: "c9", title: "T", closedHow: " " }] }, NOW).close, []);
-  assert.deepEqual(planUpsert(existing, "prices", { open: [], resolved: [{ cardId: null, title: "T", closedHow: "done" }] }, NOW).close, []);
-  const plan = planUpsert(existing, "prices", { open: [{ cardId: "c9", title: "T", reason: "" }], resolved: [{ cardId: "c9", title: "T", closedHow: "done" }] }, NOW);
-  assert.deepEqual(plan.close.map((c) => c.id), ["x"]);
-  assert.equal(plan.touch.length + plan.insert.length, 0, "resolved wins over open in the same run");
-  const after = existing.map((r) => ({ ...r, closedAt: plan.close[0]!.closedAt, closedHow: plan.close[0]!.closedHow }));
-  assert.deepEqual(openItems(after, NOW), []);
 });

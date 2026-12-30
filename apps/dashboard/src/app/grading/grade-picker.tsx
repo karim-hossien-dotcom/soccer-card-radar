@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import type { GradePick } from "./load";
 import { parseReport, ceilingLine, centeringRows, wearFindings } from "@/lib/condition-report";
 import s from "./grade-picker.module.css";
@@ -28,16 +28,13 @@ async function gradeOne(p: GradePick): Promise<Result> {
   }
 }
 
-/** G4: pick Vault raw cards or live Snipe listings, press Grade, read the verdict on each tile. */
-export default function GradePicker({ vault, listings }: { vault: GradePick[]; listings: GradePick[] }) {
-  const [tab, setTab] = useState<"vault" | "listing">(vault.length ? "vault" : "listing");
+/** G4: pick Vault raw cards, press Grade, read the verdict on each tile. */
+export default function GradePicker({ vault }: { vault: GradePick[] }) {
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [results, setResults] = useState<Record<string, Result>>({});
   const [open, setOpen] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const list = tab === "vault" ? vault : listings;
-  const all = useMemo(() => [...vault, ...listings], [vault, listings]);
-  const chosen = all.filter((p) => picked.has(p.key));
+  const chosen = vault.filter((p) => picked.has(p.key));
 
   const toggle = (k: string) => setPicked((x) => { const n = new Set(x); if (n.has(k)) n.delete(k); else n.add(k); return n; });
   const grade = async () => {
@@ -54,10 +51,7 @@ export default function GradePicker({ vault, listings }: { vault: GradePick[]; l
   return (
     <div className={s.wrap}>
       <div className={s.bar}>
-        <div className={s.tabs} role="tablist" aria-label="What to grade">
-          <button role="tab" aria-selected={tab === "vault"} onClick={() => setTab("vault")}>My raw cards <span>{vault.length}</span></button>
-          <button role="tab" aria-selected={tab === "listing"} onClick={() => setTab("listing")}>Snipe listings <span>{listings.length}</span></button>
-        </div>
+        <b className={s.heading}>My raw cards <span>{vault.length}</span></b>
         <div className={s.actions}>
           {picked.size > 0 && <button className={s.clear} onClick={() => setPicked(new Set())} disabled={busy}>Clear</button>}
           <button className={s.go} onClick={grade} disabled={busy || picked.size === 0}>
@@ -66,14 +60,14 @@ export default function GradePicker({ vault, listings }: { vault: GradePick[]; l
         </div>
       </div>
 
-      {list.length === 0 && <p className={s.empty} data-empty>{tab === "vault" ? "No raw cards in the Vault. A raw card you buy shows here after the next prices run." : "No live listings with a photo for your raw targets right now."}</p>}
+      {vault.length === 0 && <p className={s.empty} data-empty>No raw cards in the Vault. A raw card you buy shows here after the next prices run.</p>}
 
       <div className={s.grid}>
-        {list.map((p) => {
+        {vault.map((p) => {
           const r = results[p.key];
           const on = picked.has(p.key);
-          const verdict = r?.status === "done" ? r.verdict : p.prior?.verdict ?? null;
-          const summary = r?.status === "done" ? r.summary : p.prior?.summary ?? null;
+          const verdict = r?.status === "done" ? r.verdict : null;
+          const summary = r?.status === "done" ? r.summary : null;
           return (
             <article key={p.key} className={s.tile} data-picked={on}>
               {p.gradeUrl ? (
@@ -88,10 +82,10 @@ export default function GradePicker({ vault, listings }: { vault: GradePick[]; l
                 <b className={s.player}>{p.player}</b>
                 <span className={s.title}>{p.title}</span>
                 <span className={s.nums}>
-                  {p.kind === "vault" ? <>Value {usd(p.value)}{p.cost !== null && <> · cost {usd(p.cost)}</>}</> : <>{usd(p.price)} · max bid {usd(p.maxBid)}</>}
+                  Value {usd(p.value)}{p.cost !== null && <> · cost {usd(p.cost)}</>}
                 </span>
-                {p.hint && p.kind === "vault" && <span className={s.hint}>{p.hint}</span>}
-                {p.kind === "vault" && <Scan cardId={p.key.slice(2)} compact />}
+                {p.hint && <span className={s.hint}>{p.hint}</span>}
+                <Scan cardId={p.key} compact />
                 {r?.status === "running" && <span className={s.verdict} data-verdict="running">Checking the photo…</span>}
                 {r?.status === "error" && <span className={s.verdict} data-verdict="error">{r.message}</span>}
                 {summary && r?.status !== "running" && (
@@ -107,7 +101,6 @@ export default function GradePicker({ vault, listings }: { vault: GradePick[]; l
                   </div>
                 )}
                 {p.imageUrl && <CardPhoto src={p.imageUrl} alt={`${p.player}, ${p.title}`} title={`${p.player}: ${p.title}`} trigger="View photo" className={s.view} />}
-                {p.url && <a className={s.link} href={p.url} target="_blank" rel="noopener noreferrer">Open on eBay</a>}
               </div>
             </article>
           );

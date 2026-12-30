@@ -166,7 +166,7 @@ const fits = (p, sel) => p.locator(sel).evaluateAll((boxes) => boxes.every((box)
     await shot(p, `watch-${name}`);
 
     // The other tabs that read the old snipe data still load.
-    for (const path of ['/dips', '/grading', '/collection', '/']) {
+    for (const path of ['/grading', '/collection', '/']) {
       const rr = await p.goto(`${BASE}${path}`, { waitUntil: 'domcontentloaded' });
       ok(rr.status() === 200, `${name}: ${path} still 200`);
     }

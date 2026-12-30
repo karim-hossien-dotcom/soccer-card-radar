@@ -1,11 +1,8 @@
-/* G4 picker: tabs + one action, then a grid of selectable card tiles. */
+/* G4 picker: heading + one action, then a grid of selectable card tiles. */
 .wrap { display: grid; gap: 14px; }
 .bar { position: sticky; top: 64px; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 12px; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(10px); border: var(--border-w) solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow); }
-.tabs { display: inline-flex; background: var(--paper-2); border-radius: var(--radius); padding: 3px; }
-.tabs button { font: inherit; font-size: var(--t-sm); font-weight: 650; border: 0; background: transparent; color: var(--ink-2); padding: 7px 14px; border-radius: var(--radius); cursor: pointer; transition: background .15s, color .15s; }
-.tabs button span { color: var(--ink-3); font-weight: 600; margin-left: 4px; }
-.tabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
-.tabs button[aria-selected="true"] span { color: var(--on-navy-2); }
+.heading { font-size: var(--t-sm); font-weight: 650; }
+.heading span { color: var(--ink-3); font-weight: 600; margin-left: 4px; }
 .actions { display: flex; gap: 8px; align-items: center; }
 .go { font: inherit; font-weight: 700; padding: 9px 18px; border: 0; border-radius: var(--radius); background: var(--ink); color: var(--paper); white-space: nowrap; cursor: pointer; transition: background .15s, transform .15s var(--ease), opacity .15s; }
 .go:hover:not(:disabled) { background: var(--red-dark); }
@@ -37,8 +34,6 @@
 .verdict[data-verdict="error"] { background: var(--loss-soft); color: var(--loss); cursor: default; }
 @keyframes pulse { 50% { opacity: .55; } }
 .detail { display: grid; gap: 3px; font-size: var(--t-xs); color: var(--ink-2); background: var(--paper-2); border-radius: var(--radius); padding: 8px; }
-.link { font-size: var(--t-xs); font-weight: 650; color: var(--accent); text-decoration: none; }
-.link:hover { text-decoration: underline; }
 .foot { color: var(--ink-3); font-size: var(--t-xs); margin: 0; max-width: 70ch; }
 @media (max-width: 520px) { .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } .bar { top: 56px; } }
 .pick[data-nophoto="true"] { cursor: default; }

@@ -11,11 +11,11 @@ const { NextRequest } = await import("next/server.js");
 const { middleware } = await import("../middleware.ts");
 const { sign, COOKIE } = await import("./session.ts");
 
-const READ = "synthetic-read-token", CRON = "synthetic-cron", PW = "synthetic-password";
+const READ = "synthetic-read-token", PW = "synthetic-password";
 const env = process.env as Record<string, string | undefined>;
 const withEnv = async (vars: Record<string, string | undefined>, fn: () => Promise<void>) => {
   const keep = { ...process.env };
-  Object.assign(env, { NODE_ENV: "production", AUTH_PASSWORD: PW, CRON_SECRET: CRON, SELLER_READ_TOKEN: READ });
+  Object.assign(env, { NODE_ENV: "production", AUTH_PASSWORD: PW, SELLER_READ_TOKEN: READ });
   for (const [k, v] of Object.entries(vars)) if (v === undefined) delete env[k]; else env[k] = v;
   try { await fn(); } finally { for (const k of Object.keys(env)) if (!(k in keep)) delete env[k]; Object.assign(env, keep); }
 };
@@ -30,11 +30,11 @@ test("site lock: the read token opens GET /api/seller/listings and nothing else"
     assert.equal(await hit("/api/seller/listings", bearer(READ)), "through");
     assert.equal(await hit("/api/seller/listings?details=1", bearer(READ)), "through");
     // No other API route, with any method.
-    for (const path of ["/api/snipe/wins", "/api/scan", "/api/comps", "/api/psa-refresh", "/api/snipe/bids", "/api/snipe/targets", "/api/centering", "/api/sold-prices", "/api/sold-scan", "/api/seller", "/api/seller/listings/", "/api/seller/listings/x", "/api/seller/other", "/api/collection"]) {
+    for (const path of ["/api/snipe/wins", "/api/comps", "/api/psa-refresh", "/api/centering", "/api/seller", "/api/seller/listings/", "/api/seller/listings/x", "/api/seller/other", "/api/collection"]) {
       for (const method of ["GET", "POST"]) assert.equal(await hit(path, bearer(READ), method), 401, `${method} ${path}`);
     }
     // No page: they redirect to the login.
-    for (const path of ["/", "/collection", "/snipe", "/grading", "/dips", "/scout", "/office"]) assert.equal(await hit(path, bearer(READ)), 307, path);
+    for (const path of ["/", "/collection", "/snipe", "/grading", "/scout", "/office"]) assert.equal(await hit(path, bearer(READ)), 307, path);
     // Not with another method on its own path.
     for (const method of ["POST", "PUT", "PATCH", "DELETE"]) assert.equal(await hit("/api/seller/listings", bearer(READ), method), 401, method);
     // Wrong, near-miss and missing credentials.
@@ -44,14 +44,13 @@ test("site lock: the read token opens GET /api/seller/listings and nothing else"
   });
 });
 
-test("site lock: an unset or empty read token authorises nobody; cron and the session still work as before", async () => {
+test("site lock: an unset or empty read token authorises nobody; the session still works", async () => {
   for (const unset of [undefined, "", "  "]) {
     await withEnv({ SELLER_READ_TOKEN: unset }, async () => {
       for (const h of [bearer(""), bearer("undefined"), bearer("  "), bearer(READ), {}]) assert.equal(await hit("/api/seller/listings", h), 401, JSON.stringify(h));
     });
   }
   await withEnv({}, async () => {
-    assert.equal(await hit("/api/scan", bearer(CRON)), "through");
     assert.equal(await hit("/api/seller/listings", { cookie: `${COOKIE}=${await sign(PW)}` }), "through");
     assert.equal(await hit("/collection", { cookie: `${COOKIE}=${await sign(PW)}` }), "through");
     assert.equal(await hit("/api/health"), "through");

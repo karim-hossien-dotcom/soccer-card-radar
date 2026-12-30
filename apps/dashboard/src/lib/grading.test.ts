@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildGrading, findTarget, type GCard, type Submission } from "./grading.ts";
+import { buildGrading, type GCard, type Submission } from "./grading.ts";
 
 const card = (o: Partial<GCard>): GCard => ({
   id: o.id ?? "x", status: "raw", item: "item", player: "P", gradeLabel: "Raw", submissionId: null, cost: null, valueNow: null,
@@ -44,11 +44,4 @@ test("buildGrading: candidates are raw, not yet submitted, engine says grade; be
     [],
   );
   assert.deepEqual(g.candidates.map((c) => c.id), ["g2", "g1"]);
-});
-
-test("findTarget: by PSA cert or same card text", () => {
-  const ts = [{ id: "1", card: "2018 Prizm WC #1 Ronaldo  Silver", psaCert: null }, { id: "2", card: "Other", psaCert: "555" }];
-  assert.equal(findTarget(ts, "2018 prizm wc #1 ronaldo silver")?.id, "1");
-  assert.equal(findTarget(ts, "nope", "555")?.id, "2");
-  assert.equal(findTarget(ts, "nope"), null);
 });

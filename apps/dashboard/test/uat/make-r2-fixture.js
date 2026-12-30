@@ -13,7 +13,7 @@
 //   relative to the day the file is made (the page drops posts more than a day old), so write that file to a scratch
 //   path and make it again on the day of the run; the committed r2-collection.json has no posts. See r3.uat.js.
 //   defaults: test/uat/fixtures/r2-collection.json and test/uat/fixtures/r2-matchday.json (both committed)
-//   also writes r2-empty-deals.json and r2-empty-snipe.json beside the collection file; the full env line is in r2.uat.js
+//   the full env line is in r2.uat.js
 const fs = require('fs');
 const path = require('path');
 const outC = process.argv[2] || path.join(__dirname, 'fixtures/r2-collection.json');
@@ -117,8 +117,4 @@ const matchday = {
     'Synthetic Sold': { club: 'Example Rovers', kitNumber: 5, status: null, last: null, next: null, source: null },
   },
 };
-// Form tab (/dips): its existing fixtures (deals.test.json, make-snipe-fixture.js) hold real listings and targets, so
-// the R2 screenshots use these empty ones instead: the tab's empty state inside the new shell.
-const emptyDeals = { listings: [], stats: [] };
-const emptySnipe = { targets: [], forms: [], listings: [], assumptions: [], ownSubs: [] };
-for (const [f, d] of [[outC, collection], [outM, matchday], [path.join(path.dirname(outC), 'r2-empty-deals.json'), emptyDeals], [path.join(path.dirname(outC), 'r2-empty-snipe.json'), emptySnipe]]) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(d, null, 1) + '\n'); console.log('wrote', f); }
+for (const [f, d] of [[outC, collection], [outM, matchday]]) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(d, null, 1) + '\n'); console.log('wrote', f); }

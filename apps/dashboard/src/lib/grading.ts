@@ -59,9 +59,3 @@ export function buildGrading(cards: GCard[], subs: Submission[]): Grading {
     candidates,
   };
 }
-
-const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9/#]+/g, " ").trim();
-/** An existing target for the same card: same PSA cert, or the same card text. */
-export function findTarget<T extends { id: string; card: string; psaCert: string | null }>(targets: T[], card: string, cert?: string | null): T | null {
-  return targets.find((t) => (cert && t.psaCert === cert) || norm(t.card) === norm(card)) ?? null;
-}

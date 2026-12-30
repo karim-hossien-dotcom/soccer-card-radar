@@ -8,7 +8,7 @@
 //                 (uat-local-only is a throwaway for this run, never a real password; the script never logs in: it
 //                 only reads what a signed-out client gets)
 //   B. lock off:  COLLECTION_FIXTURE=$W/r5-collection.json MATCHDAY_FIXTURE=$W/r5-matchday.json \
-//                 WATCH_FIXTURE=$W/w1.json DEALS_FIXTURE=$W/r2-empty-deals.json SNIPE_FIXTURE=$W/r2-empty-snipe.json \
+//                 WATCH_FIXTURE=$W/w1.json \
 //                 AUTH_PASSWORD= next dev --port 3100       (w1.json: node test/uat/make-w1-fixture.js $W/w1.json)
 //                 COLLECTION_FIXTURE=$W/r5-collection.json node test/uat/r7.uat.js
 // PLAYWRIGHT=/path/to/playwright uses another playwright install (never `playwright install`).

@@ -61,7 +61,7 @@ const SALAH = 'a51916c1-5f83-510d-8fad-e34f161103d9';
   }
   // Smoke: other tabs still 200
   const p = await b.newPage();
-  for (const path of ['/snipe', '/dips', '/collection', '/grading']) {
+  for (const path of ['/snipe', '/collection', '/grading']) {
     const r = await p.goto(BASE + path, { waitUntil: 'domcontentloaded' });
     ok(r.status() === 200, `smoke ${path} 200`);
   }

@@ -1,6 +1,6 @@
 // G1 UAT: Grading tab. (The Vault "Snipe another copy" link and the Snipe board's add-target form were retired in W1,
 // Dec 22 2026; that half of this script went with them.) Run against fixtures:
-// COLLECTION_FIXTURE=/tmp/uat/collection.json SNIPE_FIXTURE=/tmp/uat/snipe.json next dev --port 3100
+// COLLECTION_FIXTURE=/tmp/uat/collection.json next dev --port 3100
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const out = { errors: [], checks: {} };

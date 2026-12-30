@@ -17,6 +17,5 @@ test("R7: Home is current on / only; exactly one item is current on each section
   assert.deepEqual(current("/scout"), ["Scout"]);
   assert.deepEqual(current("/grading"), ["Grading room"]);
   assert.deepEqual(current("/office"), ["Office"]);
-  assert.deepEqual(current("/dips"), []);
   assert.deepEqual(current("/login"), []);
 });

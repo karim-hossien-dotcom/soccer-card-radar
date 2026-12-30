@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "test:python": "bash tools/grade-screen/run_tests.sh",
     "test:db": "bash packages/db/test/run.sh",
-    "check": "pnpm lint && pnpm build && pnpm test:python && pnpm test:db"
+    "check": "pnpm lint && pnpm unused && pnpm build && pnpm test:python && pnpm test:db",
+    "unused": "knip --exclude types && knip --production --include files"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
@@ -23,6 +24,7 @@
   "devDependencies": {
     "eslint": "9.39.1",
     "eslint-plugin-react-hooks": "7.0.1",
+    "knip": "5.70.0",
     "turbo": "^2.9.6",
     "typescript": "^5.7.0",
     "typescript-eslint": "8.48.0"

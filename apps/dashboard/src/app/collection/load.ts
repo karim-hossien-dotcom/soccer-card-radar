@@ -1,6 +1,6 @@
 import { supabase } from "@soccer-card-radar/db";
 import { splitLedger } from "@/lib/vault-sold";
-import { valueCard, configFromAssumptions, snipeMaxBid, snipeConfigFromAssumptions, type CardStatus, type Decision } from "@soccer-card-radar/shared";
+import { valueCard, configFromAssumptions, maxBid, maxBidConfigFromAssumptions, type CardStatus, type Decision } from "@soccer-card-radar/shared";
 import { weekOf, toSnapshotRows, changedRows, weeklyTotals, cardTrends, type SnapshotRow, type WeekTotal, type CardTrend } from "./snapshot";
 import { byRecency, vaultComp, maxBidInputs, isSaleComp, isOwnerValue, type VaultComp } from "@/lib/vault-comp";
 import { valueEst, toCompRow, isMissingColumn, COMP_COLS, COMP_COLS_LEGACY, type ValueEst } from "@/lib/value-est";
@@ -141,7 +141,7 @@ export function buildCollection(rows: RawRows, now: Date = new Date()): Collecti
   for (const { cardId, ...p } of rows.pops ?? []) if (!popBy.has(cardId) || popBy.get(cardId)!.asOf < p.asOf) popBy.set(cardId, p);
   const assumptions = Object.fromEntries(rows.assumptions.map((a) => [a.key, Number(a.value)]));
   const cfg = configFromAssumptions(assumptions);
-  const snipeCfg = snipeConfigFromAssumptions(assumptions);
+  const bidCfg = maxBidConfigFromAssumptions(assumptions);
   const posts = postsByCard(rows.cards, rows.posts ?? [], now);
 
   const compsBy = new Map<string, CompRow[]>();
@@ -172,12 +172,12 @@ export function buildCollection(rows: RawRows, now: Date = new Date()): Collecti
     const sales = { psa10: at("PSA 10"), psa9: at("PSA 9"), psa8: at("PSA 8"), raw: at("raw") };
     const v = valueCard({ status: card.status, item: card.item, cost, valueUsed: valueNow, comps: sales }, cfg);
     const pop = popBy.get(card.id) ?? null;
-    // C5: same max bid as the Snipe board. Inputs follow the Vault value per grade (vaultComp rule; no band/multiple
+    // C5. Inputs follow the Vault value per grade (vaultComp rule; no band/multiple
     // estimates: no guesses). Pop rates when known, otherwise assumed rates.
-    const maxBid = snipeMaxBid({
+    const bid = maxBid({
       ...maxBidInputs(comps),
-      popTotal: pop?.total ?? null, pop9: pop?.pop9 ?? null, pop10: pop?.gem10 ?? null, printRun: null, ssp: false,
-    }, snipeCfg);
+      popTotal: pop?.total ?? null, pop9: pop?.pop9 ?? null, pop10: pop?.gem10 ?? null,
+    }, bidCfg);
 
     return {
       id: card.id,
@@ -198,7 +198,7 @@ export function buildCollection(rows: RawRows, now: Date = new Date()): Collecti
       valueNow,
       valueEst: valueEst(nowComp),
       ...v,
-      maxBid,
+      maxBid: bid,
       comps: [...comps].sort(byRecency),
       compGrade: curGrade,
       compAsOf,

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "ignoreExportsUsedInFile": true,
+  "workspaces": {
+    "apps/dashboard": {
+      "entry": [
+        "test/uat/**/*.js"
+      ],
+      "ignoreDependencies": [
+        "@fontsource-variable/.*"
+      ]
+    },
+    "packages/shared": {
+      "entry": [
+        "bin/*.ts!"
+      ]
+    }
+  }
+}

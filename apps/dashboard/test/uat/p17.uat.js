@@ -3,7 +3,7 @@
 // card, cost or bid. From apps/dashboard, W = a scratch folder outside the repo:
 //   node test/uat/make-r5-fixture.js $W && node test/uat/make-w1-fixture.js $W/w1.json && node test/uat/make-deals-fixture.js $W/deals.json
 //   COLLECTION_FIXTURE=$W/r5-collection.json MATCHDAY_FIXTURE=$W/r5-matchday.json WATCH_FIXTURE=$W/w1.json \
-//     DEALS_FIXTURE=$W/deals.json SNIPE_FIXTURE=$W/r2-empty-snipe.json AUTH_PASSWORD= next dev --port 3100
+//     AUTH_PASSWORD= next dev --port 3100
 //   SHOTS=$W/shots PLAYWRIGHT=/path/to/playwright node test/uat/p17.uat.js
 // SHOTS must be outside the repo: P17 screenshots are not committed. Never `playwright install`.
 // Pages are waited on by selector, never by network idle (the Scout map keeps the network busy).
@@ -15,7 +15,7 @@ const BASE = process.env.BASE || 'http://localhost:3100';
 const APP = path.join(__dirname, '../../src/app');
 let checks = 0;
 const ok = (c, m) => { checks++; if (!c) { console.error('FAIL ' + m); process.exitCode = 1; } else console.log('ok   ' + m); };
-const PAGES = [['home', '/'], ['vault', '/collection'], ['grading', '/grading'], ['targets', '/snipe'], ['scout', '/scout'], ['form', '/dips'], ['login', '/login']];
+const PAGES = [['home', '/'], ['vault', '/collection'], ['grading', '/grading'], ['targets', '/snipe'], ['scout', '/scout'], ['form'], ['login', '/login']];
 const WIDTHS = [[360, 800], [390, 844], [768, 1024], [1280, 800]];
 
 // ---- stylesheets (points 4, 10, 13, 15, 16): read from the source, not guessed from a screenshot
@@ -121,8 +121,6 @@ async function details(b) {
   await go('/collection');
   const serial = p.locator('.chip[data-serial]').first();
   ok(/slashed-zero/.test(await css(serial, 'fontVariantNumeric')) && /tabular-nums/.test(await css(serial, 'fontVariantNumeric')), `7: serial chips ask for slashed-zero tabular-nums (${await css(serial, 'fontVariantNumeric')})`);
-  await go('/dips');
-  if (await p.locator('table.sheet').count()) ok(/slashed-zero/.test(await css(p.locator('table.sheet').first(), 'fontVariantNumeric')), '7: tables ask for slashed-zero tabular-nums (Barlow has no slashed 0, so body figures look the same)');
 
   // 14. urgency in words
   await go('/snipe');
