@@ -4,10 +4,12 @@
  * grade_multiplier CardComp, written by the prices job through comp-guard, never computed here). Max bids live in snipe-score.ts (snipeMaxBid, C5).
  */
 
+import { numberOrNull } from "./number.ts";
+
 export type CardStatus = "graded" | "raw" | "at_grader" | "sold" | "sealed";
 
 export interface EngineConfig {
-  feeToGradeRaw: number; // added to cost for raw cards still in hand
+  feeToGradeRaw: number | null; // added to cost for raw cards still in hand; null = the setting is missing
 }
 
 export interface CardInput {
@@ -18,7 +20,7 @@ export interface CardInput {
   comps: { psa10?: number | null; psa9?: number | null; psa8?: number | null; raw?: number | null };
 }
 
-export type Decision = "No comps" | "Grade: beats raw even at PSA 9" | "Grade only if likely PSA 10" | "Keep raw";
+export type Decision = "No comps" | "Unknown: grading fee not set" | "Unknown: no raw value" | "Grade: beats raw even at PSA 9" | "Grade only if likely PSA 10" | "Keep raw";
 
 export interface Valuation {
   psa10: number | null;
@@ -50,15 +52,15 @@ export function valueCard(card: CardInput, cfg: EngineConfig): Valuation {
 
   const inHand = card.status === "raw";
   const fee = inHand ? cfg.feeToGradeRaw : 0; // at_grader: fee already in cost
-  const cost = card.cost ?? 0;
-  const net = (v: number | null) => (has(v) ? v - cost - fee : null);
+  const net = (v: number | null) => (has(v) && has(card.cost) && has(fee) ? v - card.cost - fee : null);
 
   let decision: Decision | null = null;
   if (inHand) {
-    const ref = rawRef ?? 0;
     if (!has(psa9) && !has(psa10)) decision = "No comps";
-    else if (has(psa9) && psa9 - fee > ref) decision = "Grade: beats raw even at PSA 9";
-    else if (has(psa10) && psa10 - fee > ref) decision = "Grade only if likely PSA 10";
+    else if (!has(fee)) decision = "Unknown: grading fee not set";
+    else if (!has(rawRef)) decision = "Unknown: no raw value";
+    else if (has(psa9) && psa9 - fee > rawRef) decision = "Grade: beats raw even at PSA 9";
+    else if (has(psa10) && psa10 - fee > rawRef) decision = "Grade only if likely PSA 10";
     else decision = "Keep raw";
   }
 
@@ -66,6 +68,6 @@ export function valueCard(card: CardInput, cfg: EngineConfig): Valuation {
 }
 
 /** Build config from Assumption table rows (key -> value). */
-export function configFromAssumptions(a: Record<string, number>): EngineConfig {
-  return { feeToGradeRaw: a["fee_to_grade_a_raw_in_hand_card"] };
+export function configFromAssumptions(a: Record<string, unknown>): EngineConfig {
+  return { feeToGradeRaw: numberOrNull(a["fee_to_grade_a_raw_in_hand_card"]) };
 }

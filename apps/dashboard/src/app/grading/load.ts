@@ -47,7 +47,7 @@ export async function loadGrading(): Promise<GradingData> {
       value: c.valueNow, cost: c.cost,
       hint: c.decision?.startsWith("Grade") ? c.decision : null,
     }))
-    .sort((a, b) => Number(!!b.hint) - Number(!!a.hint) || (b.value ?? 0) - (a.value ?? 0));
+    .sort((a, b) => Number(!!b.hint) - Number(!!a.hint) || (b.value ?? -1) - (a.value ?? -1));
   const byId = new Map(cards.map((c) => [c.id, c]));
   const seen = new Set<string>();
   const checks: CentCheck[] = [];

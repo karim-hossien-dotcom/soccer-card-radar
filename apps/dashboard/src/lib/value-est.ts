@@ -1,3 +1,4 @@
+import { numberOrNull } from "@soccer-card-radar/shared";
 import type { VaultComp } from "./vault-comp";
 
 /** TB2: an estimate's 80% range, confidence (1-5) and method. Range/confidence are null on older hand-applied rows. */
@@ -11,14 +12,12 @@ export const COMP_COLS_LEGACY = 'id, "cardId", grade, price, method, source, "as
 export const isMissingColumn = (err: { code?: string; message?: string } | null | undefined) =>
   !!err && (err.code === "42703" || /column .* does not exist/i.test(err.message ?? ""));
 
-const numOrNull = (v: unknown) => (v === null || v === undefined || v === "" ? null : Number(v));
-
 type RawComp = { id?: unknown; grade: string; price: unknown; method: string; source: string; asOf: string; low?: unknown; high?: unknown; confidence?: unknown };
 
 /** DB or fixture row -> CompRow. Missing range/confidence fields read as null. */
 export const toCompRow = (c: RawComp): VaultComp => ({
-  id: numOrNull(c.id), grade: c.grade, price: Number(c.price), method: c.method, source: c.source, asOf: c.asOf,
-  low: numOrNull(c.low), high: numOrNull(c.high), confidence: numOrNull(c.confidence),
+  id: numberOrNull(c.id), grade: c.grade, price: numberOrNull(c.price), method: c.method, source: c.source, asOf: c.asOf,
+  low: numberOrNull(c.low), high: numberOrNull(c.high), confidence: numberOrNull(c.confidence),
 });
 
 /** Set only when the comp behind "Value now" is an estimate. A Card Ladder value is one: no exact sale is behind it (Karim, Dec 28 2026). */

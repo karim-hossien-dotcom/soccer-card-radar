@@ -41,13 +41,14 @@ export function weeklyTotals(rows: SnapshotRow[]): WeekTotal[] {
   for (const r of rows) {
     if (r.status === "sold") continue; // V4: a sold card is not part of the collection total
     const t = by.get(r.week) ?? { week: r.week, total: 0, graded: 0, raw: 0, atGrader: 0, cards: 0 };
-    const v = r.valueNow ?? 0;
-    t.total += v;
     t.cards += 1;
+    by.set(r.week, t);
+    if (r.valueNow === null) continue; // no value: counted as a card, adds nothing
+    const v = r.valueNow;
+    t.total += v;
     if (r.status === "graded") t.graded += v;
     else if (r.status === "at_grader") t.atGrader += v;
     else t.raw += v;
-    by.set(r.week, t);
   }
   return [...by.values()].sort((a, b) => a.week.localeCompare(b.week));
 }

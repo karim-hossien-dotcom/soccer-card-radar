@@ -6,7 +6,7 @@
     "dev": "next dev --port 3100",
     "build": "pnpm --filter @soccer-card-radar/shared test && pnpm test && next build",
     "start": "next start",
-    "test": "node --test src/lib/*.test.ts"
+    "test": "node --import ./test/register.mjs --test src/lib/*.test.ts"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",

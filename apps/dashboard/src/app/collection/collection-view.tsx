@@ -113,7 +113,7 @@ export default function CollectionView({ cards: allCards, weeks, trends, openId,
   useEffect(() => {
     const bar = controlsRef.current, wrap = wrapRef.current;
     if (!bar || !wrap || typeof ResizeObserver === "undefined") return;
-    const set = () => wrap.style.setProperty("--sticky-h", `${Math.ceil((parseFloat(getComputedStyle(bar).top) || 0) + bar.offsetHeight)}px`);
+    const set = () => wrap.style.setProperty("--sticky-h", `${Math.ceil((getComputedStyle(bar).top === "auto" ? 0 : parseFloat(getComputedStyle(bar).top)) + bar.offsetHeight)}px`);
     const ro = new ResizeObserver(set);
     ro.observe(bar);
     window.addEventListener("resize", set);
@@ -142,7 +142,7 @@ export default function CollectionView({ cards: allCards, weeks, trends, openId,
             <div className={s.big}>
               <span>Sold for</span>
               <b><CountUp value={sold.soldFor} /></b>
-              {sold.missing > 0 && <span className={s.missing} data-missing>{sold.missing} with no sale price recorded</span>}
+              {sold.missing > 0 && <span className={s.missing} data-missing>{sold.missing} without a sale price or cost, not counted</span>}
             </div>
             <div><span>Cost</span><b><CountUp value={sold.cost} /></b></div>
             <div><span>Profit</span><b className={tone(sold.profit)}><CountUp value={sold.profit} signed /></b></div>
@@ -232,7 +232,7 @@ export default function CollectionView({ cards: allCards, weeks, trends, openId,
                 <span className="chip chip-ink" data-status={c.status}>{c.gradeLabel}{auto ? ` · Auto ${auto}` : ""}</span>
               </span>
               <span className={s.nums}>
-                <span className={s.val}>{soldView ? <>{usd(c.soldFor)}<small>cost {usd(c.cost ?? 0)}</small></> : scen !== "now" && missingGradeValue(c, scen) ? <small data-missing>{noGradeValueText(scen)}</small> : usd(v)}{scen === "now" && c.valueEst ? <small>{estTileTag(c.valueEst)}</small> : null}</span>
+                <span className={s.val}>{soldView ? <>{usd(c.soldFor)}<small>cost {usd(c.cost)}</small></> : scen !== "now" && missingGradeValue(c, scen) ? <small data-missing>{noGradeValueText(scen)}</small> : usd(v)}{scen === "now" && c.valueEst ? <small>{estTileTag(c.valueEst)}</small> : null}</span>
                 <span className={`${s.gainLine} ${tone(g)}`}>{signed(g)}</span>
               </span>
             </button>
@@ -254,7 +254,7 @@ function CountUp({ value, signed: sg = false }: { value: number; signed?: boolea
   const [shown, setShown] = useState(value);
   const from = useRef<number | null>(null); // null = first run: count from zero
   useLayoutEffect(() => {
-    const a = from.current ?? 0, b = value, dur = from.current === null ? 900 : 650;
+    const a = from.current === null ? 0 : from.current, b = value, dur = from.current === null ? 900 : 650;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || a === b) { setShown(b); from.current = b; return; }
     const start = performance.now();
     setShown(a);

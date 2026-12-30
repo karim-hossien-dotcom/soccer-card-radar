@@ -19,7 +19,7 @@ const xml = `<GetOrdersResponse><OrderArray>${[
 test("parseOrders: landed cost per line, paid/cancelled, Total tag not confused with TotalTaxAmount", () => {
   const o = parseOrders(xml);
   assert.equal(o.length, 6);
-  assert.deepEqual(o.map((l) => l.cost), [10.74, 122.67, 320, 12.5, 109.33, 25.26]);
+  assert.deepEqual(o.map((l) => l.cost), [10.74, 122.67, null, null, 109.33, 25.26], "no shipping line yet (cancelled, unpaid): the cost is not known");
   assert.deepEqual(o.map((l) => [l.paid, l.cancelled]), [[true, false], [true, false], [false, true], [false, false], [true, false], [true, false]]);
   assert.equal(o[3].title, "KYLIAN MBAPPÉ 2022-23 TOPPS STADIUM CLUB CHROME /199");
   assert.equal(o[0].orderId, "11-1");
@@ -71,4 +71,33 @@ test("player, sealed, dates", () => {
   assert.deepEqual(cardFromTitle("2014 Panini Prizm World Cup Ronaldo #161 PSA 9 Mint"), { status: "graded", grader: "PSA", grade: "9", year: "2014", printRun: null });
   assert.equal(cardFromTitle("Arda Guler Red Choice 71/85").printRun, 85);
   assert.equal(cardFromTitle("2023/24 Topps Chrome Yamal #64").printRun, null, "season is not a print run");
+});
+
+test("a paid card whose price, shipping or tax is missing, unreadable or not in dollars is reported, never costed", () => {
+  const line = (id: string, amounts: string) =>
+    `<Transaction><CreatedDate>2026-12-20T15:00:00.000Z</CreatedDate><Item><ItemID>${id}</ItemID><Title>SYNTHETIC 2024 Topps Test #1</Title></Item>${amounts}<OrderLineItemID>${id}-1</OrderLineItemID></Transaction>`;
+  const usd = (tag: string, v: string, c = "USD") => `<${tag} currencyID="${c}">${v}</${tag}>`;
+  const price = usd("TransactionPrice", "50.0"), ship = usd("ActualShippingCost", "4.0"), tax = usd("TotalTaxAmount", "1.0");
+  const lines = parseOrders(order("9", "Completed",
+    line("900000000001", price + ship + tax),
+    line("900000000002", price + tax),
+    line("900000000003", price + ship),
+    line("900000000004", price + usd("ActualShippingCost", "abc") + tax),
+    line("900000000005", usd("TransactionPrice", "50.0", "GBP") + ship + tax),
+    line("900000000006", ship + tax),
+  ));
+  const p = plan(lines, new Set(), [], "2026-10-16");
+  assert.deepEqual(p.cards.map((l) => [l.itemId, l.cost]), [["900000000001", 55]]);
+  assert.deepEqual(p.costUnknown.map((l) => l.itemId), ["900000000002", "900000000003", "900000000004", "900000000005", "900000000006"]);
+});
+
+test("an order being cancelled is not a purchase", () => {
+  const paidTx = tx("900000000001", "SYNTHETIC 2024 Topps Test #1", "50.0", "4.0", "1.0", "2026-12-20T15:00:00.000Z");
+  for (const status of ["Cancelled", "CancelPending", "Inactive"]) assert.equal(parseOrders(order("9", status, paidTx))[0].cancelled, true, status);
+});
+
+test("a raw card pitched as a future grade is raw", () => {
+  assert.equal(cardFromTitle("2020 Prizm Salah raw, PSA 10 worthy").status, "raw");
+  assert.equal(cardFromTitle("2020 Prizm Salah PSA 10 candidate").status, "raw");
+  assert.deepEqual([cardFromTitle("2020 Prizm Salah PSA 10 POP 3").status, cardFromTitle("2020 Prizm Salah PSA 10 POP 3").grade], ["graded", "10"]);
 });

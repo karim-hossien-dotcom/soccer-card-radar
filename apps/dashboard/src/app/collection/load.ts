@@ -1,6 +1,6 @@
 import { supabase } from "@soccer-card-radar/db";
 import { splitLedger } from "@/lib/vault-sold";
-import { valueCard, configFromAssumptions, maxBid, maxBidConfigFromAssumptions, type CardStatus, type Decision } from "@soccer-card-radar/shared";
+import { numberOrNull, valueCard, configFromAssumptions, maxBid, maxBidConfigFromAssumptions, type CardStatus, type Decision } from "@soccer-card-radar/shared";
 import { weekOf, toSnapshotRows, changedRows, weeklyTotals, cardTrends, type SnapshotRow, type WeekTotal, type CardTrend } from "./snapshot";
 import { byRecency, vaultComp, maxBidInputs, isSaleComp, isOwnerValue, type VaultComp } from "@/lib/vault-comp";
 import { valueEst, toCompRow, isMissingColumn, COMP_COLS, COMP_COLS_LEGACY, type ValueEst } from "@/lib/value-est";
@@ -49,7 +49,7 @@ export type CollectionCard = {
   committedRef: string | null;
   soldOn: string | null; // R2: date of the newest sale ledger row
   posts: PostLine[]; // R3: queued Instagram posts for this card ("PostQueue" mirror); [] when none or the table is missing
-  ledger: { kind: string; amount: number; occurredOn: string | null; source: string | null }[];
+  ledger: { kind: string; amount: number | null; occurredOn: string | null; source: string | null }[];
 };
 
 export const STALE_DAYS = 14;
@@ -96,11 +96,10 @@ export async function fetchRows(): Promise<RawRows> {
     fetchPosts(),
   ]);
   for (const r of [cards, comps, ledger, assumptions, snapshots, pops]) if (r.error) throw new Error(r.error.message);
-  const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
   return {
     cards: cards.data ?? [], comps: comps.data ?? [], ledger: ledger.data ?? [], assumptions: assumptions.data ?? [], posts,
-    pops: (pops.data ?? []).map((r) => ({ ...r, gemRate: num(r.gemRate) })),
-    snapshots: (snapshots.data ?? []).map((r) => ({ ...r, valueNow: num(r.valueNow), psa10: num(r.psa10), psa9: num(r.psa9), psa8: num(r.psa8), cost: num(r.cost) })),
+    pops: (pops.data ?? []).map((r) => ({ ...r, gemRate: numberOrNull(r.gemRate) })),
+    snapshots: (snapshots.data ?? []).map((r) => ({ ...r, valueNow: numberOrNull(r.valueNow), psa10: numberOrNull(r.psa10), psa9: numberOrNull(r.psa9), psa8: numberOrNull(r.psa8), cost: numberOrNull(r.cost) })),
   } as RawRows;
 }
 
@@ -139,7 +138,7 @@ export function buildCollection(rows: RawRows, now: Date = new Date()): Collecti
   const staleBefore = new Date(now.getTime() - STALE_DAYS * 86400_000).toISOString().slice(0, 10);
   const popBy = new Map<string, PopRow>();
   for (const { cardId, ...p } of rows.pops ?? []) if (!popBy.has(cardId) || popBy.get(cardId)!.asOf < p.asOf) popBy.set(cardId, p);
-  const assumptions = Object.fromEntries(rows.assumptions.map((a) => [a.key, Number(a.value)]));
+  const assumptions = Object.fromEntries(rows.assumptions.map((a) => [a.key, a.value]));
   const cfg = configFromAssumptions(assumptions);
   const bidCfg = maxBidConfigFromAssumptions(assumptions);
   const posts = postsByCard(rows.cards, rows.posts ?? [], now);
@@ -154,7 +153,7 @@ export function buildCollection(rows: RawRows, now: Date = new Date()): Collecti
   for (const l of rows.ledger) {
     if (!l.cardId) continue;
     const list = ledgerBy.get(l.cardId) ?? [];
-    list.push({ kind: l.kind, amount: Number(l.amount), occurredOn: l.occurredOn, source: l.source });
+    list.push({ kind: l.kind, amount: numberOrNull(l.amount), occurredOn: l.occurredOn, source: l.source });
     ledgerBy.set(l.cardId, list);
   }
 

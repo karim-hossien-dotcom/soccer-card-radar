@@ -2,21 +2,31 @@
  * C4: eBay buyer orders -> Vault. Pure functions; IO lives in the route.
  * Read-only towards eBay: GetOrders (OrderRole=Buyer) only lists what was already bought.
  */
+import { numberOrNull } from "@soccer-card-radar/shared";
+
 export type OrderLine = {
   lineItemId: string; orderId: string; itemId: string; title: string;
-  price: number; cost: number; boughtAt: string; paid: boolean; cancelled: boolean;
+  /** null = eBay's price, shipping or tax was missing, unreadable or not in US dollars: never saved as a cost. */
+  cost: number | null; boughtAt: string; paid: boolean; cancelled: boolean;
 };
+/** The only lines that may be written to the Vault. */
+export type PricedLine = OrderLine & { cost: number };
 export type Existing = { amount: number; occurredOn: string | null };
 export type Plan = {
-  cards: OrderLine[];
-  review: OrderLine[];
+  cards: PricedLine[];
+  review: PricedLine[];
   matched: OrderLine[];
+  /** Paid cards whose cost is not known: reported, never written. */
+  costUnknown: OrderLine[];
   /** V2: sealed product (boxes, packs) is never added to the Vault; reported as skipped. */
   skipped: OrderLine[];
 };
 
 const tag = (xml: string, name: string) => xml.match(new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`))?.[1] ?? null;
-const num = (s: string | null) => (s == null ? 0 : Number(s) || 0);
+const usd = (xml: string, name: string) => {
+  const m = xml.match(new RegExp(`<${name}\\s[^>]*currencyID="USD"[^>]*>([^<]*)</${name}>`));
+  return numberOrNull(m?.[1]);
+};
 const unescape = (s: string) => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'");
 const cents = (n: number) => Math.round(n * 100) / 100;
 
@@ -28,14 +38,13 @@ export function parseOrders(xml: string): OrderLine[] {
     const orderId = tag(head, "OrderID") ?? "";
     return [...o.matchAll(/<Transaction>([\s\S]*?)<\/Transaction>/g)].flatMap(([, t]) => {
       const itemId = tag(t, "ItemID");
-      const price = num(tag(t, "TransactionPrice"));
-      if (!itemId || !(price > 0)) return [];
+      if (!itemId) throw new Error(`eBay order ${orderId} has a line with no item number`);
+      const price = usd(t, "TransactionPrice"), shipping = usd(t, "ActualShippingCost"), tax = usd(t, "TotalTaxAmount");
       return [{
         lineItemId: tag(t, "OrderLineItemID") ?? `${itemId}-${tag(t, "TransactionID") ?? ""}`,
         orderId, itemId,
         title: unescape(tag(t, "Title") ?? "").trim(),
-        price,
-        cost: cents(price + num(tag(t, "ActualShippingCost")) + num(tag(t, "TotalTaxAmount"))),
+        cost: price === null || price <= 0 || shipping === null || tax === null ? null : cents(price + shipping + tax),
         boughtAt: tag(t, "CreatedDate") ?? tag(head, "CreatedTime") ?? "",
         paid: status === "Completed",
         cancelled: status === "Cancelled" || status === "CancelPending" || status === "Inactive",
@@ -65,16 +74,18 @@ const DAY = 86_400_000;
  */
 export function plan(lines: OrderLine[], logged: Set<string>, existing: Existing[], logFrom: string): Plan {
   const live = lines.filter((l) => !l.cancelled);
-  const out: Plan = { cards: [], review: [], matched: [], skipped: [] };
+  const out: Plan = { cards: [], review: [], matched: [], costUnknown: [], skipped: [] };
   const pool = existing.filter((e) => e.occurredOn).map((e) => ({ ...e, used: false }));
   for (const l of live) {
     if (!l.paid || !l.boughtAt || logged.has(l.lineItemId) || !isCard(l.title)) continue;
     if (cardFromTitle(l.title).status === "sealed") { out.skipped.push(l); continue; }
+    const cost = l.cost;
+    if (cost === null) { out.costUnknown.push(l); continue; }
     const day = Date.parse(nyDate(l.boughtAt));
-    const hit = pool.find((e) => !e.used && Math.abs(e.amount - l.cost) < 0.01 && Math.abs(Date.parse(e.occurredOn!) - day) <= 3 * DAY);
+    const hit = pool.find((e) => !e.used && Math.abs(e.amount - cost) < 0.01 && Math.abs(Date.parse(e.occurredOn!) - day) <= 3 * DAY);
     if (hit) { hit.used = true; out.matched.push(l); continue; }
-    if (nyDate(l.boughtAt) >= logFrom) out.cards.push(l);
-    else out.review.push(l);
+    if (nyDate(l.boughtAt) >= logFrom) out.cards.push({ ...l, cost });
+    else out.review.push({ ...l, cost });
   }
   return out;
 }
@@ -98,7 +109,9 @@ const SEALED = /\b(sealed|hanger|blaster|hobby box|booster box|mega box|cello|re
 export function cardFromTitle(title: string): { status: "raw" | "graded" | "sealed"; grader: string | null; grade: string | null; year: string | null; printRun: number | null } {
   const year = title.match(/\b(19|20)\d\d(?:[-/]\d{2,4})?\b/)?.[0] ?? null;
   if (SEALED.test(title)) return { status: "sealed", grader: null, grade: null, year, printRun: null };
-  const g = title.match(/\b(PSA|BGS|SGC|CGC|CSG|TAG)\s*(10|\d(?:\.5)?)\b/i);
+  // "raw, PSA 10 worthy" is a raw card with a sales pitch, not a slab.
+  const pitch = /\b(raw|ungraded|worthy|candidate|contender|potential|ready)\b/i.test(title);
+  const g = pitch ? null : title.match(/\b(PSA|BGS|SGC|CGC|CSG|TAG)\s*(10|\d(?:\.5)?)\b/i);
   const run = title.match(/(?:^|[^\d])\d{0,4}\s*\/\s*(\d{1,4})(?!\d)/)?.[1];
   return { status: g ? "graded" : "raw", grader: g ? g[1].toUpperCase() : null, grade: g ? g[2] : null, year, printRun: run && !(year && year.includes("/" + run)) ? Number(run) : null };
 }

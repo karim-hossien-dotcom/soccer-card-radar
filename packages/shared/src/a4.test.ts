@@ -21,7 +21,7 @@ test("refreshPsa: spec cache, images, budget, errors", async () => {
   const log: string[] = [];
   const f = fake({
     "/cert/GetByCertNumber/1": { status: 200, body: { PSACert: { SpecID: 7 } } },
-    "/pop/GetPSASpecPopulation/7": { status: 200, body: { PSAPop: { Total: 100, Grade10: 20, Grade9: 40 } } },
+    "/pop/GetPSASpecPopulation/7": { status: 200, body: { PSAPop: { Total: 100, Auth: 0, Grade10: 20, Grade9: 40 } } },
     "/cert/GetImagesByCertNumber/1": { status: 200, body: [{ IsFrontImage: true, ImageURL: "https://img/1.jpg" }] },
   }, log);
   const r = await refreshPsa(
@@ -49,4 +49,9 @@ test("refreshPsa stops on 429 and bad token", async () => {
   assert.equal(r.pending, 1);
   const r2 = await refreshPsa([{ cardId: "a", cert: "1", specId: 3, needsImage: false }], async () => ({ status: 401, body: null }), 90);
   assert.match(r2.stopped!, /token/);
+});
+
+test("a population with a missing count is unknown, never pop 0", () => {
+  assert.equal(popFromSpec({ PSAPop: { Total: 210, Auth: 10, Grade9: 90 } }), null);
+  assert.equal(popFromSpec({ PSAPop: { Total: 210, Grade10: 50, Grade9: 90 } })?.gemRate, null);
 });

@@ -42,8 +42,10 @@ export const SORT_MISSING = -2e9; // below main's -1e9 (gain with no value), so 
 export const sortKeys = {
   value: (c: ScenarioCard, sc: Scenario) => scenarioValue(c, sc) ?? (missingGradeValue(c, sc) ? SORT_MISSING : -1),
   gain: (c: ScenarioCard, sc: Scenario) => cardGain(c, sc) ?? (missingGradeValue(c, sc) ? SORT_MISSING : -1e9),
-  upside: (c: ScenarioCard, sc: Scenario) =>
-    missingGradeValue(c, sc) ? SORT_MISSING : (scenarioValue(c, sc) ?? 0) - (c.valueNow ?? 0),
+  upside: (c: ScenarioCard, sc: Scenario) => {
+    const v = scenarioValue(c, sc);
+    return missingGradeValue(c, sc) ? SORT_MISSING : v === null || c.valueNow === null ? 0 : v - c.valueNow; // no value now: no upside to claim
+  },
 };
 
 export const cardGain = (c: ScenarioCard, sc: Scenario) => {
@@ -53,14 +55,14 @@ export const cardGain = (c: ScenarioCard, sc: Scenario) => {
 
 /**
  * Value sums every card with a value; cost every card with a cost; gain only cards with both.
- * `missing`: ungraded cards with no value for the Price as grade (always 0 at "now").
+ * `missing`: cards the total leaves out: no value at "now", or ungraded with no value for the Price as grade.
  */
 export function vaultTotals(cards: ScenarioCard[], sc: Scenario) {
   let cost = 0, value = 0, gain = 0, missing = 0;
   for (const c of cards) {
     const v = scenarioValue(c, sc);
     if (v !== null) value += v;
-    else if (missingGradeValue(c, sc)) missing++;
+    else if (sc === "now" || missingGradeValue(c, sc)) missing++;
     if (c.cost !== null) { cost += c.cost; if (v !== null) gain += v - c.cost; }
   }
   return { cost, value, gain, missing };
@@ -90,10 +92,10 @@ export function totalsLabel(t: { selecting: boolean; count: number }, sc: Scenar
   return t.selecting ? `${t.count} selected · ${base}` : base;
 }
 
-/** Hero note under the value: "28 cards with no PSA 10 value"; "" when none are missing or at "now". */
+/** Hero note under the value: "28 cards with no PSA 10 value", "3 cards with no value"; "" when none are missing. */
 export function missingLabel(missing: number, sc: Scenario): string {
-  if (sc === "now" || missing <= 0) return "";
-  return `${missing} ${missing === 1 ? "card" : "cards"} with ${noGradeValueText(sc)}`;
+  if (missing <= 0) return "";
+  return `${missing} ${missing === 1 ? "card" : "cards"} with ${sc === "now" ? "no value" : noGradeValueText(sc)}`;
 }
 
 export const toggleSelection =(sel: readonly string[], id: string): string[] =>

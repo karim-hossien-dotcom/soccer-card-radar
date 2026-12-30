@@ -39,7 +39,7 @@ export async function POST(req: Request) {
   const snipeTargets: PsaTarget[] = (snipe.data ?? [])
     .filter((t) => (t.psaSpecId || t.psaCert) && (t.popAsOf ?? "") < freshSince)
     .map((t) => ({ cardId: SNIPE + t.id, cert: t.psaCert ?? "", specId: t.psaSpecId, needsImage: false }));
-  const upToDate = (cards.data?.length ?? 0) - targets.length;
+  const upToDate = (cards.data ?? []).length - targets.length;
   targets.unshift(...snipeTargets);
 
   const r = await refreshPsa(targets, async (path) => {

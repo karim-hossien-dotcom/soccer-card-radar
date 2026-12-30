@@ -1,5 +1,7 @@
 /** A4: PSA Public API (api.psacard.com/publicapi) — pop + images for graded certs. Pure; IO injected. */
 
+import { numberOrNull } from "./number.ts";
+
 export const PSA_BASE = "https://api.psacard.com/publicapi";
 
 export type PsaPop = { total: number; gem10: number; pop9: number; gemRate: number | null };
@@ -15,14 +17,14 @@ export type PsaRefreshResult = {
   pending: number; // targets not reached
 };
 
-const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : Number(v) || 0);
-
-/** GetPSASpecPopulation -> totals. Gem rate = PSA 10 / graded (excludes Authentic). */
+/** GetPSASpecPopulation -> totals; null when a count is missing (never "pop 0"). Gem rate = PSA 10 / graded (excludes Authentic). */
 export function popFromSpec(body: unknown): PsaPop | null {
   const p = (body as { PSAPop?: Record<string, unknown> } | null)?.PSAPop;
   if (!p) return null;
-  const total = num(p.Total), gem10 = num(p.Grade10), pop9 = num(p.Grade9), graded = total - num(p.Auth);
-  return { total, gem10, pop9, gemRate: graded > 0 ? Math.round((gem10 / graded) * 10_000) / 10_000 : null };
+  const total = numberOrNull(p.Total), gem10 = numberOrNull(p.Grade10), pop9 = numberOrNull(p.Grade9), auth = numberOrNull(p.Auth);
+  if (total === null || gem10 === null || pop9 === null) return null;
+  const graded = auth === null ? null : total - auth;
+  return { total, gem10, pop9, gemRate: graded !== null && graded > 0 ? Math.round((gem10 / graded) * 10_000) / 10_000 : null };
 }
 
 export function specFromCert(body: unknown): number | null {

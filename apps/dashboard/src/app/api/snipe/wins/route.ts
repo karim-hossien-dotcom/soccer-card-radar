@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabase } from "@soccer-card-radar/db";
 import { requireAdmin } from "@/lib/admin";
-import { parseOrders, plan, cardFromTitle, playerFromTitle, nyDate, type OrderLine } from "@/lib/won";
+import { parseOrders, plan, cardFromTitle, playerFromTitle, nyDate, type OrderLine, type PricedLine } from "@/lib/won";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -50,7 +50,7 @@ async function run({ write, days, importIds }: Mode) {
   );
   const known = (c.data ?? []).map((x) => x.player).filter((x): x is string => !!x);
 
-  const describe = (line: OrderLine) => ({ line, f: cardFromTitle(line.title), player: playerFromTitle(line.title, known) });
+  const describe = (line: PricedLine) => ({ line, f: cardFromTitle(line.title), player: playerFromTitle(line.title, known) });
   // Backfill import: only lines that are in the review list right now (paid, not already in the Vault).
   // Sealed product is never in cards or review (plan puts it in p.skipped), so it is never inserted.
   const toWrite = importIds ? p.review.filter((r) => importIds.has(r.lineItemId)).map(describe) : p.cards.map(describe);
@@ -73,6 +73,7 @@ async function run({ write, days, importIds }: Mode) {
     [importIds ? "imported" : "newCards"]: toWrite.map(row),
     alreadyInVault: p.matched.length,
     needsReview: importIds ? undefined : p.review.map((r) => row(describe(r))),
+    costUnknown: p.costUnknown.map((l) => ({ lineItemId: l.lineItemId, date: nyDate(l.boughtAt), title: l.title, reason: "eBay gave no readable US dollar price, shipping or tax: add this card by hand" })),
     skippedSealed: p.skipped.map((l) => ({ lineItemId: l.lineItemId, date: nyDate(l.boughtAt), cost: l.cost, title: l.title, reason: "sealed product: not added to the Vault" })),
   };
 }

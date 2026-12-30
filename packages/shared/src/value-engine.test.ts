@@ -48,3 +48,24 @@ test("no comps and no raw value -> No comps", () => {
   const v = valueCard({ status: "raw", item: "Unknown card", cost: 5, valueUsed: null, comps: {} }, cfg);
   assert.equal(v.decision, "No comps");
 });
+
+const gradeable = { status: "raw" as const, item: "x", cost: 50, valueUsed: 40, comps: { raw: 40, psa9: 500, psa10: 2000 } };
+
+test("a missing grading fee is unknown, not 'Keep raw'", () => {
+  const v = valueCard(gradeable, configFromAssumptions({}));
+  assert.deepEqual([v.net10, v.net9, v.decision], [null, null, "Unknown: grading fee not set"]);
+});
+
+test("an unknown cost gives no profit, not the profit of a free card", () => {
+  const v = valueCard({ ...gradeable, cost: null }, cfg);
+  assert.deepEqual([v.net10, v.net9], [null, null]);
+  assert.equal(v.decision, "Grade: beats raw even at PSA 9", "the call compares with the raw price, not the cost");
+});
+
+test("no raw value: no grade call", () => {
+  assert.equal(valueCard({ ...gradeable, valueUsed: null, comps: { psa9: 500 } }, cfg).decision, "Unknown: no raw value");
+});
+
+test("the raw sale comp, not the card's current value, is what grading has to beat", () => {
+  assert.equal(valueCard({ ...gradeable, valueUsed: 5, comps: { raw: 40, psa9: 60 } }, cfg).decision, "Keep raw");
+});

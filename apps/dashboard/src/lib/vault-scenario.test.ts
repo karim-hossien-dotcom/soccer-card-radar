@@ -43,7 +43,7 @@ test("scenarioValue and vaultTotals equal main at Now, for graded cards and wher
       assert.equal(scenarioValue(c, sc), mainScenarioValue(c, sc), `${c.id} @ ${sc}`);
     }
   }
-  assert.deepEqual(vaultTotals(ALL, "now"), { ...mainTotals(ALL, "now"), missing: 0 });
+  assert.deepEqual(vaultTotals(ALL, "now"), { ...mainTotals(ALL, "now"), missing: 1 });
   const full = [A, B, AT, GRADED, NOCOST];
   for (const sc of SCENARIOS) assert.deepEqual(vaultTotals(full, sc), { ...mainTotals(full, sc), missing: 0 }, `totals @ ${sc}`);
 });
@@ -74,15 +74,15 @@ test("V4: 3 cards, one with no PSA 10 value -> total of the two, 1 missing", () 
   assert.deepEqual(selectionTotals(ALL, ["a", "at", "no10"], "now"), { selecting: true, count: 3, hidden: 0, value: 40 + 100 + 25, cost: 160, gain: 20 - 30 + 15, missing: 0 });
 });
 
-test("V4: missing counts every ungraded card without the grade value, never graded cards or Now", () => {
+test("V4: missing counts every ungraded card without the grade value, never graded cards; at Now, every card with no value", () => {
   assert.equal(vaultTotals(ALL, "10").missing, 2); // no10, nv
   assert.equal(vaultTotals(ALL, "9").missing, 1); // nv
-  assert.equal(vaultTotals(ALL, "now").missing, 0);
+  assert.equal(vaultTotals(ALL, "now").missing, 1);
   assert.equal(vaultTotals([{ ...GRADED, valueNow: null }], "10").missing, 0);
   assert.equal(missingLabel(28, "10"), "28 cards with no PSA 10 value");
   assert.equal(missingLabel(2, "8"), "2 cards with no PSA 8 value");
   assert.equal(missingLabel(0, "10"), "");
-  assert.equal(missingLabel(3, "now"), "");
+  assert.equal(missingLabel(3, "now"), "3 cards with no value");
 });
 
 test("V4 review: only raw and at PSA cards are priced at the grade; sold and sealed keep value now, never missing", () => {

@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { expectedGraded, maxBid, maxBidConfigFromAssumptions, DEFAULT_CONFIG, type MaxBidCard } from "./max-bid.ts";
 
+const FEE = { fee_to_grade_a_raw_in_hand_card: 32.99 };
 const noPop = { popTotal: null, pop9: null, pop10: null };
 // Grade Screen row: 2014 Prizm WC #161 Ronaldo base (raw 25, PSA 9 84, PSA 10 331, pop 6599 / 3981 / 1755).
 const ronaldo161: MaxBidCard = { raw: 25, psa9: 84, psa10: 331, popTotal: 6599, pop9: 3981, pop10: 1755 };
@@ -39,7 +40,18 @@ test("a missing price, or a bid of nothing, is no max bid", () => {
 test("Assumptions override the defaults", () => {
   const cfg = maxBidConfigFromAssumptions({ snipe_sell_fee: 0.1, snipe_target_multiple: 3, snipe_raw_cap: 0.5, fee_to_grade_a_raw_in_hand_card: 25 });
   assert.equal(maxBid(mbappe41, cfg), 66.64); // (249.9 x 0.9 - 25) / 3; cap 69.5
-  assert.equal(maxBid(mbappe41, maxBidConfigFromAssumptions({ snipe_raw_cap: 0.3 })), 41.7);
+  assert.equal(maxBid(mbappe41, maxBidConfigFromAssumptions({ ...FEE, snipe_raw_cap: 0.3 })), 41.7);
   // haircuts of 1 = the workbook row: (141.97 x 0.87 - 32.99) / 2 = 45.26, over the 80% cap of 20
-  assert.equal(maxBid(ronaldo161, maxBidConfigFromAssumptions({ snipe_gem_haircut: 1, snipe_psa9_haircut: 1, snipe_raw_cap: 5 })), 45.26);
+  assert.equal(maxBid(ronaldo161, maxBidConfigFromAssumptions({ ...FEE, snipe_gem_haircut: 1, snipe_psa9_haircut: 1, snipe_raw_cap: 5 })), 45.26);
+});
+
+test("a setting that is missing or makes no sense gives no max bid, never one from a default", () => {
+  assert.equal(maxBid(mbappe41, maxBidConfigFromAssumptions({})), null, "no grading fee");
+  for (const bad of [{ snipe_target_multiple: "x" }, { snipe_target_multiple: 0 }, { snipe_target_multiple: -1 }, { snipe_sell_fee: null }, { snipe_raw_cap: "" }]) {
+    assert.equal(maxBid(mbappe41, maxBidConfigFromAssumptions({ ...FEE, ...bad })), null, JSON.stringify(bad));
+  }
+});
+
+test("impossible pop counts give no max bid", () => {
+  assert.equal(maxBid({ ...mbappe41, popTotal: 10, pop9: 20, pop10: 20 }), null);
 });

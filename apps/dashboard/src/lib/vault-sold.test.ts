@@ -9,10 +9,11 @@ test("sale rows are the sold price, not cost", () => {
   assert.deepEqual(splitLedger([]), { cost: null, soldFor: null });
 });
 
-test("profit and totals; a card with no sale row is counted as missing", () => {
+test("profit and totals; a card without a sale price or a cost is counted as missing, never as $0 paid", () => {
   assert.equal(soldProfit({ cost: 26.58, soldFor: 170 }), 143.42);
-  assert.equal(soldProfit({ cost: null, soldFor: 50 }), 50);
+  assert.equal(soldProfit({ cost: null, soldFor: 50 }), null);
+  assert.equal(soldProfit({ cost: 0, soldFor: 50 }), 50, "a pack pull has a $0 cost row");
   assert.equal(soldProfit({ cost: 10, soldFor: null }), null);
   assert.deepEqual(soldTotals([{ cost: 26.58, soldFor: 170 }, { cost: null, soldFor: 50 }, { cost: 10, soldFor: null }]),
-    { soldFor: 220, cost: 26.58, profit: 193.42, missing: 1 });
+    { soldFor: 170, cost: 26.58, profit: 143.42, missing: 2 });
 });

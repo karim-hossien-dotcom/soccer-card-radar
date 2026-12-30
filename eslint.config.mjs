@@ -19,4 +19,14 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", destructuredArrayIgnorePattern: "^_" }],
     },
   },
+  {
+    files: ["packages/shared/src/**/*.ts", "apps/dashboard/src/app/{api,collection,grading}/**/*.{ts,tsx}", "apps/dashboard/src/lib/{vault*,value*,won,grading,comp-evidence,snapshot}.ts"],
+    ignores: ["**/*.test.ts"],
+    rules: {
+      "no-restricted-syntax": ["error",
+        { selector: "LogicalExpression[operator='??'][right.value=0]:not([left.callee.property.name='get'])", message: "Missing data is not 0. Keep it null and show it as unknown (numberOrNull in packages/shared/src/number.ts)." },
+        { selector: "LogicalExpression[operator='||'][right.value=0]", message: "Missing or unreadable data is not 0. Use numberOrNull (packages/shared/src/number.ts) and handle null." },
+      ],
+    },
+  },
 );

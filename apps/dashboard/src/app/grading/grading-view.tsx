@@ -77,7 +77,7 @@ export default function GradingView({ open, back, backTotals: t, vault, checks }
                 <table className="sheet" aria-label={`Cards in ${x.id}`}>
                   <thead><tr><th>Card</th><th className="num">Cost</th><th className="num">PSA 9</th><th className="num">PSA 10</th><th className={`num ${s.hideM}`}>Net at 9</th></tr></thead>
                   <tbody>
-                    {x.cards.sort((a, b) => (b.psa10 ?? 0) - (a.psa10 ?? 0)).map((c) => (
+                    {x.cards.sort((a, b) => (b.psa10 ?? -1) - (a.psa10 ?? -1)).map((c) => (
                       <tr key={c.id}>
                         <td><span className={s.player}>{c.player}</span><div className={s.card}>{c.item}</div></td>
                         <td className="num">{usd(c.cost, 2)}</td>
