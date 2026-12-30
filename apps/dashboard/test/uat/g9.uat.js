@@ -1,5 +1,5 @@
 // G9b UAT: phone flash for the side-light steps, with a mocked camera (canvas stream), torch present and absent.
-// Run against fixtures: COLLECTION_FIXTURE=test/fixtures/collection.json next dev --port 3100; then node test/uat/g9.uat.js
+// Run against fixtures: COLLECTION_FIXTURE=test/uat/fixtures/r2-collection.json next dev --port 3100; then node test/uat/g9.uat.js
 // Screenshots go to $SHOTS (default /tmp/uat/shots).
 const { chromium } = require('playwright');
 const fs = require('fs');

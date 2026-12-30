@@ -85,14 +85,8 @@ want, free it up at dashboard.ngrok.com → Domains.
 
 ## What's NOT in this deploy (and why)
 
-- **The Python curl-cffi scraper** — Render's Node runtime doesn't include
-  Python, so `/api/sold-scan` won't have access to `python3` in the
-  container. It'll return a clean error if invoked in production.
-  Run sold-scans locally (`pnpm dev` → POST to localhost). The production
-  service is just for serving the UI + the eBay webhook receiver.
 - **A custom domain** — Render gives you `*.onrender.com` for free. Add
   your own domain later in the dashboard if/when needed.
-- **Auto-cron the sold-scan** — separate work; not enabled by this deploy.
 
 ## Free-tier caveats
 

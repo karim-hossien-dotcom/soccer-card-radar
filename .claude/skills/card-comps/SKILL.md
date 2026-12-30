@@ -84,9 +84,12 @@ for redo, then stay "open" in the report (first line Incomplete: N open). Only v
    grade, with source, method and the date of its newest kept sale) and `reason` (required when the value moves more than 50%).
 2. Run `pnpm -s --filter @soccer-card-radar/shared comp-guard <input.json>` from a repo checkout. Exit 1 = not written:
    fix and retry, or record it as an open item. Exit 2 = bad input.
-3. Only on exit 0: INSERT the CardComp row, then INSERT one "CompSale" row per sale for that comp id (date, price, title,
-   source ebay|cardladder|psa_apr, url, kept, rejectReason = comp-guard code: card, parallel_word, auto_mismatch,
-   grade_mismatch, lot, own_sale, sale_age; or unclear when the photo/title can't settle it). Rejected sales are stored too.
+3. INSERT a "ProposedComp" row (runId, the proposed fields, `sales` with every kept and rejected sale, guardOk, guardErrors).
+   The checker sets status approved or rejected; `select * from apply_proposed_comps('<runId>')` writes the approved ones to
+   CardComp and CompSale. Never insert a price into CardComp yourself: the database refuses it (migration 20261230b), and
+   "applyError" on a failed row names the fix. A price the guard refused but the checker or Karim accepts carries
+   exceptionReason (what was checked and how) and exceptionBy ('checker' or 'karim'). Sales `source` is
+   ebay|cardladder|psa_apr; `rejectReason` is a comp-guard code, or unclear when the photo or title can't settle it.
 4. Open items: for each item still open at the end, upsert into "OpenItem" (job, cardId, title, reason) with
    `on conflict (job, "cardId", title) where "closedAt" is null do update set "lastSeen" = now(), reason = excluded.reason`;
    for each item from an earlier run that this run resolved, set closedAt = now() and closedHow (one line: what fixed it).

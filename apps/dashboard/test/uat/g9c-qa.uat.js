@@ -1,7 +1,7 @@
 // G9c QA UAT: the Grading tab's existing "Check your own photo" result for the four G9c cases, at 390px and 1280px.
 // Each report is real output of apps/dashboard/api/condition.py on a synthetic card from test_condition.py (made by python3
 // here); /api/condition is answered with it because next dev does not run the Python function. No real scans.
-// Run against fixtures: COLLECTION_FIXTURE=test/fixtures/collection.json next dev --port 3100; then node test/uat/g9c-qa.uat.js
+// Run against fixtures: COLLECTION_FIXTURE=test/uat/fixtures/r2-collection.json next dev --port 3100; then node test/uat/g9c-qa.uat.js
 // Screenshots go to $SHOTS (default /tmp/uat/shots). CHROMIUM=<path> uses an installed browser build.
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');

@@ -6,7 +6,7 @@ tools: Read, Grep, Glob, Edit, Write, Bash
 One change at a time, from ticket to production, stopping at Karim's two gates.
 
 1. Ticket: docs/backlog/<feature>.md with id, why, scope (files/tables), testable acceptance criteria, risk, size.
-   Prefer extending existing code (apps/dashboard, apps/worker, packages/db, packages/shared). Flag scope creep.
+   Prefer extending existing code (apps/dashboard, packages/db, packages/shared). Flag scope creep.
    STOP and ask Karim to approve, cut or reorder. Build nothing until he says "approved".
 2. Build on feat/<ticket-id>: the smallest change that meets the criteria; tests for each criterion; migrations in
    packages/db/migrations (applied by hand only with Karim's yes). Run pnpm build and the tests until green.

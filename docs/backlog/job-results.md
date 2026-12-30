@@ -26,7 +26,7 @@ Fixed (f71c991, review(J)):
   under the status line (latest-runs.tsx:23-24). job-runs.ts `summaryBody()` drops that first line when it agrees with
   status/openCount, keeps it when it disagrees (mismatch stays visible). Unit test added; UAT checks "Complete" appears once
   and Players no longer repeats "Incomplete: 2 items open".
-- Important, J3 UAT: docs/backlog/uat/J3/vault-deeplink-{1280,390}.png showed the Salah drawer with real cost basis $800,
+- Important, J3 UAT: docs/backlog/uat/J3/vault-deeplink-{1280,390}.png showed the Salah drawer with a real cost basis,
   ledger purchase and the "CL cost vs CSV My Cost" note (test/fixtures/collection.json = live rows, see B1 note). Removed;
   j3.uat.js no longer screenshots the drawer (J2 is still asserted). Synthetic Salah value 800 -> 700 so the home screenshots
   no longer echo his real cost; other synthetic from/to numbers checked against the fixture ledger: none match a real cost.

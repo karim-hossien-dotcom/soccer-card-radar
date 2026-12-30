@@ -1,7 +1,7 @@
 // G9c UAT: evidence crops next to look flags in the Grading tab's existing "Check your own photo" result (390px).
 // The report is real output of apps/dashboard/api/condition.py on a synthetic card (edge specks + a white corner),
 // made by python3 here; /api/condition is answered with it (next dev does not run the Python function). No real scans.
-// Run against fixtures: COLLECTION_FIXTURE=test/fixtures/collection.json next dev --port 3100; then node test/uat/g9c.uat.js
+// Run against fixtures: COLLECTION_FIXTURE=test/uat/fixtures/r2-collection.json next dev --port 3100; then node test/uat/g9c.uat.js
 // Screenshots go to $SHOTS (default /tmp/uat/shots). CHROMIUM=<path> uses an installed browser build.
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');

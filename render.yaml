@@ -6,16 +6,6 @@
 #      all workspace deps frozen-lockfile, then `turbo build` produces the
 #      dashboard's .next output.
 #   3. Starts the Next.js server bound to whatever PORT Render assigns.
-#
-# Python scraper (/api/sold-scan) NOTE:
-#   The Browse API + eBay account-deletion + UI all work on Node alone.
-#   `/api/sold-scan` spawns python3 + curl-cffi as a subprocess — that needs
-#   Python installed on the container. Render's default Node runtime does
-#   NOT include Python. If sold-scan must run in production, switch this
-#   service from `runtime: node` to `runtime: docker` and use a custom
-#   Dockerfile (template in `infra/Dockerfile`). For now, scraper runs
-#   locally only; the production endpoint will return a clean "scraper
-#   unavailable" error if invoked.
 
 services:
   - type: web
@@ -47,11 +37,6 @@ services:
       - key: EBAY_DEV_ID
         sync: false
       - key: EBAY_USER_TOKEN
-        sync: false
-      # Optional — enables Apify paid fallback in /api/sold-scan when present.
-      # Without it, sold-scan runs free-scraper-only (no-op in production
-      # until the service is moved to a Docker runtime with Python installed).
-      - key: APIFY_API_TOKEN
         sync: false
       # A4: guards the write routes (/api/comps, /api/psa-refresh). The app has no login; pick a long random value.
       - key: ADMIN_TOKEN
