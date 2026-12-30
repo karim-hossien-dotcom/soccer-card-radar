@@ -69,8 +69,8 @@ export default function GradingView({ open, back, backTotals: t, vault, checks }
               <div><span className={s.chev}>▶</span> <b>{x.grader} {x.id}</b> <span className="muted">{x.serviceLevel ?? ""}</span><span className={s.small}>{x.status ?? "—"}{x.arrivedOn ? `, arrived ${x.arrivedOn}` : ""}{x.estComplete ? `, est. ${x.estComplete}` : ""}</span></div>
               <div><span className={s.lbl}>Cards</span><span className={s.fig}>{x.cards.length}</span></div>
               <div><span className={s.lbl}>Cost in</span><span className={s.fig}>{usd(x.cost)}</span></div>
-              <div><span className={s.lbl}>If all PSA 9</span><span className={s.fig}>{usd(x.if9)}</span>{x.priced < x.cards.length && <span className={s.small}>{x.priced} of {x.cards.length} priced</span>}</div>
-              <div><span className={s.lbl}>If all PSA 10</span><span className={s.fig}>{usd(x.if10)}</span></div>
+              <div><span className={s.lbl}>If all PSA 9</span><span className={s.fig}>{usd(x.if9)}</span>{x.priced9 < x.cards.length && <span className={s.small}>{x.priced9} of {x.cards.length} priced</span>}</div>
+              <div><span className={s.lbl}>If all PSA 10</span><span className={s.fig}>{usd(x.if10)}</span>{x.priced10 < x.cards.length && <span className={s.small}>{x.priced10} of {x.cards.length} priced</span>}</div>
             </summary>
             {x.cards.length > 0 ? (
               <div className="sheet-wrap">

@@ -92,7 +92,7 @@ export async function fetchRows(): Promise<RawRows> {
     fetchAll((a, b) => supabase.from("LedgerEntry").select('"cardId", kind, amount, "occurredOn", source').order("id").range(a, b)),
     supabase.from("Assumption").select("key, value"),
     fetchAll((a, b) => supabase.from("CardValueSnapshot").select('"cardId", week, status, "valueNow", psa10, psa9, psa8, cost').gte("week", since).order("cardId").order("week").range(a, b)),
-    supabase.from("CardPop").select('"cardId", "asOf", total, gem10, pop9, "gemRate", source'),
+    fetchAll((from, to) => supabase.from("CardPop").select('"cardId", "asOf", total, gem10, pop9, "gemRate", source').order("cardId").order("asOf").range(from, to)),
     fetchPosts(),
   ]);
   for (const r of [cards, comps, ledger, assumptions, snapshots, pops]) if (r.error) throw new Error(r.error.message);

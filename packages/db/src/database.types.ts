@@ -710,6 +710,8 @@ export interface Database {
       };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      add_ebay_purchase: { Args: { p_card: Json; p_amount: number; p_on: string; p_ref: string }; Returns: string | null };
+    };
   };
 }

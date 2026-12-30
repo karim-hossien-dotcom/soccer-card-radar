@@ -59,3 +59,9 @@ test("a database error stops the page instead of showing an empty or partial Vau
     await assert.rejects(loadCollection(NOW), new RegExp(`${table} is down`));
   }
 });
+
+test("the newest PSA count is used even when there are more than 1,000 counts", async () => {
+  const pop = (asOf: string, total: number, cardId = "a") => ({ cardId, asOf, total, gem10: 1, pop9: 1, gemRate: null, source: "psa_api" });
+  fakeDb({ Card: [card({})], LedgerEntry: [paid("1")], Assumption: FEE, CardPop: [pop("2026-11-01", 10), ...Array.from({ length: 999 }, () => pop("2026-11-01", 1, "b")), pop("2026-12-20", 500)] });
+  assert.equal((await loadCollection(NOW)).cards[0].pop?.total, 500);
+});

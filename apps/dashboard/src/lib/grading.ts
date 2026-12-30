@@ -10,7 +10,7 @@ export type Submission = {
   id: string; subNumber: string | null; grader: string; serviceLevel: string | null; feePerCard: number | null;
   status: string | null; arrivedOn: string | null; estComplete: string | null;
 };
-export type OpenSub = Submission & { cards: GCard[]; cost: number | null; if9: number; if10: number; priced: number };
+export type OpenSub = Submission & { cards: GCard[]; cost: number | null; if9: number; if10: number; priced9: number; priced10: number };
 export type BackCard = GCard & { gain: number | null; cracked: boolean };
 export type Grading = {
   open: OpenSub[];
@@ -29,7 +29,7 @@ export function buildGrading(cards: GCard[], subs: Submission[]): Grading {
     .filter((s) => !DONE.test(s.status ?? "") || atPsa.some((c) => c.submissionId === s.id))
     .map((s) => {
       const list = atPsa.filter((c) => c.submissionId === s.id);
-      return { ...s, cards: list, cost: list.some((c) => c.cost === null) ? null : sum(list.map((c) => c.cost)), if9: sum(list.map((c) => c.psa9)), if10: sum(list.map((c) => c.psa10)), priced: list.filter((c) => c.psa9 !== null).length };
+      return { ...s, cards: list, cost: list.some((c) => c.cost === null) ? null : sum(list.map((c) => c.cost)), if9: sum(list.map((c) => c.psa9)), if10: sum(list.map((c) => c.psa10)), priced9: list.filter((c) => c.psa9 !== null).length, priced10: list.filter((c) => c.psa10 !== null).length };
     })
     // An order with nothing left at PSA is done once any of its cards is back, whatever its status says.
     .filter((s) => s.cards.length > 0 || (!DONE.test(s.status ?? "") && !cards.some((c) => c.submissionId === s.id)))

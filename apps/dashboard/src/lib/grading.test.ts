@@ -12,7 +12,7 @@ test("buildGrading: open subs carry their at-PSA cards and totals; completed sub
   const g = buildGrading(
     [
       card({ id: "a", status: "at_grader", submissionId: "1", cost: 30, psa9: 50, psa10: 120 }),
-      card({ id: "b", status: "at_grader", submissionId: "1", cost: 20.5, psa9: null, psa10: null }),
+      card({ id: "b", status: "at_grader", submissionId: "1", cost: 20.5, psa9: 40, psa10: null }),
       card({ id: "c", status: "graded", submissionId: "2", gradeLabel: "PSA 10", cost: 100, valueNow: 300 }),
       card({ id: "d", status: "raw", submissionId: "2", cost: 258.33, valueNow: 228 }),
     ],
@@ -21,8 +21,9 @@ test("buildGrading: open subs carry their at-PSA cards and totals; completed sub
   assert.deepEqual(g.open.map((s) => s.id), ["1", "3"]);
   assert.equal(g.open[0].cards.length, 2);
   assert.equal(g.open[0].cost, 50.5);
-  assert.equal(g.open[0].if9, 50);
-  assert.equal(g.open[0].priced, 1);
+  assert.equal(g.open[0].if9, 90);
+  assert.equal(g.open[0].priced9, 2);
+  assert.equal(g.open[0].priced10, 1);
   assert.deepEqual(g.back.map((c) => [c.id, c.cracked, c.gain]), [["c", false, 200], ["d", true, -30.33]]);
   assert.deepEqual(g.backTotals.grades, [["PSA 10", 1], ["Cracked", 1]]);
   assert.equal(g.backTotals.gain, 169.67);

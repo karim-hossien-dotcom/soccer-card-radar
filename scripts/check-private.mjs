@@ -24,15 +24,15 @@ for (const f of files) {
     let rows = 0;
     try { ledgerRows(JSON.parse(text), () => rows++); } catch { /* not JSON data */ }
     if (rows) found.push(`${f}: ${rows} purchase or fee rows`);
-  } else if (/insert\s+into\s+"?LedgerEntry/i.test(text)) found.push(`${f}: inserts ledger rows`);
+  } else if (/(insert\s+into|copy)\s+"?LedgerEntry/i.test(text) && /\d\.\d{2}\b/.test(text)) found.push(`${f}: writes ledger rows with amounts`);
   let cols = [];
   text.split("\n").forEach((line, i) => {
-    if (/\.(md|txt)$/.test(f) && /cost basis[^.|]{0,20}\$\d/i.test(line)) found.push(`${f}:${i + 1}: a cost basis with an amount`);
+    if (/\.(md|txt)$/.test(f) && /(cost basis|\b(i|he|karim) paid)[^.|]{0,20}\$\d/i.test(line)) found.push(`${f}:${i + 1}: what was paid, with an amount`);
     const cells = line.includes("|") ? line.split("|") : f.endsWith(".csv") ? line.split(",") : null;
     if (!cells) { cols = []; return; }
-    const head = cells.flatMap((c, k) => (/^\W*(my |his |total |real )?(cost|paid|purchase|purchase price|price paid|cost basis|max bid)( now)?\W*$/i.test(c) ? [k] : []));
+    const head = cells.flatMap((c, k) => (/^\W*(my |his |total |real )?(cost|paid|purchase|purchase price|price paid|cost basis|max bid)( now)?([ _(]*usd\)?)?\W*$/i.test(c) ? [k] : []));
     if (head.length) cols = head;
-    else if (cols.some((k) => /^\W*\$?\d[\d,]*(\.\d+)?(\s*\(.*\))?[\s*?_]*$/.test(cells[k] ?? ""))) found.push(`${f}:${i + 1}: an amount in a cost column`);
+    else if (cols.some((k) => /^\W*(usd )?\$?\d[\d,]*(\.\d+)?(\s*(\(.*\)|\+.*))?[\s*?_]*$/i.test(cells[k] ?? ""))) found.push(`${f}:${i + 1}: an amount in a cost column`);
   });
 }
 

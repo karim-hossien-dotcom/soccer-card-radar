@@ -20,7 +20,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["packages/shared/src/**/*.ts", "apps/dashboard/src/app/{api,collection,grading}/**/*.{ts,tsx}", "apps/dashboard/src/lib/{vault*,value*,won,grading,comp-evidence,snapshot}.ts"],
+    files: ["packages/shared/src/**/*.ts", "apps/dashboard/src/app/{api,collection,grading,snipe}/**/*.{ts,tsx}", "apps/dashboard/src/lib/{vault*,value*,won,grading,comp-evidence,snapshot}.ts"],
     ignores: ["**/*.test.ts"],
     rules: {
       "no-restricted-syntax": ["error",

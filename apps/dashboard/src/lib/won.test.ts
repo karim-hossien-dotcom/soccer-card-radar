@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { parseOrders, plan, cardFromTitle, playerFromTitle, nyDate, isCard } from "./won.ts";
 
 const tx = (item: string, title: string, price: string, ship: string | null, tax: string, created: string) =>
-  `<Transaction><CreatedDate>${created}</CreatedDate><Item><ItemID>${item}</ItemID><Title>${title}</Title></Item><TransactionPrice currencyID="USD">${price}</TransactionPrice>${ship ? `<ActualShippingCost currencyID="USD">${ship}</ActualShippingCost>` : ""}<Taxes><TotalTaxAmount currencyID="USD">${tax}</TotalTaxAmount></Taxes><OrderLineItemID>${item}-1</OrderLineItemID></Transaction>`;
+  `<Transaction><CreatedDate>${created}</CreatedDate><Item><ItemID>${item}</ItemID><Title>${title}</Title></Item><TransactionPrice currencyID="USD">${price}</TransactionPrice>${ship ? `<ActualShippingCost currencyID="USD">${ship}</ActualShippingCost>` : ""}<Taxes><TotalTaxAmount currencyID="USD">${tax}</TotalTaxAmount></Taxes><QuantityPurchased>1</QuantityPurchased><OrderLineItemID>${item}-1</OrderLineItemID></Transaction>`;
 const order = (id: string, status: string, ...t: string[]) =>
   `<Order><OrderID>${id}</OrderID><OrderStatus>${status}</OrderStatus><Total currencyID="USD">999</Total><TransactionArray>${t.join("")}</TransactionArray></Order>`;
 const xml = `<GetOrdersResponse><OrderArray>${[
@@ -75,7 +75,7 @@ test("player, sealed, dates", () => {
 
 test("a paid card whose price, shipping or tax is missing, unreadable or not in dollars is reported, never costed", () => {
   const line = (id: string, amounts: string) =>
-    `<Transaction><CreatedDate>2026-12-20T15:00:00.000Z</CreatedDate><Item><ItemID>${id}</ItemID><Title>SYNTHETIC 2024 Topps Test #1</Title></Item>${amounts}<OrderLineItemID>${id}-1</OrderLineItemID></Transaction>`;
+    `<Transaction><CreatedDate>2026-12-20T15:00:00.000Z</CreatedDate><Item><ItemID>${id}</ItemID><Title>SYNTHETIC 2024 Topps Test #1</Title></Item>${amounts}<QuantityPurchased>1</QuantityPurchased><OrderLineItemID>${id}-1</OrderLineItemID></Transaction>`;
   const usd = (tag: string, v: string, c = "USD") => `<${tag} currencyID="${c}">${v}</${tag}>`;
   const price = usd("TransactionPrice", "50.0"), ship = usd("ActualShippingCost", "4.0"), tax = usd("TotalTaxAmount", "1.0");
   const lines = parseOrders(order("9", "Completed",

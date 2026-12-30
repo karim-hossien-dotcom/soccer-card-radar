@@ -130,3 +130,22 @@ test("PC4 re-check 1: a superseded multiplier leaves the grade with no value; on
     assert.equal(vaultComp([mult10, bgs, owner], "PSA 10"), owner);
   }
 });
+
+test("same day: an exact sale beats a Card Ladder value and a no-market marker; the later of two sale values wins", () => {
+  const at = (id: number, price: number | null, method: string, source: string): VaultComp => ({ id, grade: "PSA 9", price, method, source, asOf: "2026-12-28" });
+  const cl = at(1, 347, "cl_value", "cardladder_value"), idx = at(2, 365, "index_adjusted", "estimate"), none = at(3, null, "no_market", "no_market"), med = at(4, 120, "median", "ebay");
+  assert.equal(vaultComp([cl, idx], "PSA 9")?.price, 365);
+  assert.equal(vaultComp([none, idx], "PSA 9")?.price, 365);
+  assert.equal(vaultComp([none, med], "PSA 9")?.price, 120);
+  assert.equal(vaultComp([none, cl], "PSA 9")?.price, 347);
+  assert.equal(vaultComp([at(5, 100, "median", "cardladder"), at(6, 120, "median", "ebay")], "PSA 9")?.price, 120);
+});
+
+test("a Card Ladder value never feeds a max bid (Karim, Dec 28 2026)", () => {
+  const comps: VaultComp[] = [
+    { grade: "raw", price: 100, method: "median", source: "ebay", asOf: "2026-12-28" },
+    { grade: "PSA 9", price: 300, method: "cl_value", source: "cardladder_value", asOf: "2026-12-28" },
+    { grade: "PSA 10", price: 900, method: "median", source: "ebay", asOf: "2026-12-28" },
+  ];
+  assert.deepEqual(maxBidInputs(comps), { raw: 100, psa9: null, psa10: 900 });
+});

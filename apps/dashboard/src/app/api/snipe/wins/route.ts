@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabase } from "@soccer-card-radar/db";
 import { requireAdmin } from "@/lib/admin";
+import { fetchAll } from "@/lib/fetch-all";
 import { parseOrders, plan, cardFromTitle, playerFromTitle, nyDate, type OrderLine, type PricedLine } from "@/lib/won";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +37,7 @@ type Mode = { write: boolean; days: number; importIds?: Set<string> };
 async function run({ write, days, importIds }: Mode) {
   const lines = await orders(days);
   const [l, c] = await Promise.all([
-    supabase.from("LedgerEntry").select('ref, amount, "occurredOn"').eq("source", "ebay").eq("kind", "purchase"),
+    fetchAll((from, to) => supabase.from("LedgerEntry").select('ref, amount, "occurredOn"').eq("source", "ebay").eq("kind", "purchase").order("id").range(from, to)),
     supabase.from("Card").select("player"),
   ]);
   for (const r of [l, c]) if (r.error) throw new Error(r.error.message);
@@ -57,18 +58,15 @@ async function run({ write, days, importIds }: Mode) {
 
   if (write) {
     for (const { line, f, player } of toWrite) {
-      const card = await supabase.from("Card").insert({
-        status: f.status, item: line.title, player, year: f.year, printRun: f.printRun,
-        grader: f.grader, grade: f.grade, qty: 1, dateAdded: nyDate(line.boughtAt),
-        notes: `Added from eBay order ${line.orderId}, item ${line.itemId}. Cost = price + shipping + tax.`,
-      }).select("id").single();
-      if (card.error) throw new Error(card.error.message);
-      const led = await supabase.from("LedgerEntry").insert({ cardId: card.data.id, kind: "purchase", amount: line.cost, occurredOn: nyDate(line.boughtAt), source: "ebay", ref: line.lineItemId });
-      if (led.error) {
-        // A card without its cost would look free, and the next run would add it again: take it back out.
-        const undo = await supabase.from("Card").delete().eq("id", card.data.id);
-        throw new Error(undo.error ? `${led.error.message}; card ${card.data.id} was added without its cost and could not be removed: ${undo.error.message}` : led.error.message);
-      }
+      const saved = await supabase.rpc("add_ebay_purchase", {
+        p_card: {
+          status: f.status, item: line.title, player, year: f.year, printRun: f.printRun,
+          grader: f.grader, grade: f.grade, qty: 1, dateAdded: nyDate(line.boughtAt),
+          notes: `Added from eBay order ${line.orderId}, item ${line.itemId}. Cost = price + shipping + tax.`,
+        },
+        p_amount: line.cost, p_on: nyDate(line.boughtAt), p_ref: line.lineItemId,
+      });
+      if (saved.error) throw new Error(saved.error.message);
     }
   }
   const row = (x: ReturnType<typeof describe>) => ({ lineItemId: x.line.lineItemId, date: nyDate(x.line.boughtAt), cost: x.line.cost, player: x.player, status: x.f.status, title: x.line.title });
@@ -77,7 +75,7 @@ async function run({ write, days, importIds }: Mode) {
     [importIds ? "imported" : "newCards"]: toWrite.map(row),
     alreadyInVault: p.matched.length,
     needsReview: importIds ? undefined : p.review.map((r) => row(describe(r))),
-    costUnknown: p.costUnknown.map((l) => ({ lineItemId: l.lineItemId, date: nyDate(l.boughtAt), title: l.title, reason: "eBay gave no readable US dollar price, shipping or tax: add this card by hand" })),
+    costUnknown: p.costUnknown.map((l) => ({ lineItemId: l.lineItemId, date: nyDate(l.boughtAt), title: l.title, reason: "eBay gave no readable US dollar price, shipping or tax for one card, or the line holds several copies: add it by hand" })),
     skippedSealed: p.skipped.map((l) => ({ lineItemId: l.lineItemId, date: nyDate(l.boughtAt), cost: l.cost, title: l.title, reason: "sealed product: not added to the Vault" })),
   };
 }

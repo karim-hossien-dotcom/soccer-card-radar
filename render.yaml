@@ -25,7 +25,7 @@ services:
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
-        value: 20
+        value: 24
       - key: NEXT_PUBLIC_SUPABASE_URL
         sync: false        # paste value in Render dashboard (don't commit it)
       - key: SUPABASE_SERVICE_ROLE_KEY

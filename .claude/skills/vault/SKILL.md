@@ -24,8 +24,9 @@ eBay and Veriswap both read). Supabase project zsubyufjenapkgkwpqzv. Values foll
 ## Pricing
 - Values (card-comps skill, Karim Dec 9 2026): 90-day median of the exact card in that grade; else its newest sale in
   that grade (max 24 months) index-adjusted (`index_adjusted`); else, PSA 10 / PSA 9 only and only while the card has no
-  graded sale in 24 months, raw comp x 5 / x 2 (`grade_multiplier`); else "no market". The CL value is not a number.
-- Each grade from its own sales, except the multiplier rule. Run comp-guard, write CardComp + CompSale, track OpenItem.
+  graded sale in 24 months, raw comp x 5 / x 2 (`grade_multiplier`); else the Card Ladder value (rule 4, Dec 28 2026);
+  else "no market".
+- Each grade from its own sales, except the multiplier rule. Run comp-guard, write through ProposedComp (card-comps skill, "Writing a value"), track OpenItem.
 - Weekly: the Sunday prices job does the full run; the checker's Monday 7:13 AM audit re-checks it.
 
 ## Photos and grading

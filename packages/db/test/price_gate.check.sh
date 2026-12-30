@@ -67,5 +67,30 @@ N4="$(sale 2026-10-20 66.71),$(sale 2026-10-25 71),$(sale 2026-11-15 132.5),$(sa
 want "a median that leaves out an on-file sale is refused when it moves the price" "*with them the median is \$71.00, not \$101.75*" "$(propose 101.75 4 cardladder median "[$N4]" true)"
 want "the same median with that sale listed as a lot is applied" "applied" "$(propose 101.75 4 cardladder median "[$N4,$(sale 2026-11-11 62.50 lot)]" true)"
 want "a left-out sale that barely moves the median does not block" "applied" "$(propose 64 1 cardladder single "[$(sale 2026-11-18 64)]" true)"
+# What an independent review got past the first version (Dec 30 2026).
+fresh() { q -c "alter table \"CardComp\" disable trigger user; update \"ProposedComp\" set \"appliedCompId\"=null; delete from \"CardComp\"; alter table \"CardComp\" enable trigger user" >/dev/null || bad "fresh"; }
+fresh
+want "an average is refused" "*is not one of median*" "$(propose 110 2 ebay mean "[$A,$B]" true)"
+want "'Median' with a capital does not skip the arithmetic" "*is not one of median*" "$(propose 9999 2 ebay Median "[$A,$B]" true)"
+want "a sale older than 24 months is refused" "*older than 24 months*" "$(propose 100 1 estimate index_adjusted "[$(sale 2020-12-29 100)]" true)"
+want "index_adjusted from two sales is refused" "*exactly one kept sale*" "$(propose 100 2 estimate index_adjusted "[$(sale 2026-08-02 100),$(sale 2026-07-02 90)]" true)"
+want "the multiplier is applied to a card with no graded sale" "applied" "$(propose 40 0 estimate grade_multiplier "[]" true)"
+fresh
+want "a real sale" "applied" "$(propose 100 1 cardladder single "[$(sale 2026-11-25 100)]" true)"
+want "the multiplier is refused once a graded sale is on file" "*graded sale is on file*" "$(propose 5000 0 estimate grade_multiplier "[]" true)"
+q -c "insert into \"CompSale\" (\"compId\",date,price,title,source,kept,\"rejectReason\") select id,'2026-06-03',77,'t','cardladder',false,'sale_age' from \"CardComp\" limit 1; delete from \"CompSale\" where date > '2026-06-03'" >/dev/null || bad "setup 3"
+want "one sale dated a day apart by two sources is not a newer sale" "applied" "$(propose 80 1 estimate index_adjusted "[$(sale 2026-06-02 77)]" true)"
+want "an unclear sale is let past with a named exception" "applied" "$(propose 50 1 psa_apr single "[$(sale 2026-11-20 50),$(sale 2026-11-25 100 unclear)]" true "'photo of the Nov 25 sale shows another serial'" "'checker'")"
+fresh
+P="(\"runId\",\"cardId\",grade,price,\"sampleSize\",source,method,\"asOf\",sales,\"guardOk\",status)"
+row() { q -c "insert into \"ProposedComp\" $P values ('$1',$C,'PSA 9',$2,1,'ebay','single','2026-12-01','[$(sale 2026-11-20 "$2")]',true,'$3')" >/dev/null; }
+row day1 100 approved; row day2 120 approved; row no 150 rejected
+q -c "select apply_proposed_comps('day1'); select apply_proposed_comps('day2')" >/dev/null
+want "a correction on the same day replaces the price and its sales" "120.00|1|120.00" "$(q -c "select c.price, count(*), min(s.price) from \"CardComp\" c join \"CompSale\" s on s.\"compId\"=c.id group by c.id, c.price")"
+direct() { q -c "$1" 2>&1; }
+want "a rejected proposal cannot be written" "*not approved*" "$(direct "insert into \"CardComp\" (\"cardId\",grade,price,\"sampleSize\",source,method,\"asOf\",\"proposedId\") select \"cardId\",grade,price,\"sampleSize\",source,method,\"asOf\",id from \"ProposedComp\" where \"runId\"='no'")"
+want "a price cannot be changed afterwards" "*does not match proposal*" "$(direct "update \"CardComp\" set price=999")"
+q -c "insert into \"Card\" (id, status, item) values ('00000000-0000-0000-0000-000000000002', 'graded', 'Another card')" >/dev/null
+want "a price cannot be moved to another card" "*does not match proposal*" "$(direct "update \"CardComp\" set \"cardId\"='00000000-0000-0000-0000-000000000002'")"
 psql "$PGURL" -qc 'drop database price_gate_check' >/dev/null
 exit $fail

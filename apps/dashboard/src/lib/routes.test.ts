@@ -33,9 +33,9 @@ test("every write route refuses a request from another site before it touches th
 });
 
 const money = (tag: string, v: string) => `<${tag} currencyID="USD">${v}</${tag}>`;
-const ebayOrder = (id: string, status = "Completed") => `<Order><OrderID>o-${id}</OrderID><OrderStatus>${status}</OrderStatus><TransactionArray><Transaction>
+const ebayOrder = (id: string, status = "Completed", qty = 1) => `<Order><OrderID>o-${id}</OrderID><OrderStatus>${status}</OrderStatus><TransactionArray><Transaction>
   <CreatedDate>2026-12-20T15:00:00.000Z</CreatedDate><Item><ItemID>${id}</ItemID><Title>SYNTHETIC 2024 Topps Test Player #1 /25</Title></Item>
-  ${money("TransactionPrice", "50.0")}${money("ActualShippingCost", "4.0")}${money("TotalTaxAmount", "1.5")}<OrderLineItemID>${id}-1</OrderLineItemID></Transaction></TransactionArray></Order>`;
+  ${money("TransactionPrice", "50.0")}${money("ActualShippingCost", "4.0")}${money("TotalTaxAmount", "1.5")}<QuantityPurchased>${qty}</QuantityPurchased><OrderLineItemID>${id}-1</OrderLineItemID></Transaction></TransactionArray></Order>`;
 const ebay = (...orders: string[]) => () => new Response(`<GetOrdersResponse><Ack>Success</Ack><OrderArray>${orders.join("")}</OrderArray></GetOrdersResponse>`);
 const ID = "900000000001";
 
@@ -44,22 +44,51 @@ test("purchases: a paid card is saved once, with shipping and tax in its cost", 
   const { POST } = await load("snipe/wins");
   const db = fakeDb({ Card: [{ player: "Test Player" }] }, { other: ebay(ebayOrder(ID), ebayOrder("900000000002", "CancelPending")) });
   assert.equal((await POST(own("snipe/wins"))).status, 200);
-  assert.deepEqual(db.writes.map((w) => w.table), ["Card", "LedgerEntry"]);
-  const cost = db.writes[1].body as Record<string, unknown>;
-  assert.deepEqual([cost.amount, cost.kind, cost.ref, cost.cardId], [55.5, "purchase", `${ID}-1`, "new-1"]);
+  // One database call: the card and its cost are saved together or not at all (packages/db/test/add_purchase.check.sh).
+  assert.deepEqual(db.writes.map((w) => w.table), ["add_ebay_purchase"]);
+  const sent = db.writes[0].body as Record<string, unknown>;
+  assert.deepEqual([sent.p_amount, sent.p_ref, sent.p_on], [55.5, `${ID}-1`, "2026-12-20"]);
 
   const again = fakeDb({ LedgerEntry: [{ ref: `${ID}-1`, amount: 55.5, occurredOn: "2026-12-20" }] }, { other: ebay(ebayOrder(ID)) });
   assert.equal((await POST(own("snipe/wins"))).status, 200);
   assert.deepEqual(again.writes, []);
 });
 
-test("purchases: when the cost cannot be saved the run fails and the card is taken back out", async () => {
+test("purchases: one already in the Vault is found among more than 1,000, and a line eBay lists twice is saved once", async () => {
   const { POST } = await load("snipe/wins");
-  const db = fakeDb({}, { failWrite: "LedgerEntry", other: ebay(ebayOrder(ID)) });
+  const many = Array.from({ length: 1000 }, (_, i) => ({ ref: `${800000000000 + i}-1`, amount: 10, occurredOn: "2026-01-01" }));
+  const db = fakeDb({ LedgerEntry: [...many, { ref: `${ID}-1`, amount: 55.5, occurredOn: "2026-12-20" }] }, { other: ebay(ebayOrder(ID)) });
+  assert.equal((await POST(own("snipe/wins"))).status, 200);
+  assert.deepEqual(db.writes, []);
+
+  const twice = fakeDb({}, { other: ebay(ebayOrder(ID), ebayOrder(ID)) });
+  assert.equal((await POST(own("snipe/wins"))).status, 200);
+  assert.equal(twice.writes.length, 1);
+});
+
+test("purchases: a line for several copies is not given a guessed cost", async () => {
+  const { POST } = await load("snipe/wins");
+  const db = fakeDb({}, { other: ebay(ebayOrder(ID, "Completed", 3)) });
+  const body = await (await POST(own("snipe/wins"))).json();
+  assert.deepEqual(db.writes, []);
+  assert.equal(body.costUnknown.length, 1);
+});
+
+test("purchases: when the save fails the run fails", async () => {
+  const { POST } = await load("snipe/wins");
+  const db = fakeDb({}, { failWrite: "add_ebay_purchase", other: ebay(ebayOrder(ID)) });
   const res = await POST(own("snipe/wins"));
   assert.equal(res.status, 502);
-  assert.match((await res.json()).error, /LedgerEntry is down/);
-  assert.deepEqual(db.writes.map((w) => [w.table, w.method]), [["Card", "POST"], ["Card", "DELETE"]]);
+  assert.match((await res.json()).error, /add_ebay_purchase is down/);
+  assert.deepEqual(db.writes, []);
+});
+
+test("card sales behind a value are not readable from another site", async () => {
+  const { GET } = await load("comps");
+  fakeDb({});
+  const at = (origin: string) => new Request("https://cards.test/api/comps?cardId=00000000-0000-4000-8000-000000000001", { headers: { host: "cards.test", origin } });
+  assert.equal((await GET(at("https://evil.test"))).status, 403);
+  assert.equal((await GET(at("https://cards.test"))).status, 200);
 });
 
 test("purchases: a preview writes nothing", async () => {

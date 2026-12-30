@@ -6,7 +6,7 @@ import { numberOrNull } from "@soccer-card-radar/shared";
 
 export type OrderLine = {
   lineItemId: string; orderId: string; itemId: string; title: string;
-  /** null = eBay's price, shipping or tax was missing, unreadable or not in US dollars: never saved as a cost. */
+  /** null = price, shipping or tax missing, unreadable or not in US dollars, or a line for several copies: never saved as a cost. */
   cost: number | null; boughtAt: string; paid: boolean; cancelled: boolean;
 };
 /** The only lines that may be written to the Vault. */
@@ -40,11 +40,12 @@ export function parseOrders(xml: string): OrderLine[] {
       const itemId = tag(t, "ItemID");
       if (!itemId) throw new Error(`eBay order ${orderId} has a line with no item number`);
       const price = usd(t, "TransactionPrice"), shipping = usd(t, "ActualShippingCost"), tax = usd(t, "TotalTaxAmount");
+      const one = numberOrNull(tag(t, "QuantityPurchased")) === 1;
       return [{
         lineItemId: tag(t, "OrderLineItemID") ?? `${itemId}-${tag(t, "TransactionID") ?? ""}`,
         orderId, itemId,
         title: unescape(tag(t, "Title") ?? "").trim(),
-        cost: price === null || price <= 0 || shipping === null || tax === null ? null : cents(price + shipping + tax),
+        cost: !one || price === null || price <= 0 || shipping === null || tax === null ? null : cents(price + shipping + tax),
         boughtAt: tag(t, "CreatedDate") ?? tag(head, "CreatedTime") ?? "",
         paid: status === "Completed",
         cancelled: status === "Cancelled" || status === "CancelPending" || status === "Inactive",
@@ -73,7 +74,7 @@ const DAY = 86_400_000;
  * - Unpaid lines wait (their tax and shipping are final once paid); cancelled lines are ignored.
  */
 export function plan(lines: OrderLine[], logged: Set<string>, existing: Existing[], logFrom: string): Plan {
-  const live = lines.filter((l) => !l.cancelled);
+  const live = lines.filter((l, i) => !l.cancelled && lines.findIndex((x) => x.lineItemId === l.lineItemId) === i);
   const out: Plan = { cards: [], review: [], matched: [], costUnknown: [], skipped: [] };
   const pool = existing.filter((e) => e.occurredOn).map((e) => ({ ...e, used: false }));
   for (const l of live) {
