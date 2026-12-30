@@ -13,7 +13,7 @@ export function fakeDb(tables: Record<string, unknown[] | { error: string }>, o:
     const fail = (message: string) => Response.json({ message, code: "XX000" }, { status: 500 });
     if (method !== "GET") {
       if (o.failWrite === table) return fail(`${table} is down`);
-      db.writes.push({ table, method, body: JSON.parse(String(init.body)) });
+      db.writes.push({ table, method, body: init.body ? JSON.parse(String(init.body)) : url.search });
       return Response.json(new Headers(init.headers).get("accept")?.includes("vnd.pgrst.object") ? { id: `new-${db.writes.length}` } : [], { status: 201 });
     }
     const rows = tables[table] ?? [];

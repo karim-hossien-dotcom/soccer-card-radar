@@ -24,7 +24,7 @@ const withEnv = async <T>(env: Record<string, string | undefined>, fn: () => Pro
 const req = (path: string, cookie?: string) => new NextRequest(`https://app.example.com${path}`, cookie ? { headers: { cookie: `${COOKIE}=${cookie}` } } : undefined);
 
 test("signed out: the share card redirects to the login, like the Vault", async () => {
-  await withEnv({ AUTH_PASSWORD: "unit-test-only", CRON_SECRET: undefined }, async () => {
+  await withEnv({ AUTH_PASSWORD: "unit-test-only" }, async () => {
     for (const path of [SHARE, "/collection", "/scout"]) {
       const res = await middleware(req(path));
       assert.equal(res.status, 307, path);
@@ -38,7 +38,7 @@ test("signed out: the share card redirects to the login, like the Vault", async 
 });
 
 test("signed in: the share card is served", async () => {
-  await withEnv({ AUTH_PASSWORD: "unit-test-only", CRON_SECRET: undefined }, async () => {
+  await withEnv({ AUTH_PASSWORD: "unit-test-only" }, async () => {
     const res = await middleware(req(SHARE, await sign("unit-test-only")));
     assert.equal(res.headers.get("location"), null);
     assert.equal(res.headers.get("x-middleware-next"), "1");
@@ -46,7 +46,7 @@ test("signed in: the share card is served", async () => {
 });
 
 test("production with no password set: nobody gets the share card (fails closed)", async () => {
-  await withEnv({ AUTH_PASSWORD: undefined, CRON_SECRET: undefined, NODE_ENV: "production" }, async () => {
+  await withEnv({ AUTH_PASSWORD: undefined, NODE_ENV: "production" }, async () => {
     const res = await middleware(req(SHARE));
     assert.equal(new URL(res.headers.get("location")!).pathname, "/login");
   });
@@ -66,7 +66,7 @@ const OG = `${SHARE}/opengraph-image`;
 test("the Open Graph image of a share card is behind the login, exactly like the share page", async () => {
   const re = new RegExp(`^${config.matcher[0]}$`);
   assert.ok(re.test(OG));
-  await withEnv({ AUTH_PASSWORD: "unit-test-only", CRON_SECRET: undefined }, async () => {
+  await withEnv({ AUTH_PASSWORD: "unit-test-only" }, async () => {
     for (const path of [OG, "/apple-icon.png", "/cards/x.webp"]) {
       const res = await middleware(req(path));
       assert.equal(res.status, 307, path);
@@ -75,13 +75,7 @@ test("the Open Graph image of a share card is behind the login, exactly like the
     const inside = await middleware(req(OG, await sign("unit-test-only")));
     assert.equal(inside.headers.get("x-middleware-next"), "1");
   });
-  await withEnv({ AUTH_PASSWORD: undefined, CRON_SECRET: undefined, NODE_ENV: "production" }, async () => {
+  await withEnv({ AUTH_PASSWORD: undefined, NODE_ENV: "production" }, async () => {
     assert.equal(new URL((await middleware(req(OG))).headers.get("location")!).pathname, "/login");
   });
-});
-
-test("the open list did not grow", async () => {
-  const src = (await import("node:fs")).readFileSync(new URL("../middleware.ts", import.meta.url), "utf8");
-  assert.match(src, /const OPEN = \["\/login", "\/api\/login", "\/api\/logout", "\/api\/health"\];/);
-  assert.match(src, /matcher: \["\/\(\(\?!_next\/static\|_next\/image\|favicon\.ico\|icon\.svg\)\.\*\)"\]/);
 });

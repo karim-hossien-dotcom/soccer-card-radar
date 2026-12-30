@@ -1,14 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { register } from "node:module";
+import { globSync } from "node:fs";
 
-/* Runs the real site-lock middleware. The app's "@/..." import alias (and bare "next/server") is resolved for this
- * test only, the way the Next.js bundler resolves them. */
-register("data:text/javascript," + encodeURIComponent(
-  `export async function resolve(s, c, next) { return next(s === "next/server" ? "next/server.js" : s.startsWith("@/") ? new URL("../" + s.slice(2) + ".ts", ${JSON.stringify(import.meta.url)}).href : s, c); }`,
-));
+/* Runs the real site-lock middleware. */
 const { NextRequest } = await import("next/server.js");
-const { middleware } = await import("../middleware.ts");
+const { middleware, config } = await import("../middleware.ts");
 const { sign, COOKIE } = await import("./session.ts");
 
 const READ = "synthetic-read-token", PW = "synthetic-password";
@@ -54,6 +50,19 @@ test("site lock: an unset or empty read token authorises nobody; the session sti
     assert.equal(await hit("/api/seller/listings", { cookie: `${COOKIE}=${await sign(PW)}` }), "through");
     assert.equal(await hit("/collection", { cookie: `${COOKIE}=${await sign(PW)}` }), "through");
     assert.equal(await hit("/api/health"), "through");
+    for (const method of ["GET", "POST"]) assert.equal(await hit("/api/ebay/account-deletion", {}, method), "through", "eBay calls this without a login");
+    assert.equal(await hit("/api/ebay/account-deletion/x"), 401);
     assert.equal(await hit("/api/snipe/wins"), 401);
   });
+});
+
+test("site lock: every page and API route in the app needs the login, except the ones that must work without it", async () => {
+  const paths = globSync("**/{page.tsx,route.ts}", { cwd: new URL("../app/", import.meta.url) }).map((f) => "/" + f.replace(/\/?(page\.tsx|route\.ts)$/, "").replace(/\[[^\]]+\]/g, "x"));
+  assert.ok(paths.length > 12, "found the app's routes");
+  const locked = new RegExp(`^${config.matcher[0]}$`);
+  const open: string[] = [];
+  await withEnv({}, async () => {
+    for (const p of paths) if (!locked.test(p) || (await hit(p)) === "through") open.push(p);
+  });
+  assert.deepEqual(open.sort(), ["/api/ebay/account-deletion", "/api/health", "/api/login", "/api/logout", "/login"]);
 });

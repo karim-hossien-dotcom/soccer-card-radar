@@ -64,7 +64,11 @@ async function run({ write, days, importIds }: Mode) {
       }).select("id").single();
       if (card.error) throw new Error(card.error.message);
       const led = await supabase.from("LedgerEntry").insert({ cardId: card.data.id, kind: "purchase", amount: line.cost, occurredOn: nyDate(line.boughtAt), source: "ebay", ref: line.lineItemId });
-      if (led.error) throw new Error(led.error.message);
+      if (led.error) {
+        // A card without its cost would look free, and the next run would add it again: take it back out.
+        const undo = await supabase.from("Card").delete().eq("id", card.data.id);
+        throw new Error(undo.error ? `${led.error.message}; card ${card.data.id} was added without its cost and could not be removed: ${undo.error.message}` : led.error.message);
+      }
     }
   }
   const row = (x: ReturnType<typeof describe>) => ({ lineItemId: x.line.lineItemId, date: nyDate(x.line.boughtAt), cost: x.line.cost, player: x.player, status: x.f.status, title: x.line.title });

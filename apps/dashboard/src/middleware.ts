@@ -2,10 +2,10 @@ import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE, verify } from "@/lib/session";
 import { sellerReadAuthorized } from "@/lib/seller-read";
 
-/** Site lock: every page and API needs the session cookie, except the login itself, the health check
- * and GET /api/seller/listings with Bearer SELLER_READ_TOKEN (that path only). In production with no AUTH_PASSWORD set, nobody gets in (fails closed); in local
+/** Site lock: every page and API needs the session cookie, except the login itself, the health check,
+ * eBay's account-deletion notice (it reads and writes nothing) and GET /api/seller/listings with Bearer SELLER_READ_TOKEN (that path only). In production with no AUTH_PASSWORD set, nobody gets in (fails closed); in local
  * dev with no password the lock is off. */
-const OPEN = ["/login", "/api/login", "/api/logout", "/api/health"];
+const OPEN = ["/login", "/api/login", "/api/logout", "/api/health", "/api/ebay/account-deletion"];
 
 export async function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;

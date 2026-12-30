@@ -1,6 +1,6 @@
 /**
  * E1: the read-only secret for the seller listings endpoint. SELLER_READ_TOKEN (set in Vercel, never in git) opens
- * exactly one thing: GET /api/seller/listings. It is not the cron secret and not the admin token, so a scheduled
+ * exactly one thing: GET /api/seller/listings. It is not the admin token, so a scheduled
  * agent that holds it can read the owner's listings and do nothing else. Web Crypto only: runs in the edge
  * middleware and in the node route handler.
  */
