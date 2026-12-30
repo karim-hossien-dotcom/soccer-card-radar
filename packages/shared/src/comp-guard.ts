@@ -138,7 +138,8 @@ export type GuardCode =
   | "grade_multiplier"
   | "graded_sale_exists"
   | "reject_reason_wrong"
-  | "previous_market";
+  | "previous_market"
+  | "cardladder_value";
 
 export interface GuardIssue {
   code: GuardCode | string;
@@ -156,7 +157,7 @@ export interface CompGuardResult {
 /** Same pattern as the CardComp_grade_check constraint (migration 20261112c_comp_grade_check.sql). */
 export const GRADE_LABEL_RE = /^(raw|(PSA|BGS|SGC|CGC) [0-9]{1,2}(\.[0-9])?)$/;
 /** Sources that are not a median of market sales: they may have zero kept sales. */
-export const NO_SALES_SOURCES = ["estimate", "owner_set", "ratio_to_base"];
+export const NO_SALES_SOURCES = ["estimate", "owner_set", "ratio_to_base", "cardladder_value"];
 export const FORBIDDEN_SOURCES = ["workbook_import"];
 export const MARKET_DAYS = 90;
 export const ESTIMATE_MAX_DAYS = 730; // 24 months
@@ -535,6 +536,17 @@ export function compGuard(input: CompGuardInput): CompGuardResult {
       errors.push({ code: "reject_reason_wrong", sale: i, message: `rejected as sale_age but ${Math.floor(age)} days old (limit ${ageLimitFor})` });
     }
   });
+
+  // Rule 4 (Karim, Dec 28 2026): the Card Ladder value is the last resort, shown as an estimate.
+  if (source === "cardladder_value") {
+    const usable = sales.find((s) => s && (s.kept === true || String(s.rejectReason ?? "").trim() === "sale_age") && (now - toTime(s.date)) / DAY_MS <= ESTIMATE_MAX_DAYS);
+    if (usable) {
+      errors.push({ code: "cardladder_value", message: `there is an exact sale from the last 24 months (${usable.price}): use the 90-day median or index_adjusted, not the Card Ladder value` });
+    }
+    if (method !== "cl_value" || proposed.sampleSize !== 0 || proposed.confidence !== 1) {
+      errors.push({ code: "cardladder_value", message: "a Card Ladder value is written with method cl_value, sampleSize 0 and confidence 1" });
+    }
+  }
 
   // Re-check 3: an estimate is refused while the previous comp of the grade is a real-sale comp with a sale inside 90 days.
   if (isEstimate && ALLOWED_ESTIMATE_METHODS.includes(method) && prev && typeof prev === "object") {

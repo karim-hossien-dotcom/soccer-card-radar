@@ -1310,3 +1310,24 @@ test("PC6 re-check 3: sibling releases that extend the set name are other cards"
   assert.deepEqual(codes(bgs), []);
   assert.ok(warns(bgs).includes("number_implied"));
 });
+
+test("Card Ladder value (Karim, Dec 28 2026): accepted only when no exact sale is left, and labelled as an estimate", () => {
+  const cl = (): CompGuardInput => ({
+    ...base(),
+    proposed: { grade: "raw", price: 30, low: null, high: null, sampleSize: 0, source: "cardladder_value", method: "cl_value", confidence: 1 },
+    sales: [],
+  });
+  assert.deepEqual(codes(cl()), []);
+  const oldSale = cl();
+  oldSale.sales = [sale(25, 800, "2019 Fictional Chrome Test Player #7", { kept: false, rejectReason: "sale_age" })];
+  assert.deepEqual(codes(oldSale), [], "a sale older than 24 months is no longer usable");
+  const usable = cl();
+  usable.sales = [sale(25, 300, "2019 Fictional Chrome Test Player #7", { kept: false, rejectReason: "sale_age" })];
+  onlyCode(usable, "cardladder_value");
+  const sure = cl();
+  sure.proposed.confidence = 3;
+  onlyCode(sure, "cardladder_value");
+  const counted = cl();
+  counted.proposed.sampleSize = 4;
+  onlyCode(counted, "cardladder_value");
+});
