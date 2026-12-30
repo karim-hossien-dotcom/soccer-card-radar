@@ -42,7 +42,10 @@ want "a price that is not the median is refused" "*not the median*" "$(propose 1
 want "wrong sale count is refused" "*kept sales*" "$(propose 110 3 cardladder median "[$A,$B]" true)"
 want "a sale older than 90 days in a median is refused" "*older than 90 days*" "$(propose 100 1 cardladder single "[$(sale 2026-06-01 100)]" true)"
 want "a Card Ladder value with an exception is applied" "applied" "$(propose 347 0 cardladder_value cl_value "[]" false "'Karim Dec 28 2026: keep Card Ladder'" "'karim'")"
-q -c "insert into \"CardComp\" (\"cardId\",grade,price,source,method,\"asOf\") values ($C,'PSA 9',500,'ebay','median','2026-12-29')" >/dev/null 2>&1 && bad "a price written around the queue is refused" || ok "a price written around the queue is refused"
+around="$(q -c "insert into \"CardComp\" (\"cardId\",grade,price,source,method,\"asOf\") values ($C,'PSA 9',500,'ebay','median','2026-12-29')" 2>&1)"
+want "a price written around the queue is refused, and told where to go" "*run apply_proposed_comps*" "$around"
+q -c "insert into \"ProposedComp\" (\"runId\",\"cardId\",grade,price,\"sampleSize\",source,method,\"asOf\",sales,\"guardOk\",status) values ('unapproved',$C,'PSA 9',100,1,'cardladder','single','2026-11-30','[$A]',true,'proposed')" >/dev/null
+want "a price nobody approved is not written" "0|0|proposed" "$(q -c "select a.applied, a.failed from apply_proposed_comps('unapproved') a")|$(q -c "select status from \"ProposedComp\" where \"runId\"='unapproved'")"
 q -c "insert into \"CardComp\" (\"cardId\",grade,price,source,method,\"asOf\") values ($C,'PSA 9',500,'owner_set','Karim said so','2026-12-29')" >/dev/null 2>&1 && ok "Karim's own value goes straight in" || bad "Karim's own value goes straight in"
 
 # Ronaldo LBL PSA 9: Aug 2 2026 $343.85 was on file (set aside for its age) when Dec 27 priced it from Nov 14 2025 $316.76.
