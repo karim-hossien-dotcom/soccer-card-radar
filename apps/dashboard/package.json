@@ -4,9 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev --port 3100",
-    "build": "next build",
+    "build": "pnpm --filter @soccer-card-radar/shared test && pnpm test && next build",
     "start": "next start",
-    "lint": "next lint",
     "test": "node --test src/lib/*.test.ts"
   },
   "dependencies": {

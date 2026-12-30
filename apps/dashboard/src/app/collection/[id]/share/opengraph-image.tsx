@@ -61,7 +61,6 @@ export default async function Image({ params }: { params: { id: string } }) {
       <div style={{ width: "100%", height: "100%", display: "flex", background: PAPER, color: INK, border: `10px solid ${INK}`, padding: 44, gap: 48 }}>
         {photo && (
           <div style={{ display: "flex", width: 330, height: 500, background: INK, padding: 14, boxShadow: `14px 14px 0 ${GOLD}`, alignItems: "center", justifyContent: "center" }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={photo} alt="" width={302} height={472} style={{ objectFit: "contain" }} />
           </div>
         )}

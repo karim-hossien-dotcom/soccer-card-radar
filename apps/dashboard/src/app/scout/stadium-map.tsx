@@ -41,6 +41,7 @@ export default function StadiumMap({ markers, selectedId, flight, home, shown, o
   const [outline, setOutline] = useState(0);
   const homeView = () => ({ ...home, zoom: globeZoom(holderRef.current?.clientWidth ?? 600, home.lat) });
 
+  const endFlight = () => { run.current++; };
   useEffect(() => {
     let map: MapLibre;
     let live = true;
@@ -65,7 +66,8 @@ export default function StadiumMap({ markers, selectedId, flight, home, shown, o
     map.on("move", sync); sync();
     // A drag, pinch, wheel or key press by the user ends any flight in progress: the camera is his now.
     map.on("movestart", (e) => { if ((e as { originalEvent?: unknown }).originalEvent) { run.current++; setFree(true); setPhase((p) => (p === "city" || p === "stadium" || p === "home" ? "rest" : p)); } });
-    return () => { live = false; run.current++; pins.current.clear(); labelRef.current = null; mapRef.current = null; map.remove(); };
+    const drawnPins = pins.current;
+    return () => { live = false; endFlight(); drawnPins.clear(); labelRef.current = null; mapRef.current = null; map.remove(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -102,7 +104,7 @@ export default function StadiumMap({ markers, selectedId, flight, home, shown, o
     const me = ++run.current;
     map.stop();
     setFree(false); setOutline(0);
-    (map.getSource(OUTLINE_SRC) as GeoJSONSource | undefined)?.setData(EMPTY);
+    void (map.getSource(OUTLINE_SRC) as GeoJSONSource | undefined)?.setData(EMPTY);
     const reduced = calm();
     const plan = flight.out ? flightOut(homeView(), reduced) : flightIn({ city: flight.city, stadium: flight.stadium, reduced });
     const camera = {
@@ -151,7 +153,7 @@ export default function StadiumMap({ markers, selectedId, flight, home, shown, o
       const read = (layer: "landuse" | "building", filter?: unknown): TilePolygon[] =>
         map.querySourceFeatures(SRC, { sourceLayer: layer, ...(filter ? { filter: filter as never } : {}) }).map((f) => ({ layer, geometry: f.geometry as TilePolygon["geometry"] }));
       const polys = stadiumOutline([...read("landuse", ["==", ["get", "class"], "stadium"]), ...read("building")], stadium.lng, stadium.lat);
-      src.setData({ type: "FeatureCollection", features: polys.map((coordinates) => ({ type: "Feature" as const, properties: {}, geometry: { type: "Polygon" as const, coordinates } })) });
+      void src.setData({ type: "FeatureCollection", features: polys.map((coordinates) => ({ type: "Feature" as const, properties: {}, geometry: { type: "Polygon" as const, coordinates } })) });
       setOutline(polys.length);
     };
     if (map.areTilesLoaded()) draw();

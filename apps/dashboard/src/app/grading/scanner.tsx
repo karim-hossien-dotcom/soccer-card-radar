@@ -262,7 +262,7 @@ function ScanView({ onClose, cardId }: { onClose: () => void; cardId?: string })
     };
 
     debug.current = new URLSearchParams(window.location.search).has("debug");
-    (async () => {
+    void (async () => {
       try {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error("This browser can't open the camera. Use Safari or Chrome on your phone.");
         const ms = await navigator.mediaDevices.getUserMedia({
@@ -278,7 +278,7 @@ function ScanView({ onClose, cardId }: { onClose: () => void; cardId?: string })
         await sc.initialize();
         scanner.current = sc;
         setHint(SHOTS[0].intro);
-        tick();
+        void tick();
       } catch (e) {
         const m = (e as Error).name === "NotAllowedError" ? "Camera access was blocked. Allow it in the browser settings and try again." : (e as Error).message;
         setErr(m); go("error");
@@ -301,7 +301,7 @@ function ScanView({ onClose, cardId }: { onClose: () => void; cardId?: string })
     const want = torchWanted(isLight(step), torchOk, torchOn);
     if (!torchOk) { lit.current = false; return; }
     let cur = true;
-    setTorch(track(), want).then((ok) => { if (cur) lit.current = want && ok; });
+    void setTorch(track(), want).then((ok) => { if (cur) lit.current = want && ok; });
     return () => { cur = false; };
   }, [step, torchOk, torchOn]);
   const toggleTorch = () => {

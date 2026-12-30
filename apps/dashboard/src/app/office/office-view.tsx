@@ -71,7 +71,6 @@ function Picker({ now, pictures, done }: { now: Avatar; pictures: string[]; done
           {AVATARS.map((a, i) => (
             <label key={a.id}>
               <input type="radio" name="look" value={a.id} defaultChecked={a.id === now.look} className="sr-only" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={pictures[i]} width={104} height={130} alt={a.label} />
             </label>
           ))}
