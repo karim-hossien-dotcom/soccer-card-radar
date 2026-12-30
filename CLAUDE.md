@@ -15,8 +15,8 @@ nothing fails when the rule is broken, so check it yourself.
 |---|---|
 | Karim's yes for that change: money, bids, offers, trades, eBay listings and prices, Instagram posts, merges to main, schema changes. Subagents report and propose; only the coordinator applies | judgment |
 | No yes needed: Vault values under the card-comps rules, job writes an approved rule covers (costs, photos, certs, job logs), the weekly scout.json and card-photo commits to main | judgment |
-| Never invent a price. Card values follow .claude/skills/card-comps/SKILL.md; a Card Ladder value only when its three rules give nothing (Dec 28 2026) and for the cards named in lessons.md | comp-guard; database price gate (20261230b, once applied) |
-| A failed comp-guard needs a named exception (exceptionReason, exceptionBy) to be written | database price gate (once applied) |
+| Never invent a price. Card values follow .claude/skills/card-comps/SKILL.md; a Card Ladder value only when its three rules give nothing (Dec 28 2026) and for the cards named in lessons.md | comp-guard; database price gate (20261230b) |
+| A failed comp-guard needs a named exception (exceptionReason, exceptionBy) to be written | database price gate |
 | Unknown is never shown or stored as 0 | ESLint rule, tests |
 | No costs in the repo | `pnpm costs` |
 | No secrets in git, chat or screenshots. Never type Karim's password | judgment |

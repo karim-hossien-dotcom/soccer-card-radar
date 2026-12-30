@@ -1,6 +1,6 @@
 -- An eBay purchase and its card are saved together or not at all, and one eBay order line only once (Dec 30 2026).
 -- Before this, two runs at once saved the card twice, and a failed cost write could leave a card that looks free.
--- NOT APPLIED until Karim says yes; the app's purchase import needs it. Idempotent.
+-- Applied to Supabase Dec 30 2026 (Karim's yes in the card chat); the app's purchase import needs it. Idempotent.
 create unique index if not exists "LedgerEntry_ebay_line_key" on "LedgerEntry" (ref)
   where source = 'ebay' and kind = 'purchase' and ref ~ '^\d+-\d+$';
 

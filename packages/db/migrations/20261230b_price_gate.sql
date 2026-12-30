@@ -2,7 +2,7 @@
 -- were approved exceptions. From here a price reaches "CardComp" only through "ProposedComp", and only when comp-guard
 -- passed or the exception is named. A named exception also covers sales left out (unclear photo, one sale logged twice). The database also re-does the arithmetic and refuses a price that leaves out sales
 -- already on file for the card. Karim's own values (owner_set, ratio_to_base) and "no market" markers may still be written directly.
--- NOT APPLIED until Karim says yes. Idempotent. Existing rows are not touched.
+-- Applied to Supabase Dec 30 2026 (Karim's yes in the card chat). Idempotent. Existing rows are not touched.
 alter table "ProposedComp" add column if not exists "exceptionReason" text;
 alter table "ProposedComp" add column if not exists "exceptionBy" text;
 alter table "CardComp" add column if not exists "proposedId" bigint references "ProposedComp"(id);
